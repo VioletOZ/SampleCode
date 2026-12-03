@@ -17,3 +17,5 @@ __pycache__/
 C#/ModerationEval/bin/
 C#/ModerationEval/obj/
 /.github
+C\#/Moderation/allowed.example.txt
+C\#/Moderation/banned.example.txt
