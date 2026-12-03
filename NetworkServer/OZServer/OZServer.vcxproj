@@ -220,6 +220,8 @@
     <ClInclude Include="proto\UserPacket.pb.h" />
     <ClInclude Include="Lobby\ChannelAllocator.h" />
     <ClInclude Include="Lobby\LobbyManager.h" />
+    <ClInclude Include="Room\GameComponents.h" />
+    <ClInclude Include="Room\GameMap.h" />
     <ClInclude Include="Room\GameRules.h" />
     <ClInclude Include="Room\Room.h" />
     <ClInclude Include="Room\RoomGame.h" />

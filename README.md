@@ -3,7 +3,7 @@
 C++20 TCP 게임 룸 서버. **Boost.Asio** 비동기 I/O, **Protobuf** 패킷, **MySQL**(X DevAPI) 저장, **Redis** 캐시.
 로그인 → 로비(채널) → 방 생성/참가 → 채팅 → 방 게임(서버 권한 이동 검증 + 10Hz 델타 스냅샷)까지의 서버 뼈대를 멀티스레드 구조와 부하 측정으로 검증한 포트폴리오 프로젝트입니다(게임 컨텐츠는 의도적으로 제외).
 
-포트폴리오 문서(PDF): [`NetworkServer/OZServer/portfolio.pdf`](NetworkServer/OZServer/portfolio.pdf)
+포트폴리오 문서(PDF): [`portfolio.pdf`](portfolio.pdf)
 
 ---
 

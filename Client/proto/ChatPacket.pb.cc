@@ -209,9 +209,9 @@ const char descriptor_table_protodef_ChatPacket_2eproto[] ABSL_ATTRIBUTE_SECTION
     "tatus_code\030\001 \001(\005\"_\n\rC_ChatWhisper\022%\n\tuse"
     "r_info\030\001 \001(\0132\022.protobuf.UserInfo\022\'\n\013targ"
     "et_info\030\002 \001(\0132\022.protobuf.UserInfo\"$\n\rS_C"
-    "hatWhisper\022\023\n\013status_code\030\001 \001(\005*;\n\010ChatT"
+    "hatWhisper\022\023\n\013status_code\030\001 \001(\005*L\n\010ChatT"
     "ype\022\020\n\014CHAT_UNKNOWN\020\000\022\016\n\nCHAT_LOBBY\020\001\022\r\n"
-    "\tCHAT_ROOM\020\002b\006proto3"
+    "\tCHAT_ROOM\020\002\022\017\n\013CHAT_NOTICE\020\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_ChatPacket_2eproto_deps[1] =
     {
@@ -221,7 +221,7 @@ static ::absl::once_flag descriptor_table_ChatPacket_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_ChatPacket_2eproto = {
     false,
     false,
-    420,
+    437,
     descriptor_table_protodef_ChatPacket_2eproto,
     "ChatPacket.proto",
     &descriptor_table_ChatPacket_2eproto_once,
@@ -240,9 +240,9 @@ const ::google::protobuf::EnumDescriptor* ChatType_descriptor() {
   return file_level_enum_descriptors_ChatPacket_2eproto[0];
 }
 PROTOBUF_CONSTINIT const uint32_t ChatType_internal_data_[] = {
-    196608u, 0u, };
+    262144u, 0u, };
 bool ChatType_IsValid(int value) {
-  return 0 <= value && value <= 2;
+  return 0 <= value && value <= 3;
 }
 // ===================================================================
 

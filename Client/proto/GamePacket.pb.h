@@ -66,6 +66,12 @@ extern CoinDefaultTypeInternal _Coin_default_instance_;
 class GameResult;
 struct GameResultDefaultTypeInternal;
 extern GameResultDefaultTypeInternal _GameResult_default_instance_;
+class MapData;
+struct MapDataDefaultTypeInternal;
+extern MapDataDefaultTypeInternal _MapData_default_instance_;
+class MonsterState;
+struct MonsterStateDefaultTypeInternal;
+extern MonsterStateDefaultTypeInternal _MonsterState_default_instance_;
 class PlayerState;
 struct PlayerStateDefaultTypeInternal;
 extern PlayerStateDefaultTypeInternal _PlayerState_default_instance_;
@@ -709,6 +715,7 @@ class PlayerState final : public ::google::protobuf::Message
     kYFieldNumber = 4,
     kScoreFieldNumber = 5,
     kLastSeqFieldNumber = 6,
+    kHitCountFieldNumber = 7,
   };
   // string name = 2;
   void clear_name() ;
@@ -776,12 +783,22 @@ class PlayerState final : public ::google::protobuf::Message
   void _internal_set_last_seq(::uint32_t value);
 
   public:
+  // uint32 hit_count = 7;
+  void clear_hit_count() ;
+  ::uint32_t hit_count() const;
+  void set_hit_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_hit_count() const;
+  void _internal_set_hit_count(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:protobuf.PlayerState)
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 6, 0,
+      3, 7, 0,
       33, 2>
       _table_;
 
@@ -805,6 +822,441 @@ class PlayerState final : public ::google::protobuf::Message
     float y_;
     ::uint32_t score_;
     ::uint32_t last_seq_;
+    ::uint32_t hit_count_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_GamePacket_2eproto;
+};
+// -------------------------------------------------------------------
+
+class MonsterState final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:protobuf.MonsterState) */ {
+ public:
+  inline MonsterState() : MonsterState(nullptr) {}
+  ~MonsterState() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MonsterState* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MonsterState));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR MonsterState(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline MonsterState(const MonsterState& from) : MonsterState(nullptr, from) {}
+  inline MonsterState(MonsterState&& from) noexcept
+      : MonsterState(nullptr, std::move(from)) {}
+  inline MonsterState& operator=(const MonsterState& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MonsterState& operator=(MonsterState&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const MonsterState& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const MonsterState* internal_default_instance() {
+    return reinterpret_cast<const MonsterState*>(
+        &_MonsterState_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 8;
+  friend void swap(MonsterState& a, MonsterState& b) { a.Swap(&b); }
+  inline void Swap(MonsterState* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MonsterState* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  MonsterState* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MonsterState>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MonsterState& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MonsterState& from) { MonsterState::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MonsterState* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "protobuf.MonsterState"; }
+
+ protected:
+  explicit MonsterState(::google::protobuf::Arena* arena);
+  MonsterState(::google::protobuf::Arena* arena, const MonsterState& from);
+  MonsterState(::google::protobuf::Arena* arena, MonsterState&& from) noexcept
+      : MonsterState(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kMonsterIdFieldNumber = 1,
+    kXFieldNumber = 2,
+    kYFieldNumber = 3,
+  };
+  // uint32 monster_id = 1;
+  void clear_monster_id() ;
+  ::uint32_t monster_id() const;
+  void set_monster_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_monster_id() const;
+  void _internal_set_monster_id(::uint32_t value);
+
+  public:
+  // float x = 2;
+  void clear_x() ;
+  float x() const;
+  void set_x(float value);
+
+  private:
+  float _internal_x() const;
+  void _internal_set_x(float value);
+
+  public:
+  // float y = 3;
+  void clear_y() ;
+  float y() const;
+  void set_y(float value);
+
+  private:
+  float _internal_y() const;
+  void _internal_set_y(float value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:protobuf.MonsterState)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      2, 3, 0,
+      0, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const MonsterState& from_msg);
+    ::uint32_t monster_id_;
+    float x_;
+    float y_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_GamePacket_2eproto;
+};
+// -------------------------------------------------------------------
+
+class MapData final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:protobuf.MapData) */ {
+ public:
+  inline MapData() : MapData(nullptr) {}
+  ~MapData() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MapData* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MapData));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR MapData(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline MapData(const MapData& from) : MapData(nullptr, from) {}
+  inline MapData(MapData&& from) noexcept
+      : MapData(nullptr, std::move(from)) {}
+  inline MapData& operator=(const MapData& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MapData& operator=(MapData&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const MapData& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const MapData* internal_default_instance() {
+    return reinterpret_cast<const MapData*>(
+        &_MapData_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 9;
+  friend void swap(MapData& a, MapData& b) { a.Swap(&b); }
+  inline void Swap(MapData* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MapData* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  MapData* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MapData>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MapData& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MapData& from) { MapData::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MapData* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "protobuf.MapData"; }
+
+ protected:
+  explicit MapData(::google::protobuf::Arena* arena);
+  MapData(::google::protobuf::Arena* arena, const MapData& from);
+  MapData(::google::protobuf::Arena* arena, MapData&& from) noexcept
+      : MapData(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kCellsFieldNumber = 3,
+    kWidthFieldNumber = 1,
+    kHeightFieldNumber = 2,
+  };
+  // bytes cells = 3;
+  void clear_cells() ;
+  const std::string& cells() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_cells(Arg_&& arg, Args_... args);
+  std::string* mutable_cells();
+  PROTOBUF_NODISCARD std::string* release_cells();
+  void set_allocated_cells(std::string* value);
+
+  private:
+  const std::string& _internal_cells() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_cells(
+      const std::string& value);
+  std::string* _internal_mutable_cells();
+
+  public:
+  // uint32 width = 1;
+  void clear_width() ;
+  ::uint32_t width() const;
+  void set_width(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_width() const;
+  void _internal_set_width(::uint32_t value);
+
+  public:
+  // uint32 height = 2;
+  void clear_height() ;
+  ::uint32_t height() const;
+  void set_height(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_height() const;
+  void _internal_set_height(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:protobuf.MapData)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      2, 3, 0,
+      0, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const MapData& from_msg);
+    ::google::protobuf::internal::ArenaStringPtr cells_;
+    ::uint32_t width_;
+    ::uint32_t height_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -1791,6 +2243,7 @@ class S_GameState final : public ::google::protobuf::Message
     kRemainingMsFieldNumber = 3,
     kPlayerCountFieldNumber = 4,
     kReadyCountFieldNumber = 5,
+    kStageFieldNumber = 7,
   };
   // repeated .protobuf.GameResult results = 6;
   int results_size() const;
@@ -1859,12 +2312,22 @@ class S_GameState final : public ::google::protobuf::Message
   void _internal_set_ready_count(::uint32_t value);
 
   public:
+  // uint32 stage = 7;
+  void clear_stage() ;
+  ::uint32_t stage() const;
+  void set_stage(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_stage() const;
+  void _internal_set_stage(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:protobuf.S_GameState)
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 6, 1,
+      3, 7, 1,
       0, 2>
       _table_;
 
@@ -1888,6 +2351,7 @@ class S_GameState final : public ::google::protobuf::Message
     ::uint32_t remaining_ms_;
     ::uint32_t player_count_;
     ::uint32_t ready_count_;
+    ::uint32_t stage_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -1955,7 +2419,7 @@ class S_GameSnapshot final : public ::google::protobuf::Message
     return reinterpret_cast<const S_GameSnapshot*>(
         &_S_GameSnapshot_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 8;
+  static constexpr int kIndexInFileMessages = 10;
   friend void swap(S_GameSnapshot& a, S_GameSnapshot& b) { a.Swap(&b); }
   inline void Swap(S_GameSnapshot* other) {
     if (other == this) return;
@@ -2046,6 +2510,8 @@ class S_GameSnapshot final : public ::google::protobuf::Message
     kCoinsFieldNumber = 5,
     kRemovedCoinsFieldNumber = 6,
     kRemovedPlayersFieldNumber = 7,
+    kMonstersFieldNumber = 8,
+    kMapFieldNumber = 9,
     kStatusCodeFieldNumber = 1,
     kSnapshotSeqFieldNumber = 2,
     kFullFieldNumber = 3,
@@ -2120,6 +2586,38 @@ class S_GameSnapshot final : public ::google::protobuf::Message
   ::google::protobuf::RepeatedField<::uint32_t>* _internal_mutable_removed_players();
 
   public:
+  // repeated .protobuf.MonsterState monsters = 8;
+  int monsters_size() const;
+  private:
+  int _internal_monsters_size() const;
+
+  public:
+  void clear_monsters() ;
+  ::protobuf::MonsterState* mutable_monsters(int index);
+  ::google::protobuf::RepeatedPtrField<::protobuf::MonsterState>* mutable_monsters();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<::protobuf::MonsterState>& _internal_monsters() const;
+  ::google::protobuf::RepeatedPtrField<::protobuf::MonsterState>* _internal_mutable_monsters();
+  public:
+  const ::protobuf::MonsterState& monsters(int index) const;
+  ::protobuf::MonsterState* add_monsters();
+  const ::google::protobuf::RepeatedPtrField<::protobuf::MonsterState>& monsters() const;
+  // .protobuf.MapData map = 9;
+  bool has_map() const;
+  void clear_map() ;
+  const ::protobuf::MapData& map() const;
+  PROTOBUF_NODISCARD ::protobuf::MapData* release_map();
+  ::protobuf::MapData* mutable_map();
+  void set_allocated_map(::protobuf::MapData* value);
+  void unsafe_arena_set_allocated_map(::protobuf::MapData* value);
+  ::protobuf::MapData* unsafe_arena_release_map();
+
+  private:
+  const ::protobuf::MapData& _internal_map() const;
+  ::protobuf::MapData* _internal_mutable_map();
+
+  public:
   // .protobuf.StatusCode status_code = 1;
   void clear_status_code() ;
   ::protobuf::StatusCode status_code() const;
@@ -2155,7 +2653,7 @@ class S_GameSnapshot final : public ::google::protobuf::Message
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 7, 2,
+      4, 9, 4,
       0, 2>
       _table_;
 
@@ -2173,16 +2671,19 @@ class S_GameSnapshot final : public ::google::protobuf::Message
     inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
                           ::google::protobuf::Arena* arena, const Impl_& from,
                           const S_GameSnapshot& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::protobuf::PlayerState > players_;
     ::google::protobuf::RepeatedPtrField< ::protobuf::Coin > coins_;
     ::google::protobuf::RepeatedField<::uint32_t> removed_coins_;
     ::google::protobuf::internal::CachedSize _removed_coins_cached_byte_size_;
     ::google::protobuf::RepeatedField<::uint32_t> removed_players_;
     ::google::protobuf::internal::CachedSize _removed_players_cached_byte_size_;
+    ::google::protobuf::RepeatedPtrField< ::protobuf::MonsterState > monsters_;
+    ::protobuf::MapData* map_;
     int status_code_;
     ::uint32_t snapshot_seq_;
     bool full_;
-    ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -2512,6 +3013,28 @@ S_GameState::_internal_mutable_results() {
   return &_impl_.results_;
 }
 
+// uint32 stage = 7;
+inline void S_GameState::clear_stage() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.stage_ = 0u;
+}
+inline ::uint32_t S_GameState::stage() const {
+  // @@protoc_insertion_point(field_get:protobuf.S_GameState.stage)
+  return _internal_stage();
+}
+inline void S_GameState::set_stage(::uint32_t value) {
+  _internal_set_stage(value);
+  // @@protoc_insertion_point(field_set:protobuf.S_GameState.stage)
+}
+inline ::uint32_t S_GameState::_internal_stage() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.stage_;
+}
+inline void S_GameState::_internal_set_stage(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.stage_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // C_GameMove
@@ -2836,6 +3359,28 @@ inline void PlayerState::_internal_set_last_seq(::uint32_t value) {
   _impl_.last_seq_ = value;
 }
 
+// uint32 hit_count = 7;
+inline void PlayerState::clear_hit_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.hit_count_ = 0u;
+}
+inline ::uint32_t PlayerState::hit_count() const {
+  // @@protoc_insertion_point(field_get:protobuf.PlayerState.hit_count)
+  return _internal_hit_count();
+}
+inline void PlayerState::set_hit_count(::uint32_t value) {
+  _internal_set_hit_count(value);
+  // @@protoc_insertion_point(field_set:protobuf.PlayerState.hit_count)
+}
+inline ::uint32_t PlayerState::_internal_hit_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.hit_count_;
+}
+inline void PlayerState::_internal_set_hit_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.hit_count_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // Coin
@@ -2904,6 +3449,172 @@ inline float Coin::_internal_y() const {
 inline void Coin::_internal_set_y(float value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.y_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// MonsterState
+
+// uint32 monster_id = 1;
+inline void MonsterState::clear_monster_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.monster_id_ = 0u;
+}
+inline ::uint32_t MonsterState::monster_id() const {
+  // @@protoc_insertion_point(field_get:protobuf.MonsterState.monster_id)
+  return _internal_monster_id();
+}
+inline void MonsterState::set_monster_id(::uint32_t value) {
+  _internal_set_monster_id(value);
+  // @@protoc_insertion_point(field_set:protobuf.MonsterState.monster_id)
+}
+inline ::uint32_t MonsterState::_internal_monster_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.monster_id_;
+}
+inline void MonsterState::_internal_set_monster_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.monster_id_ = value;
+}
+
+// float x = 2;
+inline void MonsterState::clear_x() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.x_ = 0;
+}
+inline float MonsterState::x() const {
+  // @@protoc_insertion_point(field_get:protobuf.MonsterState.x)
+  return _internal_x();
+}
+inline void MonsterState::set_x(float value) {
+  _internal_set_x(value);
+  // @@protoc_insertion_point(field_set:protobuf.MonsterState.x)
+}
+inline float MonsterState::_internal_x() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.x_;
+}
+inline void MonsterState::_internal_set_x(float value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.x_ = value;
+}
+
+// float y = 3;
+inline void MonsterState::clear_y() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.y_ = 0;
+}
+inline float MonsterState::y() const {
+  // @@protoc_insertion_point(field_get:protobuf.MonsterState.y)
+  return _internal_y();
+}
+inline void MonsterState::set_y(float value) {
+  _internal_set_y(value);
+  // @@protoc_insertion_point(field_set:protobuf.MonsterState.y)
+}
+inline float MonsterState::_internal_y() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.y_;
+}
+inline void MonsterState::_internal_set_y(float value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.y_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// MapData
+
+// uint32 width = 1;
+inline void MapData::clear_width() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.width_ = 0u;
+}
+inline ::uint32_t MapData::width() const {
+  // @@protoc_insertion_point(field_get:protobuf.MapData.width)
+  return _internal_width();
+}
+inline void MapData::set_width(::uint32_t value) {
+  _internal_set_width(value);
+  // @@protoc_insertion_point(field_set:protobuf.MapData.width)
+}
+inline ::uint32_t MapData::_internal_width() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.width_;
+}
+inline void MapData::_internal_set_width(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.width_ = value;
+}
+
+// uint32 height = 2;
+inline void MapData::clear_height() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.height_ = 0u;
+}
+inline ::uint32_t MapData::height() const {
+  // @@protoc_insertion_point(field_get:protobuf.MapData.height)
+  return _internal_height();
+}
+inline void MapData::set_height(::uint32_t value) {
+  _internal_set_height(value);
+  // @@protoc_insertion_point(field_set:protobuf.MapData.height)
+}
+inline ::uint32_t MapData::_internal_height() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.height_;
+}
+inline void MapData::_internal_set_height(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.height_ = value;
+}
+
+// bytes cells = 3;
+inline void MapData::clear_cells() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cells_.ClearToEmpty();
+}
+inline const std::string& MapData::cells() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.MapData.cells)
+  return _internal_cells();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void MapData::set_cells(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cells_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:protobuf.MapData.cells)
+}
+inline std::string* MapData::mutable_cells() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_cells();
+  // @@protoc_insertion_point(field_mutable:protobuf.MapData.cells)
+  return _s;
+}
+inline const std::string& MapData::_internal_cells() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.cells_.Get();
+}
+inline void MapData::_internal_set_cells(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cells_.Set(value, GetArena());
+}
+inline std::string* MapData::_internal_mutable_cells() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.cells_.Mutable( GetArena());
+}
+inline std::string* MapData::release_cells() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.MapData.cells)
+  return _impl_.cells_.Release();
+}
+inline void MapData::set_allocated_cells(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cells_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.cells_.IsDefault()) {
+    _impl_.cells_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:protobuf.MapData.cells)
 }
 
 // -------------------------------------------------------------------
@@ -3162,6 +3873,151 @@ S_GameSnapshot::_internal_removed_players() const {
 inline ::google::protobuf::RepeatedField<::uint32_t>* S_GameSnapshot::_internal_mutable_removed_players() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.removed_players_;
+}
+
+// repeated .protobuf.MonsterState monsters = 8;
+inline int S_GameSnapshot::_internal_monsters_size() const {
+  return _internal_monsters().size();
+}
+inline int S_GameSnapshot::monsters_size() const {
+  return _internal_monsters_size();
+}
+inline void S_GameSnapshot::clear_monsters() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.monsters_.Clear();
+}
+inline ::protobuf::MonsterState* S_GameSnapshot::mutable_monsters(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:protobuf.S_GameSnapshot.monsters)
+  return _internal_mutable_monsters()->Mutable(index);
+}
+inline ::google::protobuf::RepeatedPtrField<::protobuf::MonsterState>* S_GameSnapshot::mutable_monsters()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_list:protobuf.S_GameSnapshot.monsters)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_monsters();
+}
+inline const ::protobuf::MonsterState& S_GameSnapshot::monsters(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.S_GameSnapshot.monsters)
+  return _internal_monsters().Get(index);
+}
+inline ::protobuf::MonsterState* S_GameSnapshot::add_monsters() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::protobuf::MonsterState* _add = _internal_mutable_monsters()->Add();
+  // @@protoc_insertion_point(field_add:protobuf.S_GameSnapshot.monsters)
+  return _add;
+}
+inline const ::google::protobuf::RepeatedPtrField<::protobuf::MonsterState>& S_GameSnapshot::monsters() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:protobuf.S_GameSnapshot.monsters)
+  return _internal_monsters();
+}
+inline const ::google::protobuf::RepeatedPtrField<::protobuf::MonsterState>&
+S_GameSnapshot::_internal_monsters() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.monsters_;
+}
+inline ::google::protobuf::RepeatedPtrField<::protobuf::MonsterState>*
+S_GameSnapshot::_internal_mutable_monsters() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.monsters_;
+}
+
+// .protobuf.MapData map = 9;
+inline bool S_GameSnapshot::has_map() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.map_ != nullptr);
+  return value;
+}
+inline void S_GameSnapshot::clear_map() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.map_ != nullptr) _impl_.map_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const ::protobuf::MapData& S_GameSnapshot::_internal_map() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::protobuf::MapData* p = _impl_.map_;
+  return p != nullptr ? *p : reinterpret_cast<const ::protobuf::MapData&>(::protobuf::_MapData_default_instance_);
+}
+inline const ::protobuf::MapData& S_GameSnapshot::map() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.S_GameSnapshot.map)
+  return _internal_map();
+}
+inline void S_GameSnapshot::unsafe_arena_set_allocated_map(::protobuf::MapData* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.map_);
+  }
+  _impl_.map_ = reinterpret_cast<::protobuf::MapData*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:protobuf.S_GameSnapshot.map)
+}
+inline ::protobuf::MapData* S_GameSnapshot::release_map() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::protobuf::MapData* released = _impl_.map_;
+  _impl_.map_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::protobuf::MapData* S_GameSnapshot::unsafe_arena_release_map() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.S_GameSnapshot.map)
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::protobuf::MapData* temp = _impl_.map_;
+  _impl_.map_ = nullptr;
+  return temp;
+}
+inline ::protobuf::MapData* S_GameSnapshot::_internal_mutable_map() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.map_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::protobuf::MapData>(GetArena());
+    _impl_.map_ = reinterpret_cast<::protobuf::MapData*>(p);
+  }
+  return _impl_.map_;
+}
+inline ::protobuf::MapData* S_GameSnapshot::mutable_map() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  ::protobuf::MapData* _msg = _internal_mutable_map();
+  // @@protoc_insertion_point(field_mutable:protobuf.S_GameSnapshot.map)
+  return _msg;
+}
+inline void S_GameSnapshot::set_allocated_map(::protobuf::MapData* value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete (_impl_.map_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = (value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+
+  _impl_.map_ = reinterpret_cast<::protobuf::MapData*>(value);
+  // @@protoc_insertion_point(field_set_allocated:protobuf.S_GameSnapshot.map)
 }
 
 #ifdef __GNUC__

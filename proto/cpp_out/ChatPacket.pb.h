@@ -77,6 +77,7 @@ enum ChatType : int {
   CHAT_UNKNOWN = 0,
   CHAT_LOBBY = 1,
   CHAT_ROOM = 2,
+  CHAT_NOTICE = 3,
   ChatType_INT_MIN_SENTINEL_DO_NOT_USE_ =
       std::numeric_limits<::int32_t>::min(),
   ChatType_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -86,8 +87,8 @@ enum ChatType : int {
 bool ChatType_IsValid(int value);
 extern const uint32_t ChatType_internal_data_[];
 constexpr ChatType ChatType_MIN = static_cast<ChatType>(0);
-constexpr ChatType ChatType_MAX = static_cast<ChatType>(2);
-constexpr int ChatType_ARRAYSIZE = 2 + 1;
+constexpr ChatType ChatType_MAX = static_cast<ChatType>(3);
+constexpr int ChatType_ARRAYSIZE = 3 + 1;
 const ::google::protobuf::EnumDescriptor*
 ChatType_descriptor();
 template <typename T>
@@ -100,7 +101,7 @@ const std::string& ChatType_Name(T value) {
 template <>
 inline const std::string& ChatType_Name(ChatType value) {
   return ::google::protobuf::internal::NameOfDenseEnum<ChatType_descriptor,
-                                                 0, 2>(
+                                                 0, 3>(
       static_cast<int>(value));
 }
 inline bool ChatType_Parse(absl::string_view name, ChatType* value) {

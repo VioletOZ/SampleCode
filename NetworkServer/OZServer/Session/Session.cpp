@@ -12,6 +12,10 @@ void Session::Start()
     boost::asio::post(_strand, [self = shared_from_this()] {
         if (self->_disconnected) return;   // 시작 전에 종료(Server::Stop)된 경우 타이머를 걸지 않음
         self->_last_recv = self->_unauth_since = std::chrono::steady_clock::now();
+        // Nagle 끔: 작은 응답이 상대 지연 ACK에 묶이지 않게. 묶음 송신은 Write()가 담당
+        boost::system::error_code ec;
+        self->_socket.set_option(boost::asio::ip::tcp::no_delay(true), ec);
+        if (ec) LogDebug("TCP_NODELAY failed: ", ec.message());
         self->ReadHeader();
         self->ScheduleConnectionCheck();
     });

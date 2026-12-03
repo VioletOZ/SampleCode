@@ -10,7 +10,7 @@ void Room::Join(SessionPtr session)
     session->SetState(SessionState::InRoom);
 
     protobuf::C_ChatPacket notice;
-    notice.set_chat_type(protobuf::CHAT_ROOM);
+    notice.set_chat_type(protobuf::CHAT_NOTICE);
     notice.mutable_user_info()->set_name(session->GetUserName());
     notice.set_message("User " + session->GetUserName() + " joined the room");
 
@@ -33,7 +33,7 @@ bool Room::Leave(SessionPtr session_ptr)
     session->SetState(SessionState::Lobby);
 
     protobuf::C_ChatPacket notice;
-    notice.set_chat_type(protobuf::CHAT_ROOM);
+    notice.set_chat_type(protobuf::CHAT_NOTICE);
     notice.mutable_user_info()->set_name(session->GetUserName());
     notice.set_message("User " + session->GetUserName() + " left the room");
 

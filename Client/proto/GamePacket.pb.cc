@@ -90,6 +90,7 @@ inline constexpr PlayerState::Impl_::Impl_(
         y_{0},
         score_{0u},
         last_seq_{0u},
+        hit_count_{0u},
         _cached_size_{0} {}
 
 template <typename>
@@ -111,6 +112,62 @@ struct PlayerStateDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PlayerStateDefaultTypeInternal _PlayerState_default_instance_;
+
+inline constexpr MonsterState::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : monster_id_{0u},
+        x_{0},
+        y_{0},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR MonsterState::MonsterState(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct MonsterStateDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR MonsterStateDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~MonsterStateDefaultTypeInternal() {}
+  union {
+    MonsterState _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 MonsterStateDefaultTypeInternal _MonsterState_default_instance_;
+
+inline constexpr MapData::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : cells_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        width_{0u},
+        height_{0u},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR MapData::MapData(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct MapDataDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR MapDataDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~MapDataDefaultTypeInternal() {}
+  union {
+    MapData _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 MapDataDefaultTypeInternal _MapData_default_instance_;
 
 inline constexpr GameResult::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -227,6 +284,7 @@ inline constexpr S_GameState::Impl_::Impl_(
         remaining_ms_{0u},
         player_count_{0u},
         ready_count_{0u},
+        stage_{0u},
         _cached_size_{0} {}
 
 template <typename>
@@ -251,16 +309,18 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
 
 inline constexpr S_GameSnapshot::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
-      : players_{},
+      : _cached_size_{0},
+        players_{},
         coins_{},
         removed_coins_{},
         _removed_coins_cached_byte_size_{0},
         removed_players_{},
         _removed_players_cached_byte_size_{0},
+        monsters_{},
+        map_{nullptr},
         status_code_{static_cast< ::protobuf::StatusCode >(0)},
         snapshot_seq_{0u},
-        full_{false},
-        _cached_size_{0} {}
+        full_{false} {}
 
 template <typename>
 PROTOBUF_CONSTEXPR S_GameSnapshot::S_GameSnapshot(::_pbi::ConstantInitialized)
@@ -331,6 +391,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::protobuf::S_GameState, _impl_.player_count_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_GameState, _impl_.ready_count_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_GameState, _impl_.results_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_GameState, _impl_.stage_),
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::protobuf::C_GameMove, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -368,6 +429,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::protobuf::PlayerState, _impl_.y_),
         PROTOBUF_FIELD_OFFSET(::protobuf::PlayerState, _impl_.score_),
         PROTOBUF_FIELD_OFFSET(::protobuf::PlayerState, _impl_.last_seq_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::PlayerState, _impl_.hit_count_),
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::protobuf::Coin, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -380,6 +442,28 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::protobuf::Coin, _impl_.x_),
         PROTOBUF_FIELD_OFFSET(::protobuf::Coin, _impl_.y_),
         ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::protobuf::MonsterState, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::protobuf::MonsterState, _impl_.monster_id_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::MonsterState, _impl_.x_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::MonsterState, _impl_.y_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::protobuf::MapData, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::protobuf::MapData, _impl_.width_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::MapData, _impl_.height_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::MapData, _impl_.cells_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_GameSnapshot, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_GameSnapshot, _internal_metadata_),
         ~0u,  // no _extensions_
         ~0u,  // no _oneof_case_
@@ -394,6 +478,17 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::protobuf::S_GameSnapshot, _impl_.coins_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_GameSnapshot, _impl_.removed_coins_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_GameSnapshot, _impl_.removed_players_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_GameSnapshot, _impl_.monsters_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_GameSnapshot, _impl_.map_),
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        0,
 };
 
 static const ::_pbi::MigrationSchema
@@ -402,11 +497,13 @@ static const ::_pbi::MigrationSchema
         {9, -1, -1, sizeof(::protobuf::S_GameReady)},
         {19, -1, -1, sizeof(::protobuf::GameResult)},
         {29, -1, -1, sizeof(::protobuf::S_GameState)},
-        {43, -1, -1, sizeof(::protobuf::C_GameMove)},
-        {54, -1, -1, sizeof(::protobuf::S_GameMove)},
-        {66, -1, -1, sizeof(::protobuf::PlayerState)},
-        {80, -1, -1, sizeof(::protobuf::Coin)},
-        {91, -1, -1, sizeof(::protobuf::S_GameSnapshot)},
+        {44, -1, -1, sizeof(::protobuf::C_GameMove)},
+        {55, -1, -1, sizeof(::protobuf::S_GameMove)},
+        {67, -1, -1, sizeof(::protobuf::PlayerState)},
+        {82, -1, -1, sizeof(::protobuf::Coin)},
+        {93, -1, -1, sizeof(::protobuf::MonsterState)},
+        {104, -1, -1, sizeof(::protobuf::MapData)},
+        {115, 132, -1, sizeof(::protobuf::S_GameSnapshot)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::protobuf::_C_GameReady_default_instance_._instance,
@@ -417,6 +514,8 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::protobuf::_S_GameMove_default_instance_._instance,
     &::protobuf::_PlayerState_default_instance_._instance,
     &::protobuf::_Coin_default_instance_._instance,
+    &::protobuf::_MonsterState_default_instance_._instance,
+    &::protobuf::_MapData_default_instance_._instance,
     &::protobuf::_S_GameSnapshot_default_instance_._instance,
 };
 const char descriptor_table_protodef_GamePacket_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
@@ -425,27 +524,33 @@ const char descriptor_table_protodef_GamePacket_2eproto[] ABSL_ATTRIBUTE_SECTION
     "to\"\034\n\013C_GameReady\022\r\n\005ready\030\001 \001(\010\"G\n\013S_Ga"
     "meReady\022)\n\013status_code\030\001 \001(\0162\024.protobuf."
     "StatusCode\022\r\n\005ready\030\002 \001(\010\")\n\nGameResult\022"
-    "\014\n\004name\030\001 \001(\t\022\r\n\005score\030\002 \001(\r\"\304\001\n\013S_GameS"
+    "\014\n\004name\030\001 \001(\t\022\r\n\005score\030\002 \001(\r\"\323\001\n\013S_GameS"
     "tate\022)\n\013status_code\030\001 \001(\0162\024.protobuf.Sta"
     "tusCode\022\"\n\005phase\030\002 \001(\0162\023.protobuf.GamePh"
     "ase\022\024\n\014remaining_ms\030\003 \001(\r\022\024\n\014player_coun"
     "t\030\004 \001(\r\022\023\n\013ready_count\030\005 \001(\r\022%\n\007results\030"
-    "\006 \003(\0132\024.protobuf.GameResult\"/\n\nC_GameMov"
-    "e\022\t\n\001x\030\001 \001(\002\022\t\n\001y\030\002 \001(\002\022\013\n\003seq\030\003 \001(\r\"Z\n\n"
-    "S_GameMove\022)\n\013status_code\030\001 \001(\0162\024.protob"
-    "uf.StatusCode\022\t\n\001x\030\002 \001(\002\022\t\n\001y\030\003 \001(\002\022\013\n\003s"
-    "eq\030\004 \001(\r\"e\n\013PlayerState\022\021\n\tplayer_id\030\001 \001"
-    "(\r\022\014\n\004name\030\002 \001(\t\022\t\n\001x\030\003 \001(\002\022\t\n\001y\030\004 \001(\002\022\r"
-    "\n\005score\030\005 \001(\r\022\020\n\010last_seq\030\006 \001(\r\"-\n\004Coin\022"
-    "\017\n\007coin_id\030\001 \001(\r\022\t\n\001x\030\002 \001(\002\022\t\n\001y\030\003 \001(\002\"\326"
-    "\001\n\016S_GameSnapshot\022)\n\013status_code\030\001 \001(\0162\024"
-    ".protobuf.StatusCode\022\024\n\014snapshot_seq\030\002 \001"
-    "(\r\022\014\n\004full\030\003 \001(\010\022&\n\007players\030\004 \003(\0132\025.prot"
-    "obuf.PlayerState\022\035\n\005coins\030\005 \003(\0132\016.protob"
-    "uf.Coin\022\025\n\rremoved_coins\030\006 \003(\r\022\027\n\017remove"
-    "d_players\030\007 \003(\r*T\n\tGamePhase\022\020\n\014GAME_WAI"
-    "TING\020\000\022\022\n\016GAME_COUNTDOWN\020\001\022\020\n\014GAME_PLAYI"
-    "NG\020\002\022\017\n\013GAME_RESULT\020\003b\006proto3"
+    "\006 \003(\0132\024.protobuf.GameResult\022\r\n\005stage\030\007 \001"
+    "(\r\"/\n\nC_GameMove\022\t\n\001x\030\001 \001(\002\022\t\n\001y\030\002 \001(\002\022\013"
+    "\n\003seq\030\003 \001(\r\"Z\n\nS_GameMove\022)\n\013status_code"
+    "\030\001 \001(\0162\024.protobuf.StatusCode\022\t\n\001x\030\002 \001(\002\022"
+    "\t\n\001y\030\003 \001(\002\022\013\n\003seq\030\004 \001(\r\"x\n\013PlayerState\022\021"
+    "\n\tplayer_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\t\n\001x\030\003 \001"
+    "(\002\022\t\n\001y\030\004 \001(\002\022\r\n\005score\030\005 \001(\r\022\020\n\010last_seq"
+    "\030\006 \001(\r\022\021\n\thit_count\030\007 \001(\r\"-\n\004Coin\022\017\n\007coi"
+    "n_id\030\001 \001(\r\022\t\n\001x\030\002 \001(\002\022\t\n\001y\030\003 \001(\002\"8\n\014Mons"
+    "terState\022\022\n\nmonster_id\030\001 \001(\r\022\t\n\001x\030\002 \001(\002\022"
+    "\t\n\001y\030\003 \001(\002\"7\n\007MapData\022\r\n\005width\030\001 \001(\r\022\016\n\006"
+    "height\030\002 \001(\r\022\r\n\005cells\030\003 \001(\014\"\240\002\n\016S_GameSn"
+    "apshot\022)\n\013status_code\030\001 \001(\0162\024.protobuf.S"
+    "tatusCode\022\024\n\014snapshot_seq\030\002 \001(\r\022\014\n\004full\030"
+    "\003 \001(\010\022&\n\007players\030\004 \003(\0132\025.protobuf.Player"
+    "State\022\035\n\005coins\030\005 \003(\0132\016.protobuf.Coin\022\025\n\r"
+    "removed_coins\030\006 \003(\r\022\027\n\017removed_players\030\007"
+    " \003(\r\022(\n\010monsters\030\010 \003(\0132\026.protobuf.Monste"
+    "rState\022\036\n\003map\030\t \001(\0132\021.protobuf.MapData*T"
+    "\n\tGamePhase\022\020\n\014GAME_WAITING\020\000\022\022\n\016GAME_CO"
+    "UNTDOWN\020\001\022\020\n\014GAME_PLAYING\020\002\022\017\n\013GAME_RESU"
+    "LT\020\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_GamePacket_2eproto_deps[1] =
     {
@@ -455,13 +560,13 @@ static ::absl::once_flag descriptor_table_GamePacket_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_GamePacket_2eproto = {
     false,
     false,
-    989,
+    1212,
     descriptor_table_protodef_GamePacket_2eproto,
     "GamePacket.proto",
     &descriptor_table_GamePacket_2eproto_once,
     descriptor_table_GamePacket_2eproto_deps,
     1,
-    9,
+    11,
     schemas,
     file_default_instances,
     TableStruct_GamePacket_2eproto::offsets,
@@ -1219,9 +1324,9 @@ S_GameState::S_GameState(
                offsetof(Impl_, status_code_),
            reinterpret_cast<const char *>(&from._impl_) +
                offsetof(Impl_, status_code_),
-           offsetof(Impl_, ready_count_) -
+           offsetof(Impl_, stage_) -
                offsetof(Impl_, status_code_) +
-               sizeof(Impl_::ready_count_));
+               sizeof(Impl_::stage_));
 
   // @@protoc_insertion_point(copy_constructor:protobuf.S_GameState)
 }
@@ -1236,9 +1341,9 @@ inline void S_GameState::SharedCtor(::_pb::Arena* arena) {
   ::memset(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, status_code_),
            0,
-           offsetof(Impl_, ready_count_) -
+           offsetof(Impl_, stage_) -
                offsetof(Impl_, status_code_) +
-               sizeof(Impl_::ready_count_));
+               sizeof(Impl_::stage_));
 }
 S_GameState::~S_GameState() {
   // @@protoc_insertion_point(destructor:protobuf.S_GameState)
@@ -1299,15 +1404,15 @@ const ::google::protobuf::internal::ClassData* S_GameState::GetClassData() const
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<3, 6, 1, 0, 2> S_GameState::_table_ = {
+const ::_pbi::TcParseTable<3, 7, 1, 0, 2> S_GameState::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    6, 56,  // max_field_number, fast_idx_mask
+    7, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967232,  // skipmap
+    4294967168,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    6,  // num_field_entries
+    7,  // num_field_entries
     1,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
@@ -1336,7 +1441,9 @@ const ::_pbi::TcParseTable<3, 6, 1, 0, 2> S_GameState::_table_ = {
     // repeated .protobuf.GameResult results = 6;
     {::_pbi::TcParser::FastMtR1,
      {50, 63, 0, PROTOBUF_FIELD_OFFSET(S_GameState, _impl_.results_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // uint32 stage = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(S_GameState, _impl_.stage_), 63>(),
+     {56, 63, 0, PROTOBUF_FIELD_OFFSET(S_GameState, _impl_.stage_)}},
   }}, {{
     65535, 65535
   }}, {{
@@ -1358,6 +1465,9 @@ const ::_pbi::TcParseTable<3, 6, 1, 0, 2> S_GameState::_table_ = {
     // repeated .protobuf.GameResult results = 6;
     {PROTOBUF_FIELD_OFFSET(S_GameState, _impl_.results_), 0, 0,
     (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+    // uint32 stage = 7;
+    {PROTOBUF_FIELD_OFFSET(S_GameState, _impl_.stage_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
   }}, {{
     {::_pbi::TcParser::GetTable<::protobuf::GameResult>()},
   }}, {{
@@ -1373,8 +1483,8 @@ PROTOBUF_NOINLINE void S_GameState::Clear() {
 
   _impl_.results_.Clear();
   ::memset(&_impl_.status_code_, 0, static_cast<::size_t>(
-      reinterpret_cast<char*>(&_impl_.ready_count_) -
-      reinterpret_cast<char*>(&_impl_.status_code_)) + sizeof(_impl_.ready_count_));
+      reinterpret_cast<char*>(&_impl_.stage_) -
+      reinterpret_cast<char*>(&_impl_.status_code_)) + sizeof(_impl_.stage_));
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -1439,6 +1549,13 @@ PROTOBUF_NOINLINE void S_GameState::Clear() {
                     target, stream);
           }
 
+          // uint32 stage = 7;
+          if (this_._internal_stage() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                7, this_._internal_stage(), target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -1498,6 +1615,11 @@ PROTOBUF_NOINLINE void S_GameState::Clear() {
               total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
                   this_._internal_ready_count());
             }
+            // uint32 stage = 7;
+            if (this_._internal_stage() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_stage());
+            }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
                                                      &this_._impl_._cached_size_);
@@ -1528,6 +1650,9 @@ void S_GameState::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::goo
   if (from._internal_ready_count() != 0) {
     _this->_impl_.ready_count_ = from._impl_.ready_count_;
   }
+  if (from._internal_stage() != 0) {
+    _this->_impl_.stage_ = from._impl_.stage_;
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -1544,8 +1669,8 @@ void S_GameState::InternalSwap(S_GameState* PROTOBUF_RESTRICT other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   _impl_.results_.InternalSwap(&other->_impl_.results_);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(S_GameState, _impl_.ready_count_)
-      + sizeof(S_GameState::_impl_.ready_count_)
+      PROTOBUF_FIELD_OFFSET(S_GameState, _impl_.stage_)
+      + sizeof(S_GameState::_impl_.stage_)
       - PROTOBUF_FIELD_OFFSET(S_GameState, _impl_.status_code_)>(
           reinterpret_cast<char*>(&_impl_.status_code_),
           reinterpret_cast<char*>(&other->_impl_.status_code_));
@@ -2134,9 +2259,9 @@ PlayerState::PlayerState(
                offsetof(Impl_, player_id_),
            reinterpret_cast<const char *>(&from._impl_) +
                offsetof(Impl_, player_id_),
-           offsetof(Impl_, last_seq_) -
+           offsetof(Impl_, hit_count_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::last_seq_));
+               sizeof(Impl_::hit_count_));
 
   // @@protoc_insertion_point(copy_constructor:protobuf.PlayerState)
 }
@@ -2151,9 +2276,9 @@ inline void PlayerState::SharedCtor(::_pb::Arena* arena) {
   ::memset(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, player_id_),
            0,
-           offsetof(Impl_, last_seq_) -
+           offsetof(Impl_, hit_count_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::last_seq_));
+               sizeof(Impl_::hit_count_));
 }
 PlayerState::~PlayerState() {
   // @@protoc_insertion_point(destructor:protobuf.PlayerState)
@@ -2203,15 +2328,15 @@ const ::google::protobuf::internal::ClassData* PlayerState::GetClassData() const
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<3, 6, 0, 33, 2> PlayerState::_table_ = {
+const ::_pbi::TcParseTable<3, 7, 0, 33, 2> PlayerState::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    6, 56,  // max_field_number, fast_idx_mask
+    7, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967232,  // skipmap
+    4294967168,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    6,  // num_field_entries
+    7,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -2240,7 +2365,9 @@ const ::_pbi::TcParseTable<3, 6, 0, 33, 2> PlayerState::_table_ = {
     // uint32 last_seq = 6;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerState, _impl_.last_seq_), 63>(),
      {48, 63, 0, PROTOBUF_FIELD_OFFSET(PlayerState, _impl_.last_seq_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // uint32 hit_count = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerState, _impl_.hit_count_), 63>(),
+     {56, 63, 0, PROTOBUF_FIELD_OFFSET(PlayerState, _impl_.hit_count_)}},
   }}, {{
     65535, 65535
   }}, {{
@@ -2262,6 +2389,9 @@ const ::_pbi::TcParseTable<3, 6, 0, 33, 2> PlayerState::_table_ = {
     // uint32 last_seq = 6;
     {PROTOBUF_FIELD_OFFSET(PlayerState, _impl_.last_seq_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // uint32 hit_count = 7;
+    {PROTOBUF_FIELD_OFFSET(PlayerState, _impl_.hit_count_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
   }},
   // no aux_entries
   {{
@@ -2280,8 +2410,8 @@ PROTOBUF_NOINLINE void PlayerState::Clear() {
 
   _impl_.name_.ClearToEmpty();
   ::memset(&_impl_.player_id_, 0, static_cast<::size_t>(
-      reinterpret_cast<char*>(&_impl_.last_seq_) -
-      reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.last_seq_));
+      reinterpret_cast<char*>(&_impl_.hit_count_) -
+      reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.hit_count_));
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -2343,6 +2473,13 @@ PROTOBUF_NOINLINE void PlayerState::Clear() {
                 6, this_._internal_last_seq(), target);
           }
 
+          // uint32 hit_count = 7;
+          if (this_._internal_hit_count() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                7, this_._internal_hit_count(), target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -2396,6 +2533,11 @@ PROTOBUF_NOINLINE void PlayerState::Clear() {
               total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
                   this_._internal_last_seq());
             }
+            // uint32 hit_count = 7;
+            if (this_._internal_hit_count() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_hit_count());
+            }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
                                                      &this_._impl_._cached_size_);
@@ -2427,6 +2569,9 @@ void PlayerState::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::goo
   if (from._internal_last_seq() != 0) {
     _this->_impl_.last_seq_ = from._impl_.last_seq_;
   }
+  if (from._internal_hit_count() != 0) {
+    _this->_impl_.hit_count_ = from._impl_.hit_count_;
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -2445,8 +2590,8 @@ void PlayerState::InternalSwap(PlayerState* PROTOBUF_RESTRICT other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(PlayerState, _impl_.last_seq_)
-      + sizeof(PlayerState::_impl_.last_seq_)
+      PROTOBUF_FIELD_OFFSET(PlayerState, _impl_.hit_count_)
+      + sizeof(PlayerState::_impl_.hit_count_)
       - PROTOBUF_FIELD_OFFSET(PlayerState, _impl_.player_id_)>(
           reinterpret_cast<char*>(&_impl_.player_id_),
           reinterpret_cast<char*>(&other->_impl_.player_id_));
@@ -2718,8 +2863,565 @@ void Coin::InternalSwap(Coin* PROTOBUF_RESTRICT other) {
 }
 // ===================================================================
 
+class MonsterState::_Internal {
+ public:
+};
+
+MonsterState::MonsterState(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:protobuf.MonsterState)
+}
+MonsterState::MonsterState(
+    ::google::protobuf::Arena* arena, const MonsterState& from)
+    : MonsterState(arena) {
+  MergeFrom(from);
+}
+inline PROTOBUF_NDEBUG_INLINE MonsterState::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void MonsterState::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, monster_id_),
+           0,
+           offsetof(Impl_, y_) -
+               offsetof(Impl_, monster_id_) +
+               sizeof(Impl_::y_));
+}
+MonsterState::~MonsterState() {
+  // @@protoc_insertion_point(destructor:protobuf.MonsterState)
+  SharedDtor(*this);
+}
+inline void MonsterState::SharedDtor(MessageLite& self) {
+  MonsterState& this_ = static_cast<MonsterState&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+inline void* MonsterState::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) MonsterState(arena);
+}
+constexpr auto MonsterState::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(MonsterState),
+                                            alignof(MonsterState));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull MonsterState::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_MonsterState_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &MonsterState::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<MonsterState>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &MonsterState::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<MonsterState>(), &MonsterState::ByteSizeLong,
+            &MonsterState::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(MonsterState, _impl_._cached_size_),
+        false,
+    },
+    &MonsterState::kDescriptorMethods,
+    &descriptor_table_GamePacket_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* MonsterState::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 3, 0, 0, 2> MonsterState::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    3, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967288,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    3,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::protobuf::MonsterState>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // uint32 monster_id = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MonsterState, _impl_.monster_id_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(MonsterState, _impl_.monster_id_)}},
+    // float x = 2;
+    {::_pbi::TcParser::FastF32S1,
+     {21, 63, 0, PROTOBUF_FIELD_OFFSET(MonsterState, _impl_.x_)}},
+    // float y = 3;
+    {::_pbi::TcParser::FastF32S1,
+     {29, 63, 0, PROTOBUF_FIELD_OFFSET(MonsterState, _impl_.y_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // uint32 monster_id = 1;
+    {PROTOBUF_FIELD_OFFSET(MonsterState, _impl_.monster_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // float x = 2;
+    {PROTOBUF_FIELD_OFFSET(MonsterState, _impl_.x_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kFloat)},
+    // float y = 3;
+    {PROTOBUF_FIELD_OFFSET(MonsterState, _impl_.y_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kFloat)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void MonsterState::Clear() {
+// @@protoc_insertion_point(message_clear_start:protobuf.MonsterState)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  ::memset(&_impl_.monster_id_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.y_) -
+      reinterpret_cast<char*>(&_impl_.monster_id_)) + sizeof(_impl_.y_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* MonsterState::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const MonsterState& this_ = static_cast<const MonsterState&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* MonsterState::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const MonsterState& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:protobuf.MonsterState)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // uint32 monster_id = 1;
+          if (this_._internal_monster_id() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                1, this_._internal_monster_id(), target);
+          }
+
+          // float x = 2;
+          if (::absl::bit_cast<::uint32_t>(this_._internal_x()) != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteFloatToArray(
+                2, this_._internal_x(), target);
+          }
+
+          // float y = 3;
+          if (::absl::bit_cast<::uint32_t>(this_._internal_y()) != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteFloatToArray(
+                3, this_._internal_y(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:protobuf.MonsterState)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t MonsterState::ByteSizeLong(const MessageLite& base) {
+          const MonsterState& this_ = static_cast<const MonsterState&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t MonsterState::ByteSizeLong() const {
+          const MonsterState& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:protobuf.MonsterState)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // uint32 monster_id = 1;
+            if (this_._internal_monster_id() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_monster_id());
+            }
+            // float x = 2;
+            if (::absl::bit_cast<::uint32_t>(this_._internal_x()) != 0) {
+              total_size += 5;
+            }
+            // float y = 3;
+            if (::absl::bit_cast<::uint32_t>(this_._internal_y()) != 0) {
+              total_size += 5;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void MonsterState::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<MonsterState*>(&to_msg);
+  auto& from = static_cast<const MonsterState&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:protobuf.MonsterState)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from._internal_monster_id() != 0) {
+    _this->_impl_.monster_id_ = from._impl_.monster_id_;
+  }
+  if (::absl::bit_cast<::uint32_t>(from._internal_x()) != 0) {
+    _this->_impl_.x_ = from._impl_.x_;
+  }
+  if (::absl::bit_cast<::uint32_t>(from._internal_y()) != 0) {
+    _this->_impl_.y_ = from._impl_.y_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void MonsterState::CopyFrom(const MonsterState& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:protobuf.MonsterState)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MonsterState::InternalSwap(MonsterState* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(MonsterState, _impl_.y_)
+      + sizeof(MonsterState::_impl_.y_)
+      - PROTOBUF_FIELD_OFFSET(MonsterState, _impl_.monster_id_)>(
+          reinterpret_cast<char*>(&_impl_.monster_id_),
+          reinterpret_cast<char*>(&other->_impl_.monster_id_));
+}
+
+::google::protobuf::Metadata MonsterState::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class MapData::_Internal {
+ public:
+};
+
+MapData::MapData(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:protobuf.MapData)
+}
+inline PROTOBUF_NDEBUG_INLINE MapData::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::protobuf::MapData& from_msg)
+      : cells_(arena, from.cells_),
+        _cached_size_{0} {}
+
+MapData::MapData(
+    ::google::protobuf::Arena* arena,
+    const MapData& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  MapData* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, width_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, width_),
+           offsetof(Impl_, height_) -
+               offsetof(Impl_, width_) +
+               sizeof(Impl_::height_));
+
+  // @@protoc_insertion_point(copy_constructor:protobuf.MapData)
+}
+inline PROTOBUF_NDEBUG_INLINE MapData::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : cells_(arena),
+        _cached_size_{0} {}
+
+inline void MapData::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, width_),
+           0,
+           offsetof(Impl_, height_) -
+               offsetof(Impl_, width_) +
+               sizeof(Impl_::height_));
+}
+MapData::~MapData() {
+  // @@protoc_insertion_point(destructor:protobuf.MapData)
+  SharedDtor(*this);
+}
+inline void MapData::SharedDtor(MessageLite& self) {
+  MapData& this_ = static_cast<MapData&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.cells_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* MapData::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) MapData(arena);
+}
+constexpr auto MapData::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(MapData),
+                                            alignof(MapData));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull MapData::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_MapData_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &MapData::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<MapData>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &MapData::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<MapData>(), &MapData::ByteSizeLong,
+            &MapData::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(MapData, _impl_._cached_size_),
+        false,
+    },
+    &MapData::kDescriptorMethods,
+    &descriptor_table_GamePacket_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* MapData::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 3, 0, 0, 2> MapData::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    3, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967288,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    3,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::protobuf::MapData>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // uint32 width = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MapData, _impl_.width_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(MapData, _impl_.width_)}},
+    // uint32 height = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MapData, _impl_.height_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(MapData, _impl_.height_)}},
+    // bytes cells = 3;
+    {::_pbi::TcParser::FastBS1,
+     {26, 63, 0, PROTOBUF_FIELD_OFFSET(MapData, _impl_.cells_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // uint32 width = 1;
+    {PROTOBUF_FIELD_OFFSET(MapData, _impl_.width_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // uint32 height = 2;
+    {PROTOBUF_FIELD_OFFSET(MapData, _impl_.height_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // bytes cells = 3;
+    {PROTOBUF_FIELD_OFFSET(MapData, _impl_.cells_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBytes | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void MapData::Clear() {
+// @@protoc_insertion_point(message_clear_start:protobuf.MapData)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.cells_.ClearToEmpty();
+  ::memset(&_impl_.width_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.height_) -
+      reinterpret_cast<char*>(&_impl_.width_)) + sizeof(_impl_.height_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* MapData::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const MapData& this_ = static_cast<const MapData&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* MapData::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const MapData& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:protobuf.MapData)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // uint32 width = 1;
+          if (this_._internal_width() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                1, this_._internal_width(), target);
+          }
+
+          // uint32 height = 2;
+          if (this_._internal_height() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                2, this_._internal_height(), target);
+          }
+
+          // bytes cells = 3;
+          if (!this_._internal_cells().empty()) {
+            const std::string& _s = this_._internal_cells();
+            target = stream->WriteBytesMaybeAliased(3, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:protobuf.MapData)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t MapData::ByteSizeLong(const MessageLite& base) {
+          const MapData& this_ = static_cast<const MapData&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t MapData::ByteSizeLong() const {
+          const MapData& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:protobuf.MapData)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // bytes cells = 3;
+            if (!this_._internal_cells().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::BytesSize(
+                                              this_._internal_cells());
+            }
+            // uint32 width = 1;
+            if (this_._internal_width() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_width());
+            }
+            // uint32 height = 2;
+            if (this_._internal_height() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_height());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void MapData::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<MapData*>(&to_msg);
+  auto& from = static_cast<const MapData&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:protobuf.MapData)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_cells().empty()) {
+    _this->_internal_set_cells(from._internal_cells());
+  }
+  if (from._internal_width() != 0) {
+    _this->_impl_.width_ = from._impl_.width_;
+  }
+  if (from._internal_height() != 0) {
+    _this->_impl_.height_ = from._impl_.height_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void MapData::CopyFrom(const MapData& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:protobuf.MapData)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MapData::InternalSwap(MapData* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.cells_, &other->_impl_.cells_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(MapData, _impl_.height_)
+      + sizeof(MapData::_impl_.height_)
+      - PROTOBUF_FIELD_OFFSET(MapData, _impl_.width_)>(
+          reinterpret_cast<char*>(&_impl_.width_),
+          reinterpret_cast<char*>(&other->_impl_.width_));
+}
+
+::google::protobuf::Metadata MapData::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
 class S_GameSnapshot::_Internal {
  public:
+  using HasBits =
+      decltype(std::declval<S_GameSnapshot>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_._has_bits_);
 };
 
 S_GameSnapshot::S_GameSnapshot(::google::protobuf::Arena* arena)
@@ -2734,13 +3436,15 @@ S_GameSnapshot::S_GameSnapshot(::google::protobuf::Arena* arena)
 inline PROTOBUF_NDEBUG_INLINE S_GameSnapshot::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
     const Impl_& from, const ::protobuf::S_GameSnapshot& from_msg)
-      : players_{visibility, arena, from.players_},
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        players_{visibility, arena, from.players_},
         coins_{visibility, arena, from.coins_},
         removed_coins_{visibility, arena, from.removed_coins_},
         _removed_coins_cached_byte_size_{0},
         removed_players_{visibility, arena, from.removed_players_},
         _removed_players_cached_byte_size_{0},
-        _cached_size_{0} {}
+        monsters_{visibility, arena, from.monsters_} {}
 
 S_GameSnapshot::S_GameSnapshot(
     ::google::protobuf::Arena* arena,
@@ -2755,6 +3459,10 @@ S_GameSnapshot::S_GameSnapshot(
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.map_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::protobuf::MapData>(
+                              arena, *from._impl_.map_)
+                        : nullptr;
   ::memcpy(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, status_code_),
            reinterpret_cast<const char *>(&from._impl_) +
@@ -2768,21 +3476,22 @@ S_GameSnapshot::S_GameSnapshot(
 inline PROTOBUF_NDEBUG_INLINE S_GameSnapshot::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
-      : players_{visibility, arena},
+      : _cached_size_{0},
+        players_{visibility, arena},
         coins_{visibility, arena},
         removed_coins_{visibility, arena},
         _removed_coins_cached_byte_size_{0},
         removed_players_{visibility, arena},
         _removed_players_cached_byte_size_{0},
-        _cached_size_{0} {}
+        monsters_{visibility, arena} {}
 
 inline void S_GameSnapshot::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char *>(&_impl_) +
-               offsetof(Impl_, status_code_),
+               offsetof(Impl_, map_),
            0,
            offsetof(Impl_, full_) -
-               offsetof(Impl_, status_code_) +
+               offsetof(Impl_, map_) +
                sizeof(Impl_::full_));
 }
 S_GameSnapshot::~S_GameSnapshot() {
@@ -2793,6 +3502,7 @@ inline void S_GameSnapshot::SharedDtor(MessageLite& self) {
   S_GameSnapshot& this_ = static_cast<S_GameSnapshot&>(self);
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.map_;
   this_._impl_.~Impl_();
 }
 
@@ -2816,6 +3526,10 @@ constexpr auto S_GameSnapshot::InternalNewImpl_() {
                   ::google::protobuf::Message::internal_visibility()),
       PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.removed_players_) +
           decltype(S_GameSnapshot::_impl_.removed_players_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::Message::internal_visibility()),
+      PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.monsters_) +
+          decltype(S_GameSnapshot::_impl_.monsters_)::
               InternalGetArenaOffset(
                   ::google::protobuf::Message::internal_visibility()),
   });
@@ -2856,16 +3570,16 @@ const ::google::protobuf::internal::ClassData* S_GameSnapshot::GetClassData() co
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<3, 7, 2, 0, 2> S_GameSnapshot::_table_ = {
+const ::_pbi::TcParseTable<4, 9, 4, 0, 2> S_GameSnapshot::_table_ = {
   {
-    0,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_._has_bits_),
     0, // no _extensions_
-    7, 56,  // max_field_number, fast_idx_mask
+    9, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967168,  // skipmap
+    4294966784,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    7,  // num_field_entries
-    2,  // num_aux_entries
+    9,  // num_field_entries
+    4,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
     nullptr,  // post_loop_handler
@@ -2896,33 +3610,53 @@ const ::_pbi::TcParseTable<3, 7, 2, 0, 2> S_GameSnapshot::_table_ = {
     // repeated uint32 removed_players = 7;
     {::_pbi::TcParser::FastV32P1,
      {58, 63, 0, PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.removed_players_)}},
+    // repeated .protobuf.MonsterState monsters = 8;
+    {::_pbi::TcParser::FastMtR1,
+     {66, 63, 2, PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.monsters_)}},
+    // .protobuf.MapData map = 9;
+    {::_pbi::TcParser::FastMtS1,
+     {74, 0, 3, PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.map_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
   }}, {{
     // .protobuf.StatusCode status_code = 1;
-    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.status_code_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.status_code_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
     // uint32 snapshot_seq = 2;
-    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.snapshot_seq_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.snapshot_seq_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
     // bool full = 3;
-    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.full_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.full_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
     // repeated .protobuf.PlayerState players = 4;
-    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.players_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.players_), -1, 0,
     (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
     // repeated .protobuf.Coin coins = 5;
-    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.coins_), 0, 1,
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.coins_), -1, 1,
     (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
     // repeated uint32 removed_coins = 6;
-    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.removed_coins_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.removed_coins_), -1, 0,
     (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
     // repeated uint32 removed_players = 7;
-    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.removed_players_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.removed_players_), -1, 0,
     (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
+    // repeated .protobuf.MonsterState monsters = 8;
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.monsters_), -1, 2,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .protobuf.MapData map = 9;
+    {PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.map_), _Internal::kHasBitsOffset + 0, 3,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
   }}, {{
     {::_pbi::TcParser::GetTable<::protobuf::PlayerState>()},
     {::_pbi::TcParser::GetTable<::protobuf::Coin>()},
+    {::_pbi::TcParser::GetTable<::protobuf::MonsterState>()},
+    {::_pbi::TcParser::GetTable<::protobuf::MapData>()},
   }}, {{
   }},
 };
@@ -2938,9 +3672,16 @@ PROTOBUF_NOINLINE void S_GameSnapshot::Clear() {
   _impl_.coins_.Clear();
   _impl_.removed_coins_.Clear();
   _impl_.removed_players_.Clear();
+  _impl_.monsters_.Clear();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.map_ != nullptr);
+    _impl_.map_->Clear();
+  }
   ::memset(&_impl_.status_code_, 0, static_cast<::size_t>(
       reinterpret_cast<char*>(&_impl_.full_) -
       reinterpret_cast<char*>(&_impl_.status_code_)) + sizeof(_impl_.full_));
+  _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -3020,6 +3761,25 @@ PROTOBUF_NOINLINE void S_GameSnapshot::Clear() {
             }
           }
 
+          // repeated .protobuf.MonsterState monsters = 8;
+          for (unsigned i = 0, n = static_cast<unsigned>(
+                                   this_._internal_monsters_size());
+               i < n; i++) {
+            const auto& repfield = this_._internal_monsters().Get(i);
+            target =
+                ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                    8, repfield, repfield.GetCachedSize(),
+                    target, stream);
+          }
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .protobuf.MapData map = 9;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                9, *this_._impl_.map_, this_._impl_.map_->GetCachedSize(), target,
+                stream);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -3073,6 +3833,21 @@ PROTOBUF_NOINLINE void S_GameSnapshot::Clear() {
                       this_._internal_removed_players(), 1,
                       this_._impl_._removed_players_cached_byte_size_);
             }
+            // repeated .protobuf.MonsterState monsters = 8;
+            {
+              total_size += 1UL * this_._internal_monsters_size();
+              for (const auto& msg : this_._internal_monsters()) {
+                total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
+              }
+            }
+          }
+           {
+            // .protobuf.MapData map = 9;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.map_);
+            }
           }
            {
             // .protobuf.StatusCode status_code = 1;
@@ -3097,6 +3872,7 @@ PROTOBUF_NOINLINE void S_GameSnapshot::Clear() {
 void S_GameSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
   auto* const _this = static_cast<S_GameSnapshot*>(&to_msg);
   auto& from = static_cast<const S_GameSnapshot&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
   // @@protoc_insertion_point(class_specific_merge_from_start:protobuf.S_GameSnapshot)
   ABSL_DCHECK_NE(&from, _this);
   ::uint32_t cached_has_bits = 0;
@@ -3108,6 +3884,18 @@ void S_GameSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::
       from._internal_coins());
   _this->_internal_mutable_removed_coins()->MergeFrom(from._internal_removed_coins());
   _this->_internal_mutable_removed_players()->MergeFrom(from._internal_removed_players());
+  _this->_internal_mutable_monsters()->MergeFrom(
+      from._internal_monsters());
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(from._impl_.map_ != nullptr);
+    if (_this->_impl_.map_ == nullptr) {
+      _this->_impl_.map_ =
+          ::google::protobuf::Message::CopyConstruct<::protobuf::MapData>(arena, *from._impl_.map_);
+    } else {
+      _this->_impl_.map_->MergeFrom(*from._impl_.map_);
+    }
+  }
   if (from._internal_status_code() != 0) {
     _this->_impl_.status_code_ = from._impl_.status_code_;
   }
@@ -3117,6 +3905,7 @@ void S_GameSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::
   if (from._internal_full() != 0) {
     _this->_impl_.full_ = from._impl_.full_;
   }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -3131,16 +3920,18 @@ void S_GameSnapshot::CopyFrom(const S_GameSnapshot& from) {
 void S_GameSnapshot::InternalSwap(S_GameSnapshot* PROTOBUF_RESTRICT other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.players_.InternalSwap(&other->_impl_.players_);
   _impl_.coins_.InternalSwap(&other->_impl_.coins_);
   _impl_.removed_coins_.InternalSwap(&other->_impl_.removed_coins_);
   _impl_.removed_players_.InternalSwap(&other->_impl_.removed_players_);
+  _impl_.monsters_.InternalSwap(&other->_impl_.monsters_);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.full_)
       + sizeof(S_GameSnapshot::_impl_.full_)
-      - PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.status_code_)>(
-          reinterpret_cast<char*>(&_impl_.status_code_),
-          reinterpret_cast<char*>(&other->_impl_.status_code_));
+      - PROTOBUF_FIELD_OFFSET(S_GameSnapshot, _impl_.map_)>(
+          reinterpret_cast<char*>(&_impl_.map_),
+          reinterpret_cast<char*>(&other->_impl_.map_));
 }
 
 ::google::protobuf::Metadata S_GameSnapshot::GetMetadata() const {

@@ -15,14 +15,18 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <cstdint>
 #include <cstring>
 #include <iostream>
+#include <map>
 #include <mutex>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <utility>
+#include <vector>
 
 #include "proto/UserPacket.pb.h"
 #include "proto/RoomPacket.pb.h"
@@ -41,6 +45,9 @@ constexpr auto        HEARTBEAT_INTERVAL = std::chrono::seconds(30);   // 서버
 constexpr int64_t     LOGIN_RETRY_COOLDOWN_MS = 3000;    // 같은 ID 로그인 재요청 최소 간격
 constexpr int64_t     LOGIN_BUSY_COOLDOWN_MS = 10000;    // ERR_SERVER_BUSY(대기열 가득) / ERR_RATE_LIMITED(시도 과다) 후 재요청 간격
 constexpr size_t      MAX_CHAT_BYTES = 150;              // 서버와 동일: 한글 기준 50자(UTF-8 3바이트/자)
+constexpr float       GAME_SPEED = 3.0f;                 // 서버 GAME_MAX_SPEED와 같게: 초당 칸
+constexpr float       GAME_TAP_DISTANCE = 1.0f;          // 키를 누르는 순간 이동 거리(서버 순간 여유 1.5칸 안)
+constexpr auto        PLAY_STEP_INTERVAL = std::chrono::milliseconds(100);   // 꾹 누를 때 이동·화면 갱신 주기
 
 // 서버 Network/PacketHeader.h::PacketHeader 와 동일한 레이아웃
 #pragma pack(push, 1)
@@ -66,13 +73,34 @@ static std::atomic<LoginState> g_login_state{ LoginState::LoggedOut };
 static std::atomic<int64_t>    g_login_retry_at_ms{ 0 };  // 이 시각(NowMs) 전에는 같은 ID 로그인 재요청 안 함
 static std::string             g_last_login_id;           // 입력 스레드 전용
 // 방 게임: 현재 단계(S_GameState로 갱신, 방을 나가거나 연결이 끊기면 대기), 내 닉네임(스냅샷에서 내 상태 찾기 — 수신 스레드 전용),
-// 마지막으로 보낸 이동 번호, 마지막으로 본 내 점수(수신 스레드 전용)
+// 마지막으로 보낸 이동 번호
 static std::atomic<int>        g_game_phase{ protobuf::GAME_WAITING };
 static std::string             g_my_name;
 static std::atomic<uint32_t>   g_move_seq{ 0 };
-static uint32_t                g_my_score = 0;
-static uint32_t                g_my_player_id = 0;        // 전체 스냅샷에서 이름으로 찾음(수신 스레드 전용)
+static std::atomic<int64_t>    g_countdown_end_ms{ 0 };   // 카운트다운이 끝나는 시각(NowMs)
+static std::atomic_bool        g_auto_play{ false };      // 진행이 시작되면 게임 화면으로(Esc로 나가면 false, /play로 다시)
 static std::thread             g_recv_thread;             // 연결마다 시작, 다음 연결/종료 시 join
+static std::atomic<int64_t>    g_play_end_ms{ 0 };        // 진행 단계가 끝나는 시각(NowMs)
+
+// 방 게임 화면(수신 스레드가 스냅샷으로 갱신, 방향키 모드가 읽고 그림). g_view_mutex 안에서만
+struct GameView {
+    std::string cells;     // 전체 스냅샷의 맵: 행 순서로 칸마다 0 빈칸 / 1 벽
+    int         size = 0;
+    std::map<uint32_t, std::pair<float, float>> players;   // 다른 플레이어(서버 위치)
+    std::map<uint32_t, std::pair<float, float>> coins;
+    std::map<uint32_t, std::pair<float, float>> monsters;
+    uint32_t    stage = 1;
+    uint32_t    my_id = 0;       // 전체 스냅샷에서 이름으로 찾은 내 player_id
+    float       my_x = 0.0f;     // 내 위치(이동 계산·그리기 공용): 시작 위치 / 보낸 이동 / 거부 시 서버 위치
+    float       my_y = 0.0f;
+    uint32_t    score = 0;
+    uint32_t    hits = 0;            // 몬스터에게 맞은 횟수(서버 값)
+    int64_t     invulnerable_until_ms = 0;   // 맞은 뒤 무적(1초) 동안 @ 깜빡임
+    std::string notice;
+};
+static std::mutex              g_view_mutex;
+static GameView                g_view;
+static std::atomic_bool        g_play_mode{ false };      // 게임 화면 중(수신 스레드는 글 대신 화면을 그림)
 static std::mutex              g_heartbeat_mutex;
 static std::condition_variable g_heartbeat_cv;
 
@@ -255,13 +283,25 @@ static void PrintGameState(const protobuf::S_GameState& state)
     case protobuf::GAME_WAITING:
         std::cout << " 준비 " << state.ready_count() << "/" << state.player_count() << "명 (2명 이상 전원 준비하면 시작, /ready)\n";
         break;
-    case protobuf::GAME_COUNTDOWN:
-        std::cout << " " << (state.remaining_ms() + 999) / 1000 << "초 뒤 시작 (/unready 로 취소)\n";
+    case protobuf::GAME_COUNTDOWN:   // 숫자(3... 2... 1...)는 입력 대기 중에 1초마다 출력(PrintCountdown)
+        g_countdown_end_ms = NowMs() + state.remaining_ms();
+        std::cout << " 모두 준비했습니다. 곧 시작합니다 (/unready 로 취소)\n";
         break;
-    case protobuf::GAME_PLAYING:
-        g_my_score = 0;
-        std::cout << " " << state.remaining_ms() / 1000 << "초 동안 코인을 주우세요 (/move <x> <y>, 맵 0~100, 초당 10까지)\n";
+    case protobuf::GAME_PLAYING: {   // 첫 스테이지면 입력 대기 중에 게임 화면으로 바뀜(Esc로 나와 있으면 스테이지가 올라도 그대로)
+        g_play_end_ms = NowMs() + state.remaining_ms();
+        {
+            std::lock_guard<std::mutex> lock(g_view_mutex);
+            g_view.stage = state.stage();
+        }
+        if (state.stage() <= 1) {
+            g_auto_play = true;
+            std::cout << " 시작! 몬스터(M)를 피해 코인($)을 주우세요\n";
+        }
+        else {
+            std::cout << " 스테이지 " << state.stage() << " — 몬스터가 빨라집니다 (/play 로 게임 화면)\n";
+        }
         break;
+    }
     default:
         std::cout << " 순위\n";
         for (int i = 0; i < state.results_size(); ++i) {
@@ -271,33 +311,110 @@ static void PrintGameState(const protobuf::S_GameState& state)
     }
 }
 
-// 스냅샷은 초당 10번 올 수 있으므로 내 정보가 바뀐 것만 출력(전체 스냅샷: 시작 위치, 이동 반영, 점수 변화)
-// 출력할 것이 없으면 빈 문자열
-static std::string FormatGameSnapshot(const protobuf::S_GameSnapshot& snapshot)
+// 스냅샷을 화면 상태(g_view)에 반영(전체 스냅샷이면 맵·목록을 새로 받고 이름으로 내 player_id를 찾음)
+static void ApplyGameSnapshot(const protobuf::S_GameSnapshot& snapshot)
 {
-    std::ostringstream out;
+    std::lock_guard<std::mutex> lock(g_view_mutex);
+    if (snapshot.full()) {
+        // 정사각형이고 칸 수만큼 데이터가 있을 때만 맵으로 씀(아니면 그리지 않음)
+        const protobuf::MapData& map = snapshot.map();
+        const bool valid = map.width() == map.height() && map.width() <= 1000 && map.cells().size() == size_t{ map.width() } * map.height();
+        g_view.cells = valid ? map.cells() : std::string();
+        g_view.size = valid ? static_cast<int>(map.width()) : 0;
+        g_view.players.clear();
+        g_view.coins.clear();
+        g_view.monsters.clear();
+        g_view.score = 0;
+        g_view.hits = 0;
+    }
     for (const auto& player : snapshot.players()) {
-        if (snapshot.full()) {   // 시작: 이름으로 내 player_id를 찾음
-            if (player.name() != g_my_name) continue;
-            g_my_player_id = player.player_id();
-            out << "[게임 시작 위치] (" << player.x() << ", " << player.y() << ")  코인 " << snapshot.coins_size() << "개:";
-            for (const auto& coin : snapshot.coins()) out << " (" << coin.x() << ", " << coin.y() << ")";
-            out << "\n";
+        if (snapshot.full() && player.name() == g_my_name) {
+            g_view.my_id = player.player_id();
+            g_view.my_x = player.x();
+            g_view.my_y = player.y();
+        }
+        if (player.player_id() != g_view.my_id) {
+            g_view.players[player.player_id()] = { player.x(), player.y() };
             continue;
         }
-        if (player.player_id() != g_my_player_id) continue;
-        if (player.last_seq() == g_move_seq) out << "[이동 반영] (" << player.x() << ", " << player.y() << ")\n";
-        if (player.score() != g_my_score) {
-            g_my_score = player.score();
-            out << "[코인 획득] 점수 " << g_my_score << "\n";
+        if (player.hit_count() > g_view.hits) {
+            g_view.notice = player.score() < g_view.score ? "[몬스터에게 맞음] 점수 -1 (1초 동안 무적)" : "[몬스터에게 맞음] 점수 0이라 그대로 (1초 동안 무적)";
+            g_view.invulnerable_until_ms = NowMs() + 1000;
         }
+        g_view.hits = player.hit_count();
+        g_view.score = player.score();
     }
-    if (!snapshot.full() && snapshot.coins_size() > 0) {
-        out << "[새 코인]";
-        for (const auto& coin : snapshot.coins()) out << " (" << coin.x() << ", " << coin.y() << ")";
-        out << "\n";
+    for (const auto& monster : snapshot.monsters()) g_view.monsters[monster.monster_id()] = { monster.x(), monster.y() };
+    for (const auto& coin : snapshot.coins()) g_view.coins[coin.coin_id()] = { coin.x(), coin.y() };
+    for (uint32_t id : snapshot.removed_coins()) g_view.coins.erase(id);
+    for (uint32_t id : snapshot.removed_players()) g_view.players.erase(id);
+}
+
+// 맵 칸이 빈칸인지(맵 밖·맵을 아직 못 받음 = 벽). g_view_mutex 안에서 호출
+static bool IsOpenCell(float x, float y)
+{
+    const int cx = static_cast<int>(std::floor(x));
+    const int cy = static_cast<int>(std::floor(y));
+    return cx >= 0 && cy >= 0 && cx < g_view.size && cy < g_view.size && g_view.cells[cy * g_view.size + cx] == 0;
+}
+
+// 게임 화면: 맵(# 벽, $ 코인, M 몬스터, o 다른 플레이어, @ 나)과 상태 줄을 화면 맨 위부터 덮어씀
+static void DrawGame()
+{
+    std::lock_guard<std::mutex> lock(g_view_mutex);
+    if (g_view.size == 0) return;
+    std::vector<std::string> rows(g_view.size, std::string(g_view.size, '.'));
+    for (int i = 0; i < g_view.size * g_view.size; ++i) {
+        if (g_view.cells[i] != 0) rows[i / g_view.size][i % g_view.size] = '#';
     }
-    return out.str();
+    const auto put = [&](float x, float y, char mark) {
+        if (x >= 0 && y >= 0 && x < g_view.size && y < g_view.size) rows[static_cast<int>(y)][static_cast<int>(x)] = mark;
+    };
+    for (const auto& [id, at] : g_view.coins) put(at.first, at.second, '$');
+    for (const auto& [id, at] : g_view.monsters) put(at.first, at.second, 'M');
+    for (const auto& [id, at] : g_view.players) put(at.first, at.second, 'o');
+    const int64_t now = NowMs();
+    const bool blink = now < g_view.invulnerable_until_ms && (now / 150) % 2 == 0;   // 무적 중 깜빡임
+    put(g_view.my_x, g_view.my_y, blink ? '*' : '@');
+
+    std::string screen = "\x1b[H";
+    for (const std::string& row : rows) {
+        for (char c : row) (screen += c) += ' ';   // 칸 가로:세로 비율을 맞추려고 한 칸 = 두 글자
+        screen += "\x1b[K\n";
+    }
+    const int64_t left_ms = (std::max)(int64_t{ 0 }, g_play_end_ms - now);
+    std::cout << screen << "스테이지 " << g_view.stage << "/3 | 점수 " << g_view.score << " | 남은 " << left_ms / 1000 << "초 | 방향키 이동(누르면 1칸, 꾹 누르면 초당 3칸), Esc 명령 입력(채팅)으로"
+              << "\x1b[K\n" << g_view.notice << "\x1b[K" << std::flush;
+    g_view.notice.clear();
+}
+
+// 이동 거부(서버 위치로 보정)는 항상 화면 상태에 반영. 게임 화면 중이면 진행 중 상태 알림도 글 대신 화면으로. 처리했으면 true
+static bool ApplyGamePacket(uint16_t type, const std::string& body)
+{
+    if (type == protobuf::GAME_MOVE) {
+        protobuf::S_GameMove response;
+        if (!response.ParseFromString(body)) return false;
+        std::lock_guard<std::mutex> lock(g_view_mutex);
+        if (response.status_code() == protobuf::ERR_INVALID_MOVE) {
+            g_view.my_x = response.x();
+            g_view.my_y = response.y();
+            g_view.notice = "[이동 거부] 서버 위치로 돌아감";
+        }
+        else {
+            g_view.notice = "[이동 실패] " + protobuf::StatusCode_Name(response.status_code());
+        }
+        return true;
+    }
+    if (type == protobuf::GAME_STATE && g_play_mode) {
+        protobuf::S_GameState state;
+        if (!state.ParseFromString(body) || state.phase() != protobuf::GAME_PLAYING) return false;
+        g_play_end_ms = NowMs() + state.remaining_ms();
+        std::lock_guard<std::mutex> lock(g_view_mutex);
+        if (state.stage() != g_view.stage) g_view.notice = "[스테이지 " + std::to_string(state.stage()) + "] 몬스터가 빨라집니다!";
+        g_view.stage = state.stage();
+        return true;
+    }
+    return false;
 }
 
 static bool ConnectToServer()
@@ -317,6 +434,9 @@ static bool ConnectToServer()
         closesocket(sock);
         return false;
     }
+    const BOOL no_delay = TRUE;   // Nagle 끔: 이동 입력을 모으지 않고 바로 보냄
+    if (setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&no_delay), sizeof(no_delay)) != 0)
+        std::cerr << "TCP_NODELAY 설정 실패: " << WSAGetLastError() << "\n";
     std::lock_guard<std::mutex> lock(g_send_mutex);
     g_sock = sock;
     return true;
@@ -333,6 +453,14 @@ static void PrintFailure(const char* label, protobuf::StatusCode code)
     if (code == protobuf::ERR_RATE_LIMITED)  hint = " — 너무 자주 요청했습니다. 잠시 후 다시 입력하세요";
     if (code == protobuf::ERR_INVALID_STATE) hint = " — 지금 상태에서 할 수 없는 요청입니다";
     std::cout << "[" << label << " 실패] " << protobuf::StatusCode_Name(code) << " (status_code=" << code << ")" << hint << "\n";
+}
+
+// 방 생성/입장 성공: 어느 방인지 출력하고, 지금 방에 있는 사람 목록을 요청(응답은 [방 유저 목록])
+static void PrintRoomEntered(const char* what, const protobuf::RoomInfo& room)
+{
+    std::cout << "[방 입장] " << room.room_id() << "번 방(" << room.room_name() << ") " << what
+              << " — 다른 사람은 /join " << room.room_id() << " 으로 참가\n";
+    SendUserList(room.room_id());
 }
 
 static CloseReason RecvLoop()
@@ -353,11 +481,15 @@ static CloseReason RecvLoop()
             return CloseReason::ServerClosed;
         }
 
-        // 스냅샷은 초당 최대 10번 오므로 출력할 것이 있을 때만 줄바꿈·프롬프트를 출력(콘솔 도배 방지)
+        // 스냅샷(초당 최대 10번)·이동 거부는 글로 출력하지 않고 화면 상태만 갱신(게임 화면 중이면 다시 그림)
         if (header.type == protobuf::GAME_SNAPSHOT) {
             protobuf::S_GameSnapshot snapshot;
-            const std::string text = snapshot.ParseFromString(body) ? FormatGameSnapshot(snapshot) : "[응답 파싱 실패] type=GAME_SNAPSHOT\n";
-            if (!text.empty()) std::cout << "\n" << text << "> " << std::flush;
+            if (snapshot.ParseFromString(body)) ApplyGameSnapshot(snapshot);
+            if (g_play_mode) DrawGame();
+            continue;
+        }
+        if (ApplyGamePacket(header.type, body)) {
+            if (g_play_mode) DrawGame();
             continue;
         }
 
@@ -422,6 +554,11 @@ static CloseReason RecvLoop()
                 PrintFailure("채팅", static_cast<protobuf::StatusCode>(chat.status_code()));   // ChatPacket의 status_code는 int32
                 break;
             }
+            if (chat.chat_type() == protobuf::CHAT_NOTICE) {   // 방 입장/퇴장 알림(방 인원 전원에게)
+                const bool joined = chat.message().ends_with("joined the room");
+                std::cout << "[알림] " << chat.user_info().name() << (joined ? " 님이 방에 들어왔습니다\n" : " 님이 방에서 나갔습니다\n");
+                break;
+            }
             const char* tag = (chat.chat_type() == protobuf::CHAT_ROOM) ? "[방]" : "[로비]";
             std::cout << tag << " " << chat.user_info().name() << ": " << chat.message() << "\n";
             break;
@@ -438,8 +575,7 @@ static CloseReason RecvLoop()
                 break;
             }
             g_room_id = response.room_info().room_id();   // 방 번호는 서버 성공 응답에서만 바꿈
-            std::cout << "[방 생성] room_id=" << response.room_info().room_id()
-                << "  room_name=" << response.room_info().room_name() << "\n";
+            PrintRoomEntered("방을 만들고 입장했습니다", response.room_info());
             break;
         }
         case protobuf::ROOM_JOIN: {
@@ -454,8 +590,7 @@ static CloseReason RecvLoop()
                 break;
             }
             g_room_id = response.room_info().room_id();
-            std::cout << "[방 입장] room_id=" << response.room_info().room_id()
-                << "  room_name=" << response.room_info().room_name() << "\n";
+            PrintRoomEntered("방에 입장했습니다", response.room_info());
             break;
         }
         case protobuf::ROOM_LEAVE: {
@@ -588,21 +723,6 @@ static CloseReason RecvLoop()
                 break;
             }
             PrintGameState(state);
-            break;
-        }
-        case protobuf::GAME_MOVE: {
-            // 받아들인 이동은 응답 없음(스냅샷으로 반영). 거부 시에만 서버 위치가 옴
-            protobuf::S_GameMove response;
-            if (!response.ParseFromString(body)) {
-                std::cerr << "[응답 파싱 실패] type=GAME_MOVE\n";
-                break;
-            }
-            if (response.status_code() == protobuf::ERR_INVALID_MOVE) {
-                std::cout << "[이동 거부] 너무 멀거나 맵 밖입니다. 서버 위치 (" << response.x() << ", " << response.y()
-                    << ") — 한 번에 5까지, 초당 10까지 이동\n";
-                break;
-            }
-            PrintFailure("이동", response.status_code());
             break;
         }
         case protobuf::PROTOCOL_ERROR: {
@@ -758,6 +878,170 @@ struct LocalRateLimit {
 static LocalRateLimit g_chat_limit{ 5, 2 };        // 채팅: 연속 5회, 초당 2회
 static LocalRateLimit g_room_list_limit{ 3, 1 };   // 방 목록: 연속 3회, 초당 1회
 
+// 게임 화면의 방향키 상태. 콘솔 입력 이벤트(ReadConsoleInput)로 읽어서 콘솔 창에 입력이 들어올 때만 반응한다
+struct ArrowKeys {
+    static constexpr WORD  CODES[4] = { VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN };
+    static constexpr float DX[4] = { -1.0f, 1.0f, 0.0f, 0.0f };
+    static constexpr float DY[4] = { 0.0f, 0.0f, -1.0f, 1.0f };
+    bool    down[4] = {};      // 누르고 있음(뗌 이벤트로 해제)
+    int64_t last_ms[4] = {};   // 마지막 눌림(반복 포함) 시각 — 뗌 이벤트가 안 와도 0.6초 뒤 멈춤
+    bool    escape = false;
+
+    // 쌓인 입력 이벤트를 모두 읽어 상태 갱신(키 외 이벤트는 버림). 새로 누른 키(반복 아님)는 taps에 넣음
+    void Read(HANDLE input, std::vector<int>& taps)
+    {
+        DWORD count = 0;
+        INPUT_RECORD records[32];
+        while (GetNumberOfConsoleInputEvents(input, &count) && count > 0 && ReadConsoleInputW(input, records, 32, &count)) {
+            for (DWORD i = 0; i < count; ++i) {
+                if (records[i].EventType != KEY_EVENT) continue;
+                const KEY_EVENT_RECORD& key = records[i].Event.KeyEvent;
+                if (key.wVirtualKeyCode == VK_ESCAPE && key.bKeyDown) escape = true;
+                for (int k = 0; k < 4; ++k) {
+                    if (key.wVirtualKeyCode != CODES[k]) continue;
+                    if (key.bKeyDown && !down[k]) taps.push_back(k);
+                    down[k] = key.bKeyDown != FALSE;
+                    if (key.bKeyDown) last_ms[k] = NowMs();
+                }
+            }
+        }
+    }
+
+    bool IsHeld(int k, int64_t now) const { return down[k] && now - last_ms[k] < 600; }
+};
+
+// 클라이언트 이동 예산: 초당 GAME_SPEED칸, 최대 1칸. 서버 예산(초당 3.3·최대 1.5)보다 작아서 연타해도 거부되지 않음
+struct MoveBudget {
+    float   tokens = GAME_TAP_DISTANCE;
+    int64_t last_ms = NowMs();
+
+    float Available(int64_t now)
+    {
+        tokens = (std::min)(GAME_TAP_DISTANCE, tokens + GAME_SPEED * static_cast<float>(now - last_ms) / 1000.0f);
+        last_ms = now;
+        return tokens;
+    }
+};
+
+// 내 위치를 (dx, dy) 방향(길이 1)으로 최대 want만큼(예산 안에서) 옮기고 서버에 보냄. 벽·맵 밖이면 움직이지 않음
+static void MoveMe(MoveBudget& budget, float dx, float dy, float want, int64_t now)
+{
+    const float distance = (std::min)(want, budget.Available(now));
+    if (distance < 0.05f) return;
+    float x = 0.0f;
+    float y = 0.0f;
+    {
+        std::lock_guard<std::mutex> lock(g_view_mutex);
+        const float nx = g_view.my_x + dx * distance;
+        const float ny = g_view.my_y + dy * distance;
+        // 대각선은 양옆 칸도 확인(한 번에 최대 1칸이라 지나는 칸은 이 셋뿐)
+        if (!IsOpenCell(nx, ny) || !IsOpenCell(nx, g_view.my_y) || !IsOpenCell(g_view.my_x, ny)) return;
+        x = g_view.my_x = nx;
+        y = g_view.my_y = ny;
+    }
+    budget.tokens -= distance;
+    SendGameMove(x, y, ++g_move_seq);
+}
+
+// 게임 화면: 방향키를 누르는 순간 1칸, 꾹 누르면 0.1초마다 0.3칸(초당 3칸). 위치는 g_view.my_x/my_y를 그대로 씀
+// (시작 위치는 진행 알림보다 늦게 오는 전체 스냅샷으로, 거부 시 서버 위치로 바뀜). Esc(명령 입력으로) 또는 진행이 끝나면 돌아옴
+static void RunPlayMode()
+{
+    const HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode = 0;
+    const bool console = GetConsoleMode(input, &mode) != 0;
+    FlushConsoleInputBuffer(input);   // 게임 전에 쌓인 입력은 버림
+    ArrowKeys keys;
+    MoveBudget budget;
+    std::vector<int> taps;
+    g_play_mode = true;
+    std::cout << "\x1b[2J";
+    DrawGame();
+    int64_t next_step = NowMs() + PLAY_STEP_INTERVAL.count();
+    while (g_running && g_connected && g_game_phase == protobuf::GAME_PLAYING) {
+        // 다음 주기까지 기다리되 키 입력이 오면 바로 깨어남
+        const DWORD wait = static_cast<DWORD>((std::max)(int64_t{ 0 }, next_step - NowMs()));
+        if (console) WaitForSingleObject(input, wait);
+        else std::this_thread::sleep_for(std::chrono::milliseconds(wait));
+        taps.clear();
+        keys.Read(input, taps);
+        if (keys.escape) {
+            g_auto_play = false;
+            break;
+        }
+        int64_t now = NowMs();
+        for (int k : taps) MoveMe(budget, ArrowKeys::DX[k], ArrowKeys::DY[k], GAME_TAP_DISTANCE, now);
+        if (now < next_step) {
+            if (!taps.empty()) DrawGame();
+            continue;
+        }
+        next_step = now + PLAY_STEP_INTERVAL.count();
+        float dx = 0.0f;
+        float dy = 0.0f;
+        for (int k = 0; k < 4; ++k) {
+            if (!keys.IsHeld(k, now)) continue;
+            dx += ArrowKeys::DX[k];
+            dy += ArrowKeys::DY[k];
+        }
+        if (const float length = std::hypot(dx, dy); length > 0.0f) {
+            MoveMe(budget, dx / length, dy / length, GAME_SPEED * std::chrono::duration<float>(PLAY_STEP_INTERVAL).count(), now);
+        }
+        DrawGame();   // 남은 시간·내 위치를 0.1초마다 갱신
+    }
+    g_play_mode = false;
+    FlushConsoleInputBuffer(input);   // 게임 화면에서 누른 키가 명령 입력으로 들어가지 않게
+    std::cout << "\n" << (g_game_phase == protobuf::GAME_PLAYING ? "[게임 화면 나감] /play 로 돌아갈 수 있습니다\n" : "[게임 끝]\n");
+}
+
+// 카운트다운 중이면 남은 초를 1초마다 한 번씩 출력(3... 2... 1...)
+static void PrintCountdown(int& shown)
+{
+    if (g_game_phase != protobuf::GAME_COUNTDOWN) {
+        shown = 0;
+        return;
+    }
+    const int64_t left = (g_countdown_end_ms - NowMs() + 999) / 1000;
+    if (left <= 0 || left == shown) return;
+    shown = static_cast<int>(left);
+    std::cout << left << "...\n" << std::flush;
+}
+
+// 명령 한 줄을 기다리는 동안 0.1초마다 카운트다운 출력·게임 시작 시 게임 화면 전환.
+// 콘솔이면 글자 키가 눌린 뒤에 줄을 읽고(그 전의 마우스·창 이벤트는 버림), 파이프 입력이면 읽을 데이터가 있을 때 읽는다.
+// 입력이 끝나면(EOF) false
+static bool ReadCommandLine(std::string& line)
+{
+    const HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode = 0;
+    const bool console = GetConsoleMode(input, &mode) != 0;
+    int countdown_shown = 0;
+    std::cout << "> " << std::flush;
+    while (g_running) {
+        PrintCountdown(countdown_shown);
+        if (g_auto_play && g_game_phase == protobuf::GAME_PLAYING) {
+            RunPlayMode();
+            std::cout << "> " << std::flush;
+            continue;
+        }
+        bool ready = false;
+        if (!console) {
+            DWORD available = 0;
+            ready = std::cin.rdbuf()->in_avail() > 0 || !PeekNamedPipe(input, nullptr, 0, nullptr, &available, nullptr) || available > 0;
+        }
+        else if (WaitForSingleObject(input, static_cast<DWORD>(PLAY_STEP_INTERVAL.count())) == WAIT_OBJECT_0) {
+            INPUT_RECORD record;
+            DWORD count = 0;
+            while (!ready && PeekConsoleInputW(input, &record, 1, &count) && count > 0) {
+                ready = record.EventType == KEY_EVENT && record.Event.KeyEvent.bKeyDown && record.Event.KeyEvent.uChar.UnicodeChar != 0;
+                if (!ready) ReadConsoleInputW(input, &record, 1, &count);
+            }
+        }
+        if (ready) return static_cast<bool>(std::getline(std::cin, line));
+        if (!console) std::this_thread::sleep_for(PLAY_STEP_INTERVAL);
+    }
+    return false;
+}
+
 static void PrintHelp()
 {
     std::cout <<
@@ -773,7 +1057,8 @@ static void PrintHelp()
         " /users [방번호]  유저 목록 (로비: 같은 채널의 로비 유저, 방 안: 내 방, 방번호 지정 시 해당 방)\n"
         " /all            전체 접속자 수 (로비 / 방 인원)\n"
         " /ready          게임 준비 (방 안, 2명 이상 전원 준비하면 3초 뒤 시작) / /unready 준비 취소\n"
-        " /move <x> <y>   게임 중 이동 (맵 0~100, 한 번에 5까지·초당 10까지 — 넘으면 서버가 거부하고 위치를 돌려줌)\n"
+        "                 모두 준비하면 3... 2... 1... 후 게임 화면으로 바뀜: 방향키 이동(누르면 1칸, 꾹 누르면 초당 3칸), Esc 명령 입력(채팅)으로\n"
+        " /play           게임 중 Esc로 나온 뒤 게임 화면으로 돌아가기\n"
         " /logout         로그아웃 후 연결 종료 (다른 id는 /login 으로 다시 접속)\n"
         " <내용>          (슬래시 없이 입력) 로비에서는 같은 채널 로비 채팅, 방 안에서는 방 채팅 (한글 50자까지)\n"
         " /help           도움말\n"
@@ -785,6 +1070,10 @@ static void PrintHelp()
 int main()
 {
     SetConsoleOutputCP(CP_UTF8);
+    // 방향키 모드 화면 그리기(커서 이동·지우기 ANSI 코드)
+    const HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD console_mode = 0;
+    if (GetConsoleMode(console, &console_mode)) SetConsoleMode(console, console_mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
 
     WSADATA wsa{};
     if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
@@ -798,8 +1087,7 @@ int main()
 
     std::string line;
     while (g_running) {
-        std::cout << "> " << std::flush;
-        if (!std::getline(std::cin, line))
+        if (!ReadCommandLine(line))
             break;
         if (line.empty())
             continue;
@@ -914,20 +1202,10 @@ int main()
             }
 
         }
-        else if (line.rfind("/move", 0) == 0) {
-            std::istringstream iss(line.substr(5));
-            float x = 0.0f;
-            float y = 0.0f;
-            if (!(iss >> x >> y)) {
-                std::cout << "사용법: /move <x> <y>  (예: /move 52 48)\n";
-            }
-            else if (CanRequest(Place::Room, false)) {
-                if (g_game_phase != protobuf::GAME_PLAYING) {
-                    std::cout << "[사용 불가] 게임 진행 중에만 이동할 수 있습니다.\n";
-                }
-                else {
-                    SendGameMove(x, y, ++g_move_seq);
-                }
+        else if (line == "/play") {
+            if (CanRequest(Place::Room, false)) {
+                if (g_game_phase != protobuf::GAME_PLAYING) std::cout << "[사용 불가] 게임 진행 중에만 쓸 수 있습니다.\n";
+                else g_auto_play = true;   // 다음 입력 대기에서 게임 화면으로
             }
 
         }

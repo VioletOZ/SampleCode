@@ -8,6 +8,7 @@ enum ChatType {
 	CHAT_LOBBY = 1;
 	// 추후 CHAT_GAME, CHAT_DUNGEON 등 값만 추가
 	CHAT_ROOM = 2;
+	CHAT_NOTICE = 3;	// 서버 알림(방 입장/퇴장 — 방 인원 전원에게, user_info = 들어오거나 나간 유저)
 }
 
 message C_ChatPacket {

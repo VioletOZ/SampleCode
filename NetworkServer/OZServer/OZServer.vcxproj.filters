@@ -219,6 +219,12 @@
     <ClInclude Include="Lobby\LobbyManager.h">
       <Filter>Lobby</Filter>
     </ClInclude>
+    <ClInclude Include="Room\GameComponents.h">
+      <Filter>Room</Filter>
+    </ClInclude>
+    <ClInclude Include="Room\GameMap.h">
+      <Filter>Room</Filter>
+    </ClInclude>
     <ClInclude Include="Room\GameRules.h">
       <Filter>Room</Filter>
     </ClInclude>
@@ -249,5 +255,10 @@
     </ClInclude>
     <ClInclude Include="stdafx.h" />
   </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="server.conf" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="server.conf.example" />
+  </ItemGroup>
 </Project>
-
