@@ -27,6 +27,8 @@ public sealed class RedisManager(IConfiguration config, ILogger<RedisManager> lo
     public bool IsConnected => _chat is { IsConnected: true } && _game is { IsConnected: true };
     public int ChannelCount => _channels.Count;
 
+    public IDatabase ChatDatabase => _chat!.GetDatabase();
+
     private ISubscriber Subscriber => _chat!.GetSubscriber();
 
     public async Task ConnectAsync()

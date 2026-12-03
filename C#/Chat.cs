@@ -2,6 +2,7 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
+using ChatServer.Moderation;
 using StackExchange.Redis;
 
 namespace ChatServer;
@@ -29,12 +30,12 @@ public sealed class Chat
     private int _closeStatus;
     private int _violations;
 
-    public Chat(WebSocket socket, ChatUserData user, RedisManager redis, ILogger<Chat> logger)
+    public Chat(WebSocket socket, ChatUserData user, RedisManager redis, ModerationService? moderation, ILogger<Chat> logger)
     {
         _socket = socket;
         _redis = redis;
         _logger = logger;
-        _player = new ChatPlayer(_id, user, redis, Enqueue);
+        _player = new ChatPlayer(_id, user, redis, moderation, Enqueue);
     }
 
     public async Task RunAsync(CancellationToken stopping)

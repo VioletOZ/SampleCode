@@ -10,7 +10,9 @@ proto/csharp_out/
 NetworkServer/LoadTest/
 NetworkServer/ServerTest/
 NetworkServer/OZServer/OZServer.Test.sln
-NetworkServer/OZServer/generate_pdf.py
+/generate_pdf.py
 C#/bin/
 C#/obj/
 __pycache__/
+C#/ModerationEval/bin/
+C#/ModerationEval/obj/

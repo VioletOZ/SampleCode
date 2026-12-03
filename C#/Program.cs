@@ -1,4 +1,5 @@
 using ChatServer;
+using ChatServer.Moderation;
 using StackExchange.Redis;
 
 const int MaxSessions = 5000;
@@ -19,10 +20,15 @@ catch (Exception ex) when (ex is RedisException or InvalidOperationException)
     return 1;
 }
 
+var moderationOptions = app.Configuration.GetSection("Moderation").Get<ModerationOptions>() ?? new ModerationOptions();
+var moderation = moderationOptions.Enabled
+    ? new ModerationService(RuleModerator.Load(moderationOptions.BannedPath, moderationOptions.AllowedPath), moderationOptions, null, new RedisVerdictCache(redis))
+    : null;
+
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30), KeepAliveTimeout = TimeSpan.FromSeconds(30) });
 
 app.MapGet("/health", () => Results.Json(
-    new { redis = redis.IsConnected, sessions = Volatile.Read(ref sessions), channels = redis.ChannelCount },
+    new { redis = redis.IsConnected, sessions = Volatile.Read(ref sessions), channels = redis.ChannelCount, moderation = moderation?.Stats },
     statusCode: redis.IsConnected ? 200 : 503));
 
 app.Map("/chat", async (HttpContext context, ILogger<Chat> logger, IHostApplicationLifetime lifetime) =>
@@ -60,7 +66,7 @@ app.Map("/chat", async (HttpContext context, ILogger<Chat> logger, IHostApplicat
         }
 
         using var socket = await context.WebSockets.AcceptWebSocketAsync();
-        await new Chat(socket, user, redis, logger).RunAsync(lifetime.ApplicationStopping);
+        await new Chat(socket, user, redis, moderation, logger).RunAsync(lifetime.ApplicationStopping);
     }
     finally
     {

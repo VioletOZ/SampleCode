@@ -1,7 +1,9 @@
+using ChatServer.Moderation;
+
 namespace ChatServer;
 
 // 연결 하나의 요청은 순서대로 처리되므로 락이 필요 없다
-public sealed class ChatPlayer(string id, ChatUserData userData, RedisManager redis, Action<string> send)
+public sealed class ChatPlayer(string id, ChatUserData userData, RedisManager redis, ModerationService? moderation, Action<string> send)
 {
     public const int MaxNormalChannel = 100;
     public const int MaxMessageLength = 200;
@@ -74,6 +76,13 @@ public sealed class ChatPlayer(string id, ChatUserData userData, RedisManager re
         if (type is not (CHAT_TYPE.CT_NORMAL or CHAT_TYPE.CT_GUILD)) return RETURN_CODE.RC_CHAT_INVALID_REQUEST;
         if (string.IsNullOrWhiteSpace(text) || text.Length > MaxMessageLength) return RETURN_CODE.RC_CHAT_INVALID_REQUEST;
         if (GetChannel(type) is not { } channel) return RETURN_CODE.RC_CHAT_NOT_IN_CHANNEL;
+
+        if (moderation != null)
+        {
+            var result = await moderation.CheckAsync(text);
+            if (result.Action == ModerationAction.Block) return RETURN_CODE.RC_CHAT_BLOCKED;
+            text = result.Text;
+        }
 
         var log = new ChatLogData { UserUID = userData.UserUID, UserName = userData.UserName, Message = text, Time = DateTime.UtcNow };
         await redis.PublishAsync(channel, new res_ChatMessage

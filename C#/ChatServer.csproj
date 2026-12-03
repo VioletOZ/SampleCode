@@ -6,6 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="ModerationEval/**" />
+    <Content Remove="ModerationEval/**" />
+    <Content Include="Moderation/*.txt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
   </ItemGroup>
 </Project>
