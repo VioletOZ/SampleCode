@@ -83,6 +83,12 @@ enum PacketType : int {
   GAME_STATE = 501,
   GAME_MOVE = 502,
   GAME_SNAPSHOT = 503,
+  GAME_START = 504,
+  GAME_INPUT = 506,
+  GAME_WORLD = 507,
+  GAME_FINISH = 505,
+  RECORD_SUBMIT = 700,
+  RECORD_RANKING = 701,
   PacketType_INT_MIN_SENTINEL_DO_NOT_USE_ =
       std::numeric_limits<::int32_t>::min(),
   PacketType_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -92,8 +98,8 @@ enum PacketType : int {
 bool PacketType_IsValid(int value);
 extern const uint32_t PacketType_internal_data_[];
 constexpr PacketType PacketType_MIN = static_cast<PacketType>(0);
-constexpr PacketType PacketType_MAX = static_cast<PacketType>(503);
-constexpr int PacketType_ARRAYSIZE = 503 + 1;
+constexpr PacketType PacketType_MAX = static_cast<PacketType>(701);
+constexpr int PacketType_ARRAYSIZE = 701 + 1;
 const ::google::protobuf::EnumDescriptor*
 PacketType_descriptor();
 template <typename T>
@@ -118,6 +124,8 @@ enum StatusCode : int {
   ERR_SERVER_SHUTTING_DOWN = 7,
   ERR_ALREADY_LOGGED_IN = 100,
   ERR_SERVER_BUSY = 101,
+  ERR_NICKNAME_TAKEN = 102,
+  ERR_AUTH_FAILED = 103,
   ERR_ALREADY_IN_ROOM = 200,
   ERR_ROOM_NOT_FOUND = 201,
   ERR_NOT_IN_ROOM = 202,
@@ -127,6 +135,8 @@ enum StatusCode : int {
   ERR_SAME_CHANNEL = 402,
   ERR_GAME_IN_PROGRESS = 500,
   ERR_INVALID_MOVE = 501,
+  ERR_NOT_HOST = 502,
+  ERR_NOT_READY = 503,
   StatusCode_INT_MIN_SENTINEL_DO_NOT_USE_ =
       std::numeric_limits<::int32_t>::min(),
   StatusCode_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -136,8 +146,8 @@ enum StatusCode : int {
 bool StatusCode_IsValid(int value);
 extern const uint32_t StatusCode_internal_data_[];
 constexpr StatusCode StatusCode_MIN = static_cast<StatusCode>(0);
-constexpr StatusCode StatusCode_MAX = static_cast<StatusCode>(501);
-constexpr int StatusCode_ARRAYSIZE = 501 + 1;
+constexpr StatusCode StatusCode_MAX = static_cast<StatusCode>(503);
+constexpr int StatusCode_ARRAYSIZE = 503 + 1;
 const ::google::protobuf::EnumDescriptor*
 StatusCode_descriptor();
 template <typename T>

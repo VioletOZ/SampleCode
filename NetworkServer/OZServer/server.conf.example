@@ -4,6 +4,12 @@
 # 빌드 시 프로젝트 폴더의 server.conf가 x64\Debug, x64\Release로 복사된다(출력 폴더 쪽을 고치면 다음 빌드에 덮어씀).
 
 port       = 12345
+# 브라우저 웹게임(D:\Sample\Game)용 WebSocket 포트. 0이면 열지 않음
+ws_port    = 12346
+# ws_port로 웹게임 파일을 줄 폴더(작업 폴더 = 프로젝트 폴더 기준). 비우면 파일 제공 안 함 -> http://localhost:12346
+web_root   = ../../Game
+# 구글 로그인 OAuth 클라이언트 ID(Google Cloud Console > 사용자 인증 정보, 웹 애플리케이션). 비우면 구글 로그인 끔
+google_client_id =
 io_threads = 4
 # debug | info | warn | error
 log_level  = info

@@ -52,21 +52,26 @@ inline bool IsValidChatMessage(const std::string& message)
 // 연결 유지 점검(세션별 타이머, I/O 스레드의 세션 strand에서 CONNECTION_CHECK_INTERVAL마다)
 // - 마지막으로 패킷을 끝까지 받은 지 IDLE_TIMEOUT 경과 -> 끊음(클라이언트는 HEARTBEAT_INTERVAL마다 C_Heartbeat 전송)
 // - Unauthenticated 상태가 LOGIN_DEADLINE 이상 지속 -> 끊음(LoggingIn 대기열 대기는 제외)
+// - 헤더를 받은 뒤 PACKET_COMPLETE_TIMEOUT 안에 본문을 다 받지 못함 -> 끊음(본문을 조금씩 보내 연결·버퍼를 붙잡는 경우)
 constexpr auto CONNECTION_CHECK_INTERVAL = std::chrono::seconds(10);
 constexpr auto HEARTBEAT_INTERVAL        = std::chrono::seconds(30);
 constexpr auto IDLE_TIMEOUT              = std::chrono::seconds(60);
 constexpr auto LOGIN_DEADLINE            = std::chrono::seconds(30);
+constexpr auto PACKET_COMPLETE_TIMEOUT   = std::chrono::seconds(10);
 // 종료 요청(Session::Disconnect) 후 남은 응답 전송을 기다리는 최대 시간. 넘으면 강제 종료(수신하지 않는 상대 대비)
 constexpr auto CLOSE_WRITE_TIMEOUT       = std::chrono::seconds(5);
 
-enum class ConnectionTimeout { None, Idle, Login };
+enum class ConnectionTimeout { None, Idle, Login, Incomplete };
 
-// idle: 마지막 수신 후 경과 시간, unauthenticated: Unauthenticated 상태가 이어진 시간(다른 상태면 무시)
+// idle: 마지막 수신 후 경과 시간, unauthenticated: Unauthenticated 상태가 이어진 시간(다른 상태면 무시),
+// body_wait: 헤더를 받고 본문을 기다린 시간(본문 대기 중이 아니면 0)
 inline ConnectionTimeout CheckConnectionTimeout(SessionState state,
                                                 std::chrono::steady_clock::duration idle,
-                                                std::chrono::steady_clock::duration unauthenticated)
+                                                std::chrono::steady_clock::duration unauthenticated,
+                                                std::chrono::steady_clock::duration body_wait = {})
 {
     if (idle >= IDLE_TIMEOUT) return ConnectionTimeout::Idle;
+    if (body_wait >= PACKET_COMPLETE_TIMEOUT) return ConnectionTimeout::Incomplete;
     if (state == SessionState::Unauthenticated && unauthenticated >= LOGIN_DEADLINE) return ConnectionTimeout::Login;
     return ConnectionTimeout::None;
 }
@@ -84,10 +89,15 @@ constexpr RateLimit CHAT_RATE_LIMIT{ 5, 2 };
 constexpr RateLimit LIST_RATE_LIMIT{ 3, 1 };
 // 방 게임 이동(GAME_MOVE): 클라이언트는 초당 10회 — 여유를 두고 제한(이동 거리 검증은 Room/RoomGame.h의 이동 예산)
 constexpr RateLimit MOVE_RATE_LIMIT{ 20, 15 };
-enum class RequestLimit : uint8_t { None, Chat, List, Move, Count };
+// 웹게임 기록 제출·순위표: 요청마다 DB(순위는 Redis 미적중 시) 작업 -> 사람 입력 수준
+constexpr RateLimit RECORD_RATE_LIMIT{ 3, 1 };
+// 유저 정보 변경(닉네임): 요청마다 DB UPDATE
+constexpr RateLimit USER_INFO_RATE_LIMIT{ 3, 1 };
+enum class RequestLimit : uint8_t { None, Chat, List, Move, Record, UserInfo, Count };
 inline constexpr size_t REQUEST_LIMIT_COUNT = static_cast<size_t>(RequestLimit::Count);
 // [RequestLimit] = 한도. None은 사용하지 않음(Session::TryTakeRequestToken이 항상 허용)
-inline constexpr RateLimit REQUEST_RATE_LIMITS[REQUEST_LIMIT_COUNT] = { {}, CHAT_RATE_LIMIT, LIST_RATE_LIMIT, MOVE_RATE_LIMIT };
+inline constexpr RateLimit REQUEST_RATE_LIMITS[REQUEST_LIMIT_COUNT] = { {}, CHAT_RATE_LIMIT, LIST_RATE_LIMIT, MOVE_RATE_LIMIT, RECORD_RATE_LIMIT,
+                                                                                USER_INFO_RATE_LIMIT };
 // 방 목록 한 페이지의 방 수(방 번호 순). 응답 크기가 방 수와 무관하게 고정
 constexpr uint32_t  ROOM_LIST_PAGE_SIZE = 10;
 // 3단계 동시 접속(accept): 서버 전체 / IP별(0 = IP별 제한 안 함). 초과 시 응답 없이 소켓을 닫음

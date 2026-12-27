@@ -10,10 +10,26 @@ enum RoomType {
 	// // 0 : 비공개, 1: 공개, 2 ~ : 다른룸 추후 ROOM 타입에 따라 값만 추가
 }
 
+// 방에서 하는 게임. 0 = 콘솔 클라이언트의 코인 줍기(서버 판정), 나머지 = 웹게임 모드(방장이 시작, Room/WebMatch.h)
+enum RoomMode {
+	ROOM_COIN = 0;
+	ROOM_SURVIVAL = 1;
+	ROOM_COOP = 2;
+}
+
 message RoomInfo {
 	uint32 room_id = 1;
 	RoomType room_type = 2;
 	string room_name = 3;
+	RoomMode mode = 4;
+}
+
+// 웹게임 방의 참가자(들어온 순)
+message RoomMember {
+	string name = 1;
+	bool host = 2;
+	bool ready = 3;
+	bool playing = 4;
 }
 
 message C_RoomPacket {	
@@ -35,6 +51,7 @@ message S_RoomInfo {
 	RoomInfo room_info = 2;
 	repeated UserInfo user_list = 3;
 	uint32 channel = 4;				// 로비 유저 목록(room_id 0)일 때 내 채널
+	repeated RoomMember members = 5;	// 웹게임 방에서만. 준비·방장·진행 상태가 바뀌면 요청 없이도 방 전원에게 보냄
 }
 
 // 방 목록은 방 번호 순 10개 단위 페이지(ROOM_LIST_PAGE_SIZE, PacketPolicy.h)
@@ -52,6 +69,7 @@ message S_RoomList {
 
 message C_RoomCreate {
 	RoomType room_type = 1;
+	RoomMode mode = 2;
 }
 
 message S_RoomCreate {

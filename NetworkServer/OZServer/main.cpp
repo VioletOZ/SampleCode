@@ -62,13 +62,19 @@ int main(int argc, char* argv[])
         LobbyManager lobby_manager;   // 로비 채널(GameLoop 스레드 전용). UserManager/RoomManager가 참조하므로 먼저 생성
         SessionManager session_manager;
         Server server(io_context, session_manager, lobby_manager);
-        if (!server.Start(config.port)) {
-            LogError("Server startup aborted: port ", config.port, " is already in use (another OZServer running?)");
+        if (!server.Start(config.port, config.ws_port, config.web_root)) {
+            LogError("Server startup aborted: port ", config.port, " or ws_port ", config.ws_port, " is already in use (another OZServer running?)");
             return 1;
         }
 
+        // 웹게임 수치는 웹 파일과 같은 폴더에서 읽음(브라우저와 같은 값). 읽지 못하면 예외로 종료
+        if (!config.web_root.empty()) server.GetRoomManager().SetRaidData(LoadRaidData(std::filesystem::path(config.web_root) / "data" / "raid.js"));
+
         // DB 워커 풀 시작 (워커마다 전용 스레드 + 전용 MySQL 커넥션, GameLoop 스레드는 절대 직접 쿼리하지 않음)
         // 클라이언트 접속(listen)을 받기 전에 먼저 연결하고, 실패하면 로그를 남기고 바로 종료
+        // 구글 로그인 토큰 검증(공개키는 전용 스레드가 받음, 실패해도 서버는 계속). DB 작업이 쓰므로 DB 워커보다 먼저 만들고 늦게 해제
+        GoogleAuth google_auth(config.google_client_id);
+        google_auth.Start();
         DbJobQueue db_job_queue;
         DbResultQueue db_result_queue;
         const unsigned db_workers = config.db.worker_count;
@@ -92,14 +98,18 @@ int main(int argc, char* argv[])
             LogError("Server startup aborted: cannot connect to Redis");
             return 1;
         }
+        RankCache rank_cache(redis_job_queue, db_result_queue);
+        rank_cache.InvalidateAll();   // 이전 실행 중 갱신이 빠졌을 수 있음 -> 첫 순위 조회 때 DB로 다시 채움
         // DB에 동시에 넘기는 로그인 상한 = 워커 수 × 8, 나머지는 로그인 대기열에서 대기.
         // 자리는 틱(50ms)마다 채워지므로 처리량 상한 = 상한 × 20/초. ×2(16)는 ~320건/초로 DB(~550건/초)보다 낮아 손해,
         // ×8(64)에서 대기열 없을 때와 같은 처리량(loadtest.md "로그인 대기열")
         UserCache user_cache(redis_job_queue, db_result_queue, std::chrono::seconds(config.user_cache_ttl_seconds));
         DbWriteBuffer db_write_buffer(db_write_queue, GetDbWriteKindSpecs());   // GameLoop 스레드 전용
-        UserManager user_manager(db_job_queue, db_result_queue, lobby_manager, user_cache, db_write_buffer, db_workers * 8);
+        UserManager user_manager(db_job_queue, db_result_queue, lobby_manager, user_cache, rank_cache, db_write_buffer,
+                                 google_auth, db_workers * 8);
+        RecordManager record_manager(db_job_queue, db_result_queue, rank_cache);
 
-        LogInfo("Room Server started on port ", config.port, " (io_threads=", config.io_threads, ", db_workers=", db_workers,
+        LogInfo("Room Server started on port ", config.port, (config.ws_port ? " + websocket " + std::to_string(config.ws_port) : std::string()), " (io_threads=", config.io_threads, ", db_workers=", db_workers,
                 ", log_level=", LogLevelName(config.log_level), ")");
 
         // 단계적 종료(Ctrl+C / SIGTERM): 첫 신호 = 새 접속 차단 + GameLoop가 모든 요청 거부, 접수된 작업 처리 후 10초 뒤 세션 닫기.
@@ -109,7 +119,7 @@ int main(int argc, char* argv[])
         boost::asio::signal_set signals(signal_strand, SIGINT, SIGTERM);
 
         // 게임 루프 시작. 종료 조건이 되면(GameLoop 스레드) 신호 strand로 넘겨 신호 대기를 풀고 세션을 닫음 -> run() 반환
-        GameLoop game_loop(server.GetMessageQueue(), server.GetRoomManager(), lobby_manager, user_manager, session_manager,
+        GameLoop game_loop(server.GetMessageQueue(), server.GetRoomManager(), lobby_manager, user_manager, record_manager, session_manager,
                            db_result_queue, db_write_buffer, server.GetConnectionLimiter(), [&] {
                                boost::asio::post(signal_strand, [&] {
                                    boost::system::error_code ignored;

@@ -150,7 +150,18 @@
     <ClCompile Include="Db\DbWorker.cpp" />
     <ClCompile Include="Data\DbWriteKinds.cpp" />
     <ClCompile Include="Data\UserTable.cpp" />
+    <ClCompile Include="Data\UserAuthTable.cpp" />
+    <ClCompile Include="Auth\GoogleAuth.cpp" />
+    <ClCompile Include="Auth\Crypto.cpp" />
+    <ClCompile Include="Data\UserLoginTokenTable.cpp" />
     <ClCompile Include="Redis\UserCache.cpp" />
+    <ClCompile Include="Raid\RaidData.cpp" />
+    <ClCompile Include="Redis\RankCache.cpp" />
+    <ClCompile Include="Data\RecordTable.cpp" />
+    <ClCompile Include="Record\RecordManager.cpp" />
+    <ClCompile Include="proto\RecordPacket.pb.cc">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Redis\RedisWorker.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="proto\ChatPacket.pb.cc">
@@ -198,7 +209,16 @@
     <ClInclude Include="Common\ShutdownPolicy.h" />
     <ClInclude Include="Data\DbWriteKinds.h" />
     <ClInclude Include="Data\UserTable.h" />
+    <ClInclude Include="Data\UserAuthTable.h" />
+    <ClInclude Include="Auth\GoogleAuth.h" />
+    <ClInclude Include="Auth\Crypto.h" />
+    <ClInclude Include="Data\UserLoginTokenTable.h" />
     <ClInclude Include="Redis\UserCache.h" />
+    <ClInclude Include="Redis\RankCache.h" />
+    <ClInclude Include="Data\RecordTable.h" />
+    <ClInclude Include="Record\RecordManager.h" />
+    <ClInclude Include="Record\RecordRules.h" />
+    <ClInclude Include="proto\RecordPacket.pb.h" />
     <ClInclude Include="Redis\RedisConfig.h" />
     <ClInclude Include="Redis\RedisJob.h" />
     <ClInclude Include="Redis\RedisJobQueue.h" />
@@ -225,12 +245,23 @@
     <ClInclude Include="Room\GameRules.h" />
     <ClInclude Include="Room\Room.h" />
     <ClInclude Include="Room\RoomGame.h" />
+    <ClInclude Include="Room\WebMatch.h" />
+    <ClInclude Include="Raid\RaidAi.h" />
+    <ClInclude Include="Raid\RaidCombat.h" />
+    <ClInclude Include="Raid\RaidAttack.h" />
+    <ClInclude Include="Raid\RaidData.h" />
+    <ClInclude Include="Raid\RaidGame.h" />
+    <ClInclude Include="Raid\RaidMap.h" />
+    <ClInclude Include="Raid\RaidRules.h" />
+    <ClInclude Include="Raid\RaidState.h" />
+    <ClInclude Include="Raid\RaidWave.h" />
     <ClInclude Include="Room\RoomManager.h" />
     <ClInclude Include="Server.h" />
     <ClInclude Include="Session\Session.h" />
     <ClInclude Include="Session\SessionManager.h" />
     <ClInclude Include="Session\SessionState.h" />
     <ClInclude Include="User\LoginQueue.h" />
+    <ClInclude Include="User\NicknameRules.h" />
     <ClInclude Include="User\UserManager.h" />
     <ClInclude Include="stdafx.h" />
   </ItemGroup>

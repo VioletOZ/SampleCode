@@ -8,6 +8,7 @@
 #include <array>
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include "Common/Common.h"
@@ -16,6 +17,7 @@
 #include "Network/PacketUtils.h"
 #include "Network/PacketPolicy.h"
 #include "Network/ConnectionLimiter.h"
+#include "Network/StaticFiles.h"
 #include "Common/TokenBucket.h"
 #include "Session/SessionState.h"
 
@@ -27,11 +29,20 @@ class SessionManager;
 class Session : public std::enable_shared_from_this<Session>
 {
 public:
-    Session(boost::asio::io_context& io_context, MessageQueue& queue, SessionManager& session_manager, ConnectionLimiter& limiter)
+    // websocket = true면 브라우저용(WS 포트). 핸드셰이크 뒤에는 같은 헤더 + protobuf 바이트 흐름을 바이너리 프레임으로 주고받음.
+    // 업그레이드가 아닌 HTTP 요청이면 web_root의 웹게임 파일 1개를 돌려주고 닫음(web_root가 없으면 404)
+    Session(boost::asio::io_context& io_context, MessageQueue& queue, SessionManager& session_manager, ConnectionLimiter& limiter,
+            bool websocket = false, std::shared_ptr<const std::filesystem::path> web_root = nullptr)
         // 소켓을 세션 strand 위에 생성 -> 읽기/쓰기/닫기 완료 핸들러가 모두 이 strand에서만 실행(I/O 스레드가 여러 개여도 안전)
         : _strand(boost::asio::make_strand(io_context)), _socket(_strand), _check_timer(_strand),
-        _current_room_id(0), _queue(queue), _session_manager(session_manager), _limiter(limiter), _header_buf{}, _current_header{0, 0}
+        _current_room_id(0), _queue(queue), _session_manager(session_manager), _limiter(limiter), _web_root(std::move(web_root)),
+        _header_buf{}, _current_header{0, 0}
     {
+        if (websocket) {
+            _ws.emplace(_socket);
+            _ws->binary(true);
+            _ws->read_message_max(MAX_WS_MESSAGE_SIZE);
+        }
     }
 
     boost::asio::ip::tcp::socket& socket() { return _socket; }
@@ -59,6 +70,9 @@ public:
     // _user_id/_user_name은 GameLoop 스레드에서만 읽고 씀(I/O 스레드에서 접근 금지)
     void SetUserId(std::string id) { _user_id = std::move(id); }
     void SetUserName(std::string name) { _user_name = std::move(name); }
+    // DB user.id(GameLoop 스레드 전용, 로그인 완료 때 설정, 로그인 전·로그아웃 후 0)
+    int64_t GetDbUserId() const { return _db_user_id; }
+    void SetDbUserId(int64_t id) { _db_user_id = id; }
 
     bool IsDisconnected() const { return _disconnected.load(); }
 
@@ -101,18 +115,26 @@ public:
     void SetState(SessionState state) { _state.store(state, std::memory_order_relaxed); }
 
 private:
-    void ReadHeader()
+    // TCP는 소켓, WS는 메시지 경계와 무관한 바이트 흐름으로 정확히 buffer만큼 읽음
+    template<typename Handler>
+    void ReadExactly(boost::asio::mutable_buffer buffer, Handler&& handler)
     {
-        boost::asio::async_read(_socket,
-            boost::asio::buffer(_header_buf, HEADER_SIZE),
-            boost::asio::bind_executor(_strand,
-                boost::bind(&Session::HandleReadHeader, shared_from_this(),
-                    boost::asio::placeholders::error)));
+        if (_ws) boost::asio::async_read(*_ws, buffer, std::forward<Handler>(handler));
+        else     boost::asio::async_read(_socket, buffer, std::forward<Handler>(handler));
     }
 
-    void HandleReadHeader(const boost::system::error_code& error)
+    void ReadHeader()
     {
-        if (error) { HandleDisconnect(); return; }
+        ReadExactly(boost::asio::buffer(_header_buf, HEADER_SIZE),
+            boost::asio::bind_executor(_strand,
+                boost::bind(&Session::HandleReadHeader, shared_from_this(),
+                    boost::asio::placeholders::error, boost::asio::placeholders::bytes_transferred)));
+    }
+
+    // 덜 받은 채 성공으로 끝나는 경우(WS 빈 메시지: read_some이 오류 없이 0바이트) -> 프레임이 어긋나므로 종료
+    void HandleReadHeader(const boost::system::error_code& error, size_t bytes)
+    {
+        if (error || bytes != HEADER_SIZE) { HandleDisconnect(); return; }
         _current_header = PacketUtils::ParseHeader(_header_buf);
         if (!PacketUtils::IsValidRequestBodySize(_current_header.body_size)) {
             // 악의적/손상된 클라이언트가 거대한 body_size로 메모리 할당을 유발하는 것을 차단(요청 상한 4KB)
@@ -122,21 +144,26 @@ private:
             return;
         }
         _body_buf.assign(_current_header.body_size, '\0');   // 이동된(빈) 버퍼를 이번 크기로 다시 할당
+        if (_current_header.body_size == 0) {   // 읽기를 걸면 WS는 0바이트라도 다음 메시지가 올 때까지 기다림 -> 바로 처리
+            HandleReadBody({}, 0);
+            return;
+        }
+        _body_started = std::chrono::steady_clock::now();
         ReadBody();
     }
 
     void ReadBody()
     {
-        boost::asio::async_read(_socket,
-            boost::asio::buffer(_body_buf),
+        ReadExactly(boost::asio::buffer(_body_buf),
             boost::asio::bind_executor(_strand,
                 boost::bind(&Session::HandleReadBody, shared_from_this(),
-                    boost::asio::placeholders::error)));
+                    boost::asio::placeholders::error, boost::asio::placeholders::bytes_transferred)));
     }
 
-    void HandleReadBody(const boost::system::error_code& error)
+    void HandleReadBody(const boost::system::error_code& error, size_t bytes)
     {
-        if (error) { HandleDisconnect(); return; }
+        if (error || bytes != _body_buf.size()) { HandleDisconnect(); return; }
+        _body_started.reset();
         if (_close_after_write) return;                  // 종료 대기 중: 큐에 넣지 않고 읽기도 다시 걸지 않음(수신 중단)
         _last_recv = std::chrono::steady_clock::now();   // 패킷을 끝까지 받은 시각(연결 유지 판정)
         if (!_packet_bucket.TryTake(_last_recv)) {       // 빈도 초과: GameLoop로 넘기지 않고 버림(하트비트 포함)
@@ -163,17 +190,19 @@ private:
             _write_queue.pop_front();
         }
 
-        boost::asio::async_write(_socket, _write_buffers,
-            boost::asio::bind_executor(_strand,
-                // 쓰기 완료 전까지 세션(과 전송 중인 버퍼)이 해제되지 않도록 shared_ptr로 붙잡음
-                [self = shared_from_this()](const boost::system::error_code& error, size_t bytes) {
-                    if (error) { self->HandleDisconnect(); return; }
-                    self->_pending_bytes -= bytes;
-                    self->_in_flight.clear();       // 용량은 유지 -> 다음 묶음에서 재할당 없음
-                    self->_write_buffers.clear();
-                    if (!self->_write_queue.empty()) self->Write();
-                    else if (self->_close_after_write) self->HandleDisconnect();
-                }));
+        // 쓰기 완료 전까지 세션(과 전송 중인 버퍼)이 해제되지 않도록 shared_ptr로 붙잡음
+        auto on_written = boost::asio::bind_executor(_strand,
+            [self = shared_from_this()](const boost::system::error_code& error, size_t bytes) {
+                if (error) { self->HandleDisconnect(); return; }
+                self->_pending_bytes -= bytes;
+                self->_in_flight.clear();       // 용량은 유지 -> 다음 묶음에서 재할당 없음
+                self->_write_buffers.clear();
+                if (!self->_write_queue.empty()) self->Write();
+                else if (self->_close_after_write) self->HandleDisconnect();
+            });
+        // WS는 묶음 전체가 바이너리 메시지 1개(받는 쪽은 바이트를 이어 붙여 헤더로 자름)
+        if (_ws) _ws->async_write(_write_buffers, std::move(on_written));
+        else     boost::asio::async_write(_socket, _write_buffers, std::move(on_written));
     }
 
     // 연결 유지 점검(strand 전용): CONNECTION_CHECK_INTERVAL마다 무응답/로그인 지연 확인
@@ -184,7 +213,14 @@ private:
     // 패킷 빈도 초과(strand 전용): 구간 첫 초과만 알리고, 구간 누적 MAX_RATE_DROPS 초과 시 연결 종료
     void OnPacketRateExceeded();
 
+    // WS 포트 첫 HTTP 요청(strand 전용): 업그레이드면 핸드셰이크 후 기존 수신 흐름, 아니면 ServeStaticFile
+    void AcceptWebSocket();
+    void OnHttpRequest();
+    void ServeStaticFile(const boost::beast::http::request<boost::beast::http::empty_body>& request);
+    static constexpr uint32_t HTTP_HEADER_LIMIT = 8 * 1024;
+
     static constexpr size_t MAX_WRITE_BATCH = 64;
+    static constexpr size_t MAX_WS_MESSAGE_SIZE = 64 * 1024;   // 요청 4KB 상한은 헤더 검사가 담당, 여기는 프레임 단위 상한
 
     // REQUEST_RATE_LIMITS 표 순서대로 요청 종류별 버킷 생성(종류를 추가해도 여기는 그대로)
     template<size_t... Index>
@@ -195,14 +231,21 @@ private:
     // 선언 순서 중요: _socket이 _strand로 초기화되므로 _strand가 먼저
     boost::asio::strand<boost::asio::io_context::executor_type> _strand;
     boost::asio::ip::tcp::socket _socket;
+    std::optional<boost::beast::websocket::stream<boost::asio::ip::tcp::socket&>> _ws;   // WS 세션만(_socket 위에 얹음)
     boost::asio::steady_timer    _check_timer;   // 연결 유지 점검 타이머(세션 strand)
     std::chrono::steady_clock::time_point _last_recv;       // 마지막으로 패킷을 끝까지 받은 시각(strand 전용)
     std::chrono::steady_clock::time_point _unauth_since;    // Unauthenticated 상태가 시작된 시각(strand 전용, 점검 시 갱신)
+    std::optional<std::chrono::steady_clock::time_point> _body_started;   // 헤더를 받고 본문을 기다리기 시작한 시각(strand 전용)
 
     MessageQueue& _queue;
     SessionManager& _session_manager;
     ConnectionLimiter& _limiter;
     ClientAddress   _client_address;
+    // WS 포트 전용(strand): 첫 HTTP 요청을 읽는 버퍼·파서, 핸드셰이크가 끝날 때까지 보관하는 업그레이드 요청
+    std::shared_ptr<const std::filesystem::path> _web_root;
+    boost::beast::flat_buffer _http_buffer;
+    std::optional<boost::beast::http::request_parser<boost::beast::http::empty_body>> _http_parser;
+    std::optional<boost::beast::http::request<boost::beast::http::empty_body>> _upgrade_request;
 
     char                    _header_buf[HEADER_SIZE];
     std::string             _body_buf;   // 수신 body(최대 MAX_REQUEST_SIZE). 처리 큐로 이동되므로 패킷마다 새로 할당
@@ -219,6 +262,7 @@ private:
     std::string _session_id;
     std::string _user_id;
     std::string _user_name;
+    int64_t     _db_user_id = 0;
     std::atomic<SessionState> _state{ SessionState::Unauthenticated };
     std::atomic<bool> _disconnected{false};
     bool        _close_after_write = false;  // strand 전용

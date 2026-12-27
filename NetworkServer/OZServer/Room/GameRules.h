@@ -9,6 +9,8 @@
 
 // 방 정원(초과 입장 ERR_ROOM_FULL). 스냅샷 1개의 크기 상한도 이 값으로 정해진다
 constexpr size_t ROOM_CAPACITY = 10;
+// 웹게임 방(생존/협동) 정원
+constexpr size_t WEB_ROOM_CAPACITY = 3;
 // 이 인원 이상이 모두 준비하면 카운트다운 시작. 진행 중 이 인원 미만이 되면 바로 결과
 constexpr size_t GAME_MIN_PLAYERS = 2;
 

@@ -16,9 +16,57 @@ void Session::Start()
         boost::system::error_code ec;
         self->_socket.set_option(boost::asio::ip::tcp::no_delay(true), ec);
         if (ec) LogDebug("TCP_NODELAY failed: ", ec.message());
-        self->ReadHeader();
-        self->ScheduleConnectionCheck();
+        self->ScheduleConnectionCheck();   // WS 핸드셰이크 지연도 로그인 전 제한 시간에 포함
+        if (self->_ws) self->AcceptWebSocket();
+        else self->ReadHeader();
     });
+}
+
+void Session::AcceptWebSocket()
+{
+    _http_parser.emplace();
+    _http_parser->header_limit(HTTP_HEADER_LIMIT);
+    boost::beast::http::async_read(_socket, _http_buffer, *_http_parser, boost::asio::bind_executor(_strand,
+        [self = shared_from_this()](const boost::system::error_code& error, size_t) {
+            if (error) {
+                LogDebug("Session ", self->_session_id, " http request failed: ", error.message());
+                self->HandleDisconnect();
+                return;
+            }
+            self->OnHttpRequest();
+        }));
+}
+
+void Session::OnHttpRequest()
+{
+    auto request = _http_parser->release();
+    _http_parser.reset();
+    if (!boost::beast::websocket::is_upgrade(request)) {
+        ServeStaticFile(request);
+        return;
+    }
+    _upgrade_request = std::move(request);   // 핸드셰이크가 끝날 때까지 보관
+    _ws->async_accept(*_upgrade_request, boost::asio::bind_executor(_strand,
+        [self = shared_from_this()](const boost::system::error_code& error) {
+            self->_upgrade_request.reset();
+            self->_http_buffer = {};
+            if (error) {
+                LogDebug("Session ", self->_session_id, " websocket handshake failed: ", error.message());
+                self->HandleDisconnect();
+                return;
+            }
+            self->ReadHeader();
+        }));
+}
+
+void Session::ServeStaticFile(const boost::beast::http::request<boost::beast::http::empty_body>& request)
+{
+    const std::filesystem::path root = _web_root ? *_web_root : std::filesystem::path{};
+    const StaticFileTarget target = ResolveStaticFile(std::string_view(request.method_string()), std::string_view(request.target()), root);
+    auto response = std::make_shared<const std::string>(
+        BuildStaticResponse(target, root, request.method() == boost::beast::http::verb::head));
+    boost::asio::async_write(_socket, boost::asio::buffer(*response), boost::asio::bind_executor(_strand,
+        [self = shared_from_this(), response](const boost::system::error_code&, size_t) { self->HandleDisconnect(); }));
 }
 
 void Session::ScheduleConnectionCheck()
@@ -51,12 +99,14 @@ void Session::CheckConnection()
     const SessionState state = GetState();
     if (state != SessionState::Unauthenticated) _unauth_since = now;  // 로그인 중/완료면 로그인 지연 시간 초기화
 
-    const ConnectionTimeout timeout = CheckConnectionTimeout(state, now - _last_recv, now - _unauth_since);
+    const auto body_wait = _body_started ? now - *_body_started : std::chrono::steady_clock::duration{};
+    const ConnectionTimeout timeout = CheckConnectionTimeout(state, now - _last_recv, now - _unauth_since, body_wait);
     if (timeout == ConnectionTimeout::None) {
         ScheduleConnectionCheck();
         return;
     }
-    LogDebug("Session ", _session_id, (timeout == ConnectionTimeout::Idle ? " idle timeout" : " login timeout"), ", disconnecting");
+    static constexpr const char* REASONS[] = { "", " idle timeout", " login timeout", " incomplete packet timeout" };
+    LogDebug("Session ", _session_id, REASONS[static_cast<size_t>(timeout)], ", disconnecting");
     HandleDisconnect();
 }
 

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="620" viewBox="0 0 980 620" font-family="Malgun Gothic, Segoe UI, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  </defs>
+  <rect width="980" height="620" fill="#ffffff"/>
+  <text x="490" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">RestfulC# 구조</text>
+
+  <!-- Browser -->
+  <rect x="30" y="70" width="200" height="250" rx="10" fill="#eef4ff" stroke="#5b8def"/>
+  <text x="130" y="96" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d5bb8">브라우저</text>
+  <text x="130" y="118" text-anchor="middle" font-size="12" fill="#555">wwwroot (정적 파일)</text>
+  <g font-size="13" fill="#333">
+    <rect x="50" y="132" width="160" height="28" rx="5" fill="#fff" stroke="#9db8f0"/><text x="130" y="151" text-anchor="middle">login / signup.html</text>
+    <rect x="50" y="168" width="160" height="28" rx="5" fill="#fff" stroke="#9db8f0"/><text x="130" y="187" text-anchor="middle">users.html</text>
+    <rect x="50" y="204" width="160" height="28" rx="5" fill="#fff" stroke="#9db8f0"/><text x="130" y="223" text-anchor="middle">mail.html</text>
+    <rect x="50" y="248" width="160" height="56" rx="5" fill="#dfe9ff" stroke="#5b8def"/><text x="130" y="270" text-anchor="middle" font-weight="bold">app.js  api()</text><text x="130" y="290" text-anchor="middle" font-size="11">토큰 = localStorage</text>
+  </g>
+
+  <!-- ASP.NET pipeline -->
+  <rect x="280" y="70" width="400" height="510" rx="10" fill="#f6f6f6" stroke="#999"/>
+  <text x="480" y="96" text-anchor="middle" font-size="16" font-weight="bold" fill="#333">ASP.NET Core (Program.cs)</text>
+  <g font-size="13" fill="#333">
+    <rect x="300" y="110" width="360" height="34" rx="6" fill="#fff" stroke="#bbb"/><text x="480" y="132" text-anchor="middle">UseDefaultFiles / UseStaticFiles → HTML·JS 응답</text>
+    <rect x="300" y="152" width="360" height="52" rx="6" fill="#fff4e0" stroke="#e0a030"/>
+    <text x="480" y="174" text-anchor="middle" font-weight="bold">UseAuthentication</text>
+    <text x="480" y="194" text-anchor="middle" font-size="12">TokenAuthenticationHandler: Bearer 토큰 → 유저 id</text>
+    <rect x="300" y="212" width="360" height="34" rx="6" fill="#fff4e0" stroke="#e0a030"/><text x="480" y="234" text-anchor="middle">UseAuthorization  ([Authorize] 아니면 401)</text>
+  </g>
+  <text x="300" y="272" font-size="13" font-weight="bold" fill="#2e7d32">Controllers  — 입력 검증, 응답 코드</text>
+  <g font-size="12" fill="#333">
+    <rect x="300" y="282" width="84" height="46" rx="6" fill="#e8f5e9" stroke="#66bb6a"/><text x="342" y="302" text-anchor="middle">Auth</text><text x="342" y="319" text-anchor="middle" font-size="10">login/logout</text>
+    <rect x="392" y="282" width="84" height="46" rx="6" fill="#e8f5e9" stroke="#66bb6a"/><text x="434" y="302" text-anchor="middle">Users</text><text x="434" y="319" text-anchor="middle" font-size="10">가입/조회/검색</text>
+    <rect x="484" y="282" width="84" height="46" rx="6" fill="#e8f5e9" stroke="#66bb6a"/><text x="526" y="302" text-anchor="middle">Mails</text><text x="526" y="319" text-anchor="middle" font-size="10">보내기/받기</text>
+    <rect x="576" y="282" width="84" height="46" rx="6" fill="#e8f5e9" stroke="#66bb6a"/><text x="618" y="302" text-anchor="middle">Items</text><text x="618" y="319" text-anchor="middle" font-size="10">아이템/인벤토리</text>
+  </g>
+  <text x="300" y="362" font-size="13" font-weight="bold" fill="#6a1b9a">Data  — SQL은 여기에만</text>
+  <g font-size="12" fill="#333">
+    <rect x="300" y="372" width="112" height="40" rx="6" fill="#f3e5f5" stroke="#ab47bc"/><text x="356" y="397" text-anchor="middle">UserRepository</text>
+    <rect x="424" y="372" width="112" height="40" rx="6" fill="#f3e5f5" stroke="#ab47bc"/><text x="480" y="397" text-anchor="middle">MailRepository</text>
+    <rect x="548" y="372" width="112" height="40" rx="6" fill="#f3e5f5" stroke="#ab47bc"/><text x="604" y="397" text-anchor="middle">ItemRepository</text>
+    <rect x="424" y="422" width="236" height="34" rx="6" fill="#ede0f2" stroke="#ab47bc"/><text x="542" y="444" text-anchor="middle">Transaction.RunAsync (데드락 재시도)</text>
+  </g>
+  <text x="300" y="490" font-size="13" font-weight="bold" fill="#b26a00">Auth</text>
+  <g font-size="12" fill="#333">
+    <rect x="300" y="500" width="170" height="40" rx="6" fill="#fff4e0" stroke="#e0a030"/><text x="385" y="525" text-anchor="middle">TokenStore</text>
+    <rect x="490" y="500" width="170" height="40" rx="6" fill="#fff4e0" stroke="#e0a030"/><text x="575" y="525" text-anchor="middle">PasswordHasher (PBKDF2)</text>
+  </g>
+
+  <!-- Stores -->
+  <rect x="740" y="250" width="210" height="230" rx="10" fill="#e3f2fd" stroke="#1e88e5"/>
+  <text x="845" y="276" text-anchor="middle" font-size="16" font-weight="bold" fill="#1565c0">MySQL  account</text>
+  <g font-size="13" fill="#333">
+    <text x="760" y="304">web_user</text><text x="760" y="330">web_mail</text><text x="760" y="356">web_mail_item</text><text x="760" y="382">web_item</text><text x="760" y="408">web_inventory</text>
+    <text x="760" y="446" font-size="11" fill="#555">MySqlDataSource (풀링, 싱글톤)</text>
+  </g>
+  <rect x="740" y="500" width="210" height="80" rx="10" fill="#ffebee" stroke="#e53935"/>
+  <text x="845" y="526" text-anchor="middle" font-size="16" font-weight="bold" fill="#c62828">Redis</text>
+  <text x="845" y="548" text-anchor="middle" font-size="12" fill="#333">web:token:{토큰} = 유저 id</text>
+  <text x="845" y="566" text-anchor="middle" font-size="12" fill="#333">TTL 30분 (요청마다 연장)</text>
+
+  <!-- arrows -->
+  <g stroke="#555" stroke-width="1.6" fill="none">
+    <path d="M230,276 L300,176" marker-end="url(#a)"/>
+    <path d="M210,146 L300,127" marker-end="url(#a)" stroke-dasharray="5 4"/>
+    <path d="M630,246 L630,280" marker-end="url(#a)"/>
+    <path d="M630,328 L630,370" marker-end="url(#a)"/>
+    <path d="M660,392 L740,360" marker-end="url(#a)"/>
+    <path d="M660,439 L740,410" marker-end="url(#a)"/>
+    <path d="M385,540 L385,562 L740,562" marker-end="url(#a)"/>
+    <path d="M660,178 C 720,178 720,520 740,532" marker-end="url(#a)" stroke="#e53935"/>
+  </g>
+  <text x="236" y="236" font-size="11" fill="#555" transform="rotate(-50 236 236)">fetch /api/*</text>
+  <text x="690" y="170" font-size="11" fill="#c62828">GETEX(토큰 확인+연장)</text>
+  <text x="30" y="350" font-size="12" fill="#555">실선: API 요청 흐름</text>
+  <text x="30" y="370" font-size="12" fill="#555">점선: 정적 파일 요청</text>
+</svg>

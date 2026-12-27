@@ -19,8 +19,17 @@
     <Filter Include="Data">
       <UniqueIdentifier>{235BCDB0-AF74-4C6C-A5B2-A092F08EE20C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Auth">
+      <UniqueIdentifier>{DDBCDE17-D477-4FBA-921A-C0BFAD3CC3D8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Redis">
       <UniqueIdentifier>{3E37ABFE-0712-44E5-BAE2-DA831B8B1442}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Raid">
+      <UniqueIdentifier>{4E37728A-88ED-4BCF-A598-F4F3B5DE3C5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Record">
+      <UniqueIdentifier>{D166A228-AED5-4C09-A233-218F40599CC7}</UniqueIdentifier>
     </Filter>
     <Filter Include="proto">
       <UniqueIdentifier>{8277aac0-af8d-4968-864d-e05683fdc454}</UniqueIdentifier>
@@ -57,8 +66,35 @@
     <ClCompile Include="Data\UserTable.cpp">
       <Filter>Data</Filter>
     </ClCompile>
+    <ClCompile Include="Data\UserAuthTable.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Auth\GoogleAuth.cpp">
+      <Filter>Auth</Filter>
+    </ClCompile>
+    <ClCompile Include="Auth\Crypto.cpp">
+      <Filter>Auth</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\UserLoginTokenTable.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
     <ClCompile Include="Redis\UserCache.cpp">
       <Filter>Redis</Filter>
+    </ClCompile>
+    <ClCompile Include="Raid\RaidData.cpp">
+      <Filter>Raid</Filter>
+    </ClCompile>
+    <ClCompile Include="Redis\RankCache.cpp">
+      <Filter>Redis</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\RecordTable.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Record\RecordManager.cpp">
+      <Filter>Record</Filter>
+    </ClCompile>
+    <ClCompile Include="proto\RecordPacket.pb.cc">
+      <Filter>proto</Filter>
     </ClCompile>
     <ClCompile Include="Redis\RedisWorker.cpp">
       <Filter>Redis</Filter>
@@ -155,8 +191,35 @@
     <ClInclude Include="Data\UserTable.h">
       <Filter>Data</Filter>
     </ClInclude>
+    <ClInclude Include="Data\UserAuthTable.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Auth\GoogleAuth.h">
+      <Filter>Auth</Filter>
+    </ClInclude>
+    <ClInclude Include="Auth\Crypto.h">
+      <Filter>Auth</Filter>
+    </ClInclude>
+    <ClInclude Include="Data\UserLoginTokenTable.h">
+      <Filter>Data</Filter>
+    </ClInclude>
     <ClInclude Include="Redis\UserCache.h">
       <Filter>Redis</Filter>
+    </ClInclude>
+    <ClInclude Include="Redis\RankCache.h">
+      <Filter>Redis</Filter>
+    </ClInclude>
+    <ClInclude Include="Data\RecordTable.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Record\RecordManager.h">
+      <Filter>Record</Filter>
+    </ClInclude>
+    <ClInclude Include="Record\RecordRules.h">
+      <Filter>Record</Filter>
+    </ClInclude>
+    <ClInclude Include="proto\RecordPacket.pb.h">
+      <Filter>proto</Filter>
     </ClInclude>
     <ClInclude Include="Redis\RedisConfig.h">
       <Filter>Redis</Filter>
@@ -234,6 +297,36 @@
     <ClInclude Include="Room\RoomGame.h">
       <Filter>Room</Filter>
     </ClInclude>
+    <ClInclude Include="Room\WebMatch.h">
+      <Filter>Room</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidAi.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidCombat.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidAttack.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidData.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidGame.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidMap.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidRules.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidState.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
+    <ClInclude Include="Raid\RaidWave.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
     <ClInclude Include="Room\RoomManager.h">
       <Filter>Room</Filter>
     </ClInclude>
@@ -250,15 +343,13 @@
     <ClInclude Include="User\LoginQueue.h">
       <Filter>User</Filter>
     </ClInclude>
+    <ClInclude Include="User\NicknameRules.h">
+      <Filter>User</Filter>
+    </ClInclude>
     <ClInclude Include="User\UserManager.h">
       <Filter>User</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h" />
   </ItemGroup>
-  <ItemGroup>
-    <CopyFileToFolders Include="server.conf" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="server.conf.example" />
-  </ItemGroup>
 </Project>
+

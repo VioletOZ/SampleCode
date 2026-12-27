@@ -1,0 +1,43 @@
+syntax = "proto3";
+package protobuf;
+
+import "Common.proto";
+
+// 웹게임(Pixel Raiders) 모드별 최고 기록. 판정은 브라우저라 값은 클라이언트가 신고한 것(서버는 상한만 검사)
+enum RecordMode {
+	RECORD_MODE_UNKNOWN = 0;
+	RECORD_SURVIVAL_DAYS = 1;		// 생존 모드: 버틴 일수
+	RECORD_COOP_WAVE = 2;			// 협동 모드: 도달 웨이브
+}
+
+// 기록 제출(RECORD_SUBMIT). 로비 상태에서만, 최고 기록보다 낮으면 기록은 그대로
+message C_RecordSubmit {
+	RecordMode mode = 1;
+	uint32 value = 2;
+}
+
+message S_RecordSubmit {
+	StatusCode status_code = 1;
+	RecordMode mode = 2;
+	uint32 best = 3;				// 제출 후 내 최고 기록
+	uint32 rank = 4;				// 내 순위(1부터, 같은 기록은 같은 순위)
+}
+
+message RankEntry {
+	uint32 rank = 1;
+	string nickname = 2;
+	uint32 value = 3;
+}
+
+// 순위표(RECORD_RANKING): 상위 10명 + 내 기록·순위(기록이 없으면 0)
+message C_RecordRanking {
+	RecordMode mode = 1;
+}
+
+message S_RecordRanking {
+	StatusCode status_code = 1;
+	RecordMode mode = 2;
+	repeated RankEntry entries = 3;
+	uint32 my_best = 4;
+	uint32 my_rank = 5;
+}

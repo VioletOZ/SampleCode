@@ -19,3 +19,5 @@ C#/ModerationEval/obj/
 /.github
 C\#/Moderation/allowed.example.txt
 C\#/Moderation/banned.example.txt
+[Bb]in/
+[Oo]bj/

@@ -2,7 +2,7 @@ syntax = "proto3";
 package protobuf;
 
 // 패킷 타입 번호는 기능별 100 단위로 구분한다(헤더 type 필드는 2바이트). 새 타입은 해당 기능 범위에 추가하고 기존 번호는 바꾸지 않는다.
-//   0~99 공통/연결, 100~199 유저, 200~299 방, 300~399 채팅, 400~499 로비/채널, 500~599 방 게임, 600~ 예약(600 아이템)
+//   0~99 공통/연결, 100~199 유저, 200~299 방, 300~399 채팅, 400~499 로비/채널, 500~599 방 게임, 600~699 예약(아이템), 700~799 웹게임 기록
 enum PacketType {
     UNKNOWN            = 0;
     PROTOCOL_ERROR     = 1;     // 서버→클라 전용: 미등록 타입/파싱 실패/패킷 빈도 초과 알림(S_ProtocolError)
@@ -28,6 +28,13 @@ enum PacketType {
     GAME_STATE         = 501;   // 서버→클라 전용: 단계 전환·인원/준비 수(S_GameState)
     GAME_MOVE          = 502;   // 이동(C_GameMove / S_GameMove — 응답은 거부 시에만)
     GAME_SNAPSHOT      = 503;   // 서버→클라 전용: 진행 중 위치·점수·코인 델타(S_GameSnapshot)
+    GAME_START         = 504;   // 웹게임 방 시작(C_GameStart / S_GameStart — 성공은 방 전원에게)
+    GAME_INPUT         = 506;   // 웹게임 입력(C_GameInput / S_GameInput — 응답은 거부 시에만)
+    GAME_WORLD         = 507;   // 서버→클라 전용: 웹게임 상태(S_GameWorld, 받는 사람마다 다름)
+    GAME_FINISH        = 505;   // 웹게임 끝 → 대기방으로(C_GameFinish / S_GameFinish)
+
+    RECORD_SUBMIT      = 700;   // 웹게임 기록 제출(C_RecordSubmit / S_RecordSubmit, RecordPacket.proto)
+    RECORD_RANKING     = 701;   // 웹게임 순위표(C_RecordRanking / S_RecordRanking)
 }
 
 // 모든 응답(S_*)의 status_code 필드에서 공용으로 쓰는 결과 코드
@@ -45,12 +52,14 @@ enum StatusCode {
     // 100~199 유저
     ERR_ALREADY_LOGGED_IN = 100;  // 같은 uuid가 이미 접속 중이거나 처리 중
     ERR_SERVER_BUSY       = 101;  // 로그인 대기열이 가득 참(잠시 후 재시도)
+    ERR_NICKNAME_TAKEN    = 102;  // 이미 다른 유저가 쓰는 닉네임
+    ERR_AUTH_FAILED       = 103;  // 외부 계정(구글) 토큰 검증 실패 또는 서버에서 꺼짐
 
     // 200~299 방
     ERR_ALREADY_IN_ROOM   = 200;  // 이미 방에 참가 중인데 생성/참가 시도
     ERR_ROOM_NOT_FOUND    = 201;  // 존재하지 않는 room_id로 참가/조회 시도
     ERR_NOT_IN_ROOM       = 202;  // 방에 없는데 나가기/조회 시도
-    ERR_ROOM_FULL         = 203;  // 방 정원(10) 초과
+    ERR_ROOM_FULL         = 203;  // 방 정원 초과(코인 방 10, 웹게임 방 3)
 
     // 400~499 로비/채널
     ERR_CHANNEL_NOT_FOUND = 400;  // 없는 채널 번호(1~채널 수만 이동 가능, 새 채널은 로그인 배정으로만 생김)
@@ -60,6 +69,8 @@ enum StatusCode {
     // 500~599 방 게임
     ERR_GAME_IN_PROGRESS  = 500;  // 카운트다운/진행 중인 방에 입장 시도
     ERR_INVALID_MOVE      = 501;  // 이동 거부(속도 초과, 맵 밖, 잘못된 좌표) — S_GameMove에 서버 위치
+    ERR_NOT_HOST          = 502;  // 방장이 아닌데 시작 요청
+    ERR_NOT_READY         = 503;  // 준비하지 않은 참가자가 있음
 }
 
 // 프로토콜 위반(미등록 타입 / 파싱 실패) 시 서버가 보내는 공용 에러 알림.

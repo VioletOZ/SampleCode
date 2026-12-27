@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <unordered_map>
 #include <unordered_set>
 #include "Common/Common.h"
@@ -12,24 +13,33 @@
 #include "Network/PacketPolicy.h"
 #include "Lobby/LobbyManager.h"
 #include "Redis/UserCache.h"
+#include "Redis/RankCache.h"
 #include "Db/DbWriteBuffer.h"
+#include "Auth/GoogleAuth.h"
+
+class UserTable;
 
 // 로그인(ID만, 없으면 자동 생성) 처리. DB 조회/생성은 DbWorker 스레드에서, 상태 변경은 GameLoop 스레드에서만 수행.
 // 로그인 순서: 유저 정보 캐시(Redis) 조회 -> 적중이면 DB 없이 완료 / 미적중·Redis 오류면 DB 조회(없으면 생성) 후 캐시 저장.
 // login_date는 지연 쓰기 큐(DbWriteBuffer)로 모아서 갱신(신규 유저는 INSERT에 포함).
 // 로그인 대기열: DB에 동시에 넘기는 로그인은 max_inflight개까지만, 나머지는 FIFO 대기열에서 순번 알림(S_LoginQueue)을 받으며 대기.
 // 같은 ID 동시 접속: 먼저 로그인한 쪽 유지, 나중 요청은 ERR_ALREADY_LOGGED_IN(반복 시 ERR_RATE_LIMITED).
+// 닉네임 변경: DB(UNIQUE로 중복 판정) -> 유저 캐시 삭제 + 순위표 이름 갱신 -> 세션 이름 변경.
+// 구글 로그인: DB 작업 안에서 토큰 검증(GoogleAuth) -> user_auth로 계정 찾기(처음이면 새 계정 — 게스트 계정과 별개) -> 이후 같은 마무리.
+// 계정을 토큰 검증 뒤에야 알 수 있어 캐시·대기열을 거치지 않음. 구글 로그인 성공 때 로그인 유지 토큰을 발급(S_Login.resume_token),
+// 다음 접속은 그 토큰으로(C_Login.resume_token -> user_login_token) 구글 없이 로그인. 로그아웃 때 토큰 삭제.
 class UserManager {
 public:
     UserManager(DbJobQueue& job_queue, DbResultQueue& result_queue, LobbyManager& lobby, UserCache& cache,
-                DbWriteBuffer& write_buffer, uint32_t max_inflight);
+                RankCache& ranks, DbWriteBuffer& write_buffer, GoogleAuth& google, uint32_t max_inflight);
 
     void HandleLogin(SessionPtr session, const protobuf::C_Login& request);
-    void HandleLogout(SessionPtr session);
+    void HandleLogout(SessionPtr session, const protobuf::C_Logout& request);
     // 연결 종료 정리(online 해제, 로비 채널 반환). 방 퇴장(RoomManager)과 순서 무관
     void HandleSessionDisconnected(SessionPtr session);
     // 전체 접속자 요약(/all): 로그인 인원 / 로비 인원 / 방 인원(유저별 목록 없음 — 응답 크기가 인원과 무관)
     void HandleOnlineList(SessionPtr session, const protobuf::C_UserList& request) const;
+    void HandleNicknameChange(SessionPtr session, const protobuf::C_UserInfoUpdate& request);
 
     // 종료 시작: 대기열(아직 DB로 넘기지 않은 요청)을 code로 모두 거부하고, 이후 캐시 미적중도 DB로 넘기지 않고 거부.
     // 이미 캐시 조회/DB 처리 중인 로그인은 끝까지 처리
@@ -49,7 +59,12 @@ public:
 private:
     // user.uuid 컬럼이 varchar(20)
     static constexpr size_t MAX_UUID_LENGTH = 20;
-    // 신규 유저 자동 닉네임: 15자리 숫자(user.nickname varchar(20) 이내, UNIQUE). 사용 중이면 재생성
+    // 구글로 새로 만든 계정의 로그인 ID: "gg_" + 17자리 숫자 = 20자
+    static constexpr const char* GOOGLE_UUID_PREFIX = "gg_";
+    static constexpr size_t GOOGLE_UUID_DIGITS = 17;
+    static constexpr size_t MAX_GOOGLE_TOKEN_LENGTH = 3000;   // 구글 ID 토큰은 1~1.5KB(요청 패킷 상한 4KB 안)
+    static constexpr size_t RESUME_TOKEN_BYTES = 32;          // 로그인 유지 토큰(16진수 64자)
+    // 신규 유저 자동 닉네임: '#' + 15자리 숫자(user.nickname varchar(20) 이내, UNIQUE). 사용 중이면 재생성
     static constexpr size_t GENERATED_NICKNAME_LENGTH = 15;
     static constexpr int    MAX_NICKNAME_ATTEMPTS = 5;
     // 로그인 대기열 상한. 넘으면 ERR_SERVER_BUSY로 즉시 거절(서버 메모리 보호)
@@ -67,6 +82,8 @@ private:
         protobuf::StatusCode code = protobuf::OK;
         UserRow              user;
         bool                 created = false;   // 이번에 생성(INSERT에 login_date 포함 -> 지연 쓰기 불필요)
+        std::string          uuid;              // 구글·유지 토큰 로그인: 찾은 계정의 로그인 ID
+        std::string          resume_token;      // 구글 로그인: 새로 발급한 로그인 유지 토큰
     };
 
     void RemoveOnline(const SessionPtr& session);
@@ -75,23 +92,39 @@ private:
     // 캐시 조회 결과: 적중이면 완료, 아니면 DB로(빈 자리 있으면 바로, 없으면 대기열)
     void OnCacheResult(SessionPtr session, std::string uuid, std::optional<UserRow> cached);
     void StartLogin(SessionPtr session, std::string uuid);   // DB 작업 투입(_inflight 증가)
+    // 자동 닉네임으로 새 유저 생성(DB 워커 스레드). 닉네임을 못 정하면 record.code = ERR_UNKNOWN
+    static void CreateUser(UserTable& users, const std::string& uuid, LoginRecord& record);
+    void HandleGoogleLogin(SessionPtr session, const protobuf::C_Login& request);
+    void HandleResumeLogin(SessionPtr session, const protobuf::C_Login& request);
+    // 구글·유지 토큰 로그인 공통: 세션 기준 처리 중 표시 + DB 작업에서 resolve -> OnAccountLoginResult
+    void StartAccountLogin(SessionPtr session, std::function<LoginRecord(mysqlx::Session&)> resolve);
+    // DB 워커 스레드: 토큰 검증 -> 계정 찾기/생성 -> 유지 토큰 발급
+    LoginRecord ResolveGoogleUser(mysqlx::Session& sess, const std::string& token);
+    // DB 워커 스레드: 유지 토큰으로 계정 찾기(기한 연장)
+    LoginRecord ResolveResumeUser(mysqlx::Session& sess, const std::string& token);
+    void OnAccountLoginResult(const SessionPtr& session, const std::string& pending_key, LoginRecord record);
     void AdmitWaiting();
     void NotifyQueuePositions();
     void OnLoginResult(const SessionPtr& session, const std::string& uuid, LoginRecord record);
     // 로그인 마무리(캐시 적중 / DB 결과 공통): online 등록 + 로비 채널 배정 + S_Login. source는 로그 구분용(cache/db)
-    void CompleteLogin(const SessionPtr& session, const std::string& uuid, int64_t user_id, std::string nickname,
-                       const char* source);
+    // 성공하면 true(거부 응답을 보냈으면 false)
+    bool CompleteLogin(const SessionPtr& session, const std::string& uuid, int64_t user_id, std::string nickname,
+                       const char* source, bool google = false, const std::string& resume_token = {});
+    void OnNicknameResult(const SessionPtr& session, const std::string& uuid, int64_t user_id, std::string nickname,
+                          protobuf::StatusCode code);
 
     DbJobQueue&    _job_queue;
     DbResultQueue& _result_queue;
     LobbyManager&  _lobby;            // 로그인 성공 시 채널 배정, 로그아웃/종료 시 반환
     UserCache&     _cache;            // 로그인 시 유저 정보 조회/저장(Redis)
+    RankCache&     _ranks;            // 닉네임 변경 시 순위표 이름 갱신
     DbWriteBuffer& _write_buffer;     // login_date 지연 쓰기
+    GoogleAuth&    _google;           // 구글 ID 토큰 검증(스레드 안전)
 
     // uuid -> 접속 중인 세션. GameLoop 스레드에서만 접근(락 불필요)
     std::unordered_map<std::string, SessionPtr> _online;
-    // 캐시 조회 중이거나 대기열에 있거나 DB 처리 중인 uuid. 같은 ID 재요청은 즉시 ERR_ALREADY_LOGGED_IN ->
-    // DB 워커가 여러 개여도 같은 uuid의 로그인 작업이 동시에 돌지 않음(GameLoop 스레드 전용)
+    // 캐시 조회 중이거나 대기열에 있거나 DB 처리 중인 uuid(로그인 + 닉네임 변경). 같은 ID 재요청은 즉시 거부 ->
+    // DB 워커가 여러 개여도 같은 uuid의 DB 작업이 동시에 돌지 않음(GameLoop 스레드 전용)
     std::unordered_set<std::string> _pending_logins;
 
     LoginQueue<WaitingLogin> _waiting{ MAX_LOGIN_WAITING };

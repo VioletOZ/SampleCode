@@ -22,6 +22,22 @@ message S_GameReady {
 	bool ready = 2;
 }
 
+// 웹게임 방 시작(GAME_START): 방장만, 나머지가 모두 준비했을 때. 성공하면 방 전원에게, 거부는 요청한 사람에게만
+message C_GameStart {
+}
+
+message S_GameStart {
+	StatusCode status_code = 1;
+}
+
+// 웹게임이 끝나 대기방으로 돌아옴(GAME_FINISH). 모두 돌아오면 다시 준비부터
+message C_GameFinish {
+}
+
+message S_GameFinish {
+	StatusCode status_code = 1;
+}
+
 message GameResult {
 	string name = 1;
 	uint32 score = 2;
@@ -93,4 +109,148 @@ message S_GameSnapshot {
 	repeated uint32 removed_players = 7;	// 게임 중 나간 플레이어
 	repeated MonsterState monsters = 8;	// 움직인 몬스터(full이면 전부). 몬스터는 진행 중 사라지지 않음
 	MapData map = 9;					// 전체 스냅샷에만
+}
+
+// ---- 웹게임 같은 맵 플레이(계산은 서버, Raid/RaidGame.h) ----
+// 입력(GAME_INPUT): 1/30초 단위 명령을 번호 순으로. 위치는 보내지 않음(서버가 같은 규칙으로 계산)
+// 명령 비트: 0~1 = 가로(0 왼쪽, 1 정지, 2 오른쪽), 2~3 = 세로(0 위, 1 정지, 2 아래), 4 = 대쉬, 5 = 공격(누르고 있는 동안), 6 = 무기 교체,
+// 7~15 = 조준(0 = 바라보는 쪽, 1~256 = 오른쪽부터 시계 방향으로 1/256바퀴씩)
+message C_GameInput {
+	uint32 first_seq = 1;			// commands[0]의 번호(1부터 1씩 증가)
+	repeated uint32 commands = 2;
+}
+
+message S_GameInput {
+	StatusCode status_code = 1;		// 거부했을 때만
+}
+
+message RaidPlayer {
+	uint32 player_id = 1;
+	string name = 2;				// full일 때만
+	sint32 x = 3;					// 1/8 픽셀 단위
+	sint32 y = 4;
+	uint32 direction = 5;			// 0~7: 오른쪽부터 시계 방향 45도씩
+	bool moving = 6;
+	bool dashing = 7;
+	uint32 seq = 8;					// 이 위치까지 반영한 명령 번호(받는 쪽이 이 시각으로 이어 그림)
+	uint32 hp = 9;
+	uint32 max_hp = 10;
+	bool down = 11;					// 쓰러져 누워 있음
+	uint32 revive_percent = 12;		// 다른 참가자가 일으키는 중인 정도(0~100)
+}
+
+// 공격 상태(단위는 명령 수). 뜻은 Raid/RaidAttack.h
+message RaidAttack {
+	double wait = 1;
+	uint32 slow = 2;
+	uint32 combo = 3;
+	uint32 combo_left = 4;
+	uint32 charge = 5;
+	uint32 buffer = 6;
+	uint32 dash_left = 7;
+	bool strong = 8;
+	bool held = 9;
+}
+
+// 받는 사람 자신의 정확한 상태(예측 보정용)
+message RaidSelf {
+	uint32 player_id = 1;
+	uint32 ack_seq = 2;				// 처리한 마지막 명령 번호. 이 뒤의 명령만 다시 적용
+	double x = 3;
+	double y = 4;
+	uint32 direction = 5;
+	uint32 dash_steps = 6;			// 남은 대쉬 명령 수
+	uint32 dash_cooldown = 7;		// 남은 대쉬 쿨타임(명령 수)
+	uint32 weapon_slot = 8;			// 들고 있는 무기(0, 1)
+	bool down = 9;
+	RaidAttack attack = 10;
+	uint32 dash_buffer = 11;		// 먼저 누른 대쉬가 남아 있는 명령 수
+}
+
+enum RaidEnemyAction {
+	RAID_ENEMY_NORMAL = 0;
+	RAID_ENEMY_WINDUP = 1;			// 공격 준비 동작
+	RAID_ENEMY_STUNNED = 2;			// 경직(보스는 무방비)
+	RAID_ENEMY_LAUNCHED = 3;		// 떠 있는 경직
+}
+
+// 적 하나. 처음 보일 때 kind·max_hp를 함께 보내고, 그 뒤에는 바뀔 때만
+message RaidEnemy {
+	uint32 id = 1;
+	string kind = 2;				// raid.js enemies의 키
+	uint32 max_hp = 3;
+	sint32 x = 4;					// 1/8 픽셀 단위
+	sint32 y = 5;
+	uint32 hp = 6;
+	bool moving = 7;
+	uint32 target_id = 8;			// 바라보는 참가자
+	RaidEnemyAction action = 9;
+	uint32 poise_percent = 10;		// 쌓인 경직치(0~100)
+	bool chilled = 11;				// 얼음에 맞아 느려짐
+}
+
+// 적이 쏜 탄. 쏜 뒤 첫 전송 때 한 번 보내고(그때의 위치) 날아가는 것은 받는 쪽이 계산
+message RaidShot {
+	uint32 id = 1;
+	string proj = 2;
+	float x = 3;
+	float y = 4;
+	float vx = 5;
+	float vy = 6;
+	float life = 7;					// 남은 시간(초)
+}
+
+enum RaidEventType {
+	RAID_EVENT_NONE = 0;
+	RAID_ATTACK = 1;				// 참가자 공격: source_id, weapon, kind, angle(베기는 1개, 탄은 탄마다 1개)
+	RAID_ENEMY_HIT = 2;				// source_id 참가자, target_id 적, value 피해, weapon, kind
+	RAID_ENEMY_DIED = 3;			// source_id 참가자, target_id 적
+	RAID_PLAYER_HIT = 4;			// target_id 참가자, value 피해
+	RAID_PLAYER_DOWN = 5;
+	RAID_PLAYER_REVIVED = 6;
+}
+
+message RaidEvent {
+	RaidEventType type = 1;
+	uint32 source_id = 2;
+	uint32 target_id = 3;
+	uint32 value = 4;
+	string weapon = 5;				// raid.js weapons의 키
+	float angle = 6;
+	float x = 7;
+	float y = 8;
+	uint32 kind = 9;				// 1~3 = 이어 때리는 순서, 4 = 대쉬 베기, 5 = 모으기
+}
+
+// 협동 방: 수호석과 웨이브(바뀔 때와 full일 때만)
+message RaidCoop {
+	uint32 wave = 1;
+	uint32 total = 2;						// 이번 웨이브 적 수(보스 제외)
+	uint32 left = 3;						// 남은 적(아직 안 나온 + 살아 있는, 보스 포함)
+	bool boss = 4;							// 보스 웨이브
+	uint32 crystal_hp = 5;
+	uint32 crystal_max = 6;
+	float crystal_x = 7;
+	float crystal_y = 8;
+	float rest = 9;							// 다음 웨이브까지 남은 쉬는 시간(초), 0 = 진행 중
+	bool won = 10;							// 마지막 웨이브까지 막아 냄
+}
+
+// 서버 -> 참가자 각각(GAME_WORLD): 초당 10번, 바뀐 것만. 시작 때 1회 전체(full)
+message S_GameWorld {
+	StatusCode status_code = 1;
+	bool full = 2;
+	RaidSelf self = 3;
+	repeated RaidPlayer players = 4;		// 자신 포함
+	repeated uint32 removed_players = 5;	// 나간 참가자
+	MapData map = 6;						// full일 때만(칸 값: 0 바닥, 1 벽, 2 나무·기둥, 3 물, 4 막힌 입구)
+	uint32 tick = 7;						// 서버 틱(1/20초). 적을 이 시각으로 이어 그림
+	repeated RaidEnemy enemies = 8;			// 주변에 새로 보이거나 바뀐 적
+	repeated uint32 removed_enemies = 9;	// 죽었거나 멀어진 적
+	repeated RaidShot shots = 10;
+	repeated uint32 ended_shots = 11;		// 참가자에게 맞거나 베여서 사라진 적 탄
+	repeated RaidEvent events = 12;
+	bool over = 13;							// 판이 끝남(전원 쓰러짐·수호석 파괴·마지막 웨이브 완료). 방 상태는 서버가 대기로 되돌림
+	uint32 kills = 14;						// 내가 처치한 수
+	RaidCoop coop = 15;						// 협동 방만
 }

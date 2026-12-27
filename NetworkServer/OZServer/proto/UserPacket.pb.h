@@ -63,6 +63,9 @@ extern C_LoginDefaultTypeInternal _C_Login_default_instance_;
 class C_Logout;
 struct C_LogoutDefaultTypeInternal;
 extern C_LogoutDefaultTypeInternal _C_Logout_default_instance_;
+class C_UserInfoUpdate;
+struct C_UserInfoUpdateDefaultTypeInternal;
+extern C_UserInfoUpdateDefaultTypeInternal _C_UserInfoUpdate_default_instance_;
 class C_UserList;
 struct C_UserListDefaultTypeInternal;
 extern C_UserListDefaultTypeInternal _C_UserList_default_instance_;
@@ -75,6 +78,9 @@ extern S_LoginQueueDefaultTypeInternal _S_LoginQueue_default_instance_;
 class S_Logout;
 struct S_LogoutDefaultTypeInternal;
 extern S_LogoutDefaultTypeInternal _S_Logout_default_instance_;
+class S_UserInfoUpdate;
+struct S_UserInfoUpdateDefaultTypeInternal;
+extern S_UserInfoUpdateDefaultTypeInternal _S_UserInfoUpdate_default_instance_;
 class S_UserList;
 struct S_UserListDefaultTypeInternal;
 extern S_UserListDefaultTypeInternal _S_UserList_default_instance_;
@@ -367,7 +373,7 @@ class S_UserList final : public ::google::protobuf::Message
     return reinterpret_cast<const S_UserList*>(
         &_S_UserList_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 8;
+  static constexpr int kIndexInFileMessages = 10;
   friend void swap(S_UserList& a, S_UserList& b) { a.Swap(&b); }
   inline void Swap(S_UserList* other) {
     if (other == this) return;
@@ -593,7 +599,7 @@ class S_Logout final : public ::google::protobuf::Message
     return reinterpret_cast<const S_Logout*>(
         &_S_Logout_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 6;
+  static constexpr int kIndexInFileMessages = 8;
   friend void swap(S_Logout& a, S_Logout& b) { a.Swap(&b); }
   inline void Swap(S_Logout* other) {
     if (other == this) return;
@@ -783,7 +789,7 @@ class S_LoginQueue final : public ::google::protobuf::Message
     return reinterpret_cast<const S_LoginQueue*>(
         &_S_LoginQueue_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 3;
+  static constexpr int kIndexInFileMessages = 5;
   friend void swap(S_LoginQueue& a, S_LoginQueue& b) { a.Swap(&b); }
   inline void Swap(S_LoginQueue* other) {
     if (other == this) return;
@@ -984,7 +990,7 @@ class C_UserList final : public ::google::protobuf::internal::ZeroFieldsBase
     return reinterpret_cast<const C_UserList*>(
         &_C_UserList_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 7;
+  static constexpr int kIndexInFileMessages = 9;
   friend void swap(C_UserList& a, C_UserList& b) { a.Swap(&b); }
   inline void Swap(C_UserList* other) {
     if (other == this) return;
@@ -1071,10 +1077,207 @@ class C_UserList final : public ::google::protobuf::internal::ZeroFieldsBase
 };
 // -------------------------------------------------------------------
 
-class C_Logout final : public ::google::protobuf::internal::ZeroFieldsBase
+class C_UserInfoUpdate final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:protobuf.C_UserInfoUpdate) */ {
+ public:
+  inline C_UserInfoUpdate() : C_UserInfoUpdate(nullptr) {}
+  ~C_UserInfoUpdate() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(C_UserInfoUpdate* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(C_UserInfoUpdate));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR C_UserInfoUpdate(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline C_UserInfoUpdate(const C_UserInfoUpdate& from) : C_UserInfoUpdate(nullptr, from) {}
+  inline C_UserInfoUpdate(C_UserInfoUpdate&& from) noexcept
+      : C_UserInfoUpdate(nullptr, std::move(from)) {}
+  inline C_UserInfoUpdate& operator=(const C_UserInfoUpdate& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline C_UserInfoUpdate& operator=(C_UserInfoUpdate&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const C_UserInfoUpdate& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const C_UserInfoUpdate* internal_default_instance() {
+    return reinterpret_cast<const C_UserInfoUpdate*>(
+        &_C_UserInfoUpdate_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 3;
+  friend void swap(C_UserInfoUpdate& a, C_UserInfoUpdate& b) { a.Swap(&b); }
+  inline void Swap(C_UserInfoUpdate* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(C_UserInfoUpdate* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  C_UserInfoUpdate* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<C_UserInfoUpdate>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const C_UserInfoUpdate& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const C_UserInfoUpdate& from) { C_UserInfoUpdate::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(C_UserInfoUpdate* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "protobuf.C_UserInfoUpdate"; }
+
+ protected:
+  explicit C_UserInfoUpdate(::google::protobuf::Arena* arena);
+  C_UserInfoUpdate(::google::protobuf::Arena* arena, const C_UserInfoUpdate& from);
+  C_UserInfoUpdate(::google::protobuf::Arena* arena, C_UserInfoUpdate&& from) noexcept
+      : C_UserInfoUpdate(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kNicknameFieldNumber = 1,
+  };
+  // string nickname = 1;
+  void clear_nickname() ;
+  const std::string& nickname() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_nickname(Arg_&& arg, Args_... args);
+  std::string* mutable_nickname();
+  PROTOBUF_NODISCARD std::string* release_nickname();
+  void set_allocated_nickname(std::string* value);
+
+  private:
+  const std::string& _internal_nickname() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_nickname(
+      const std::string& value);
+  std::string* _internal_mutable_nickname();
+
+  public:
+  // @@protoc_insertion_point(class_scope:protobuf.C_UserInfoUpdate)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 0,
+      42, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const C_UserInfoUpdate& from_msg);
+    ::google::protobuf::internal::ArenaStringPtr nickname_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_UserPacket_2eproto;
+};
+// -------------------------------------------------------------------
+
+class C_Logout final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:protobuf.C_Logout) */ {
  public:
   inline C_Logout() : C_Logout(nullptr) {}
+  ~C_Logout() PROTOBUF_FINAL;
 
 #if defined(PROTOBUF_CUSTOM_VTABLE)
   void operator delete(C_Logout* msg, std::destroying_delete_t) {
@@ -1129,7 +1332,7 @@ class C_Logout final : public ::google::protobuf::internal::ZeroFieldsBase
     return reinterpret_cast<const C_Logout*>(
         &_C_Logout_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 5;
+  static constexpr int kIndexInFileMessages = 7;
   friend void swap(C_Logout& a, C_Logout& b) { a.Swap(&b); }
   inline void Swap(C_Logout* other) {
     if (other == this) return;
@@ -1148,21 +1351,49 @@ class C_Logout final : public ::google::protobuf::internal::ZeroFieldsBase
   // implements Message ----------------------------------------------
 
   C_Logout* New(::google::protobuf::Arena* arena = nullptr) const {
-    return ::google::protobuf::internal::ZeroFieldsBase::DefaultConstruct<C_Logout>(arena);
+    return ::google::protobuf::Message::DefaultConstruct<C_Logout>(arena);
   }
-  using ::google::protobuf::internal::ZeroFieldsBase::CopyFrom;
-  inline void CopyFrom(const C_Logout& from) {
-    ::google::protobuf::internal::ZeroFieldsBase::CopyImpl(*this, from);
-  }
-  using ::google::protobuf::internal::ZeroFieldsBase::MergeFrom;
-  void MergeFrom(const C_Logout& from) {
-    ::google::protobuf::internal::ZeroFieldsBase::MergeImpl(*this, from);
-  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const C_Logout& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const C_Logout& from) { C_Logout::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
 
   public:
   bool IsInitialized() const {
     return true;
   }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(C_Logout* other);
  private:
   template <typename T>
   friend ::absl::string_view(
@@ -1187,13 +1418,32 @@ class C_Logout final : public ::google::protobuf::internal::ZeroFieldsBase
   // nested types ----------------------------------------------------
 
   // accessors -------------------------------------------------------
+  enum : int {
+    kResumeTokenFieldNumber = 1,
+  };
+  // string resume_token = 1;
+  void clear_resume_token() ;
+  const std::string& resume_token() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_resume_token(Arg_&& arg, Args_... args);
+  std::string* mutable_resume_token();
+  PROTOBUF_NODISCARD std::string* release_resume_token();
+  void set_allocated_resume_token(std::string* value);
+
+  private:
+  const std::string& _internal_resume_token() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_resume_token(
+      const std::string& value);
+  std::string* _internal_mutable_resume_token();
+
+  public:
   // @@protoc_insertion_point(class_scope:protobuf.C_Logout)
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      0, 0, 0,
-      0, 2>
+      0, 1, 0,
+      38, 2>
       _table_;
 
   friend class ::google::protobuf::MessageLite;
@@ -1210,8 +1460,11 @@ class C_Logout final : public ::google::protobuf::internal::ZeroFieldsBase
     inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
                           ::google::protobuf::Arena* arena, const Impl_& from,
                           const C_Logout& from_msg);
+    ::google::protobuf::internal::ArenaStringPtr resume_token_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
+  union { Impl_ _impl_; };
   friend struct ::TableStruct_UserPacket_2eproto;
 };
 // -------------------------------------------------------------------
@@ -1363,6 +1616,8 @@ class C_Login final : public ::google::protobuf::Message
   // accessors -------------------------------------------------------
   enum : int {
     kUuidFieldNumber = 1,
+    kGoogleTokenFieldNumber = 2,
+    kResumeTokenFieldNumber = 3,
   };
   // string uuid = 1;
   void clear_uuid() ;
@@ -1380,13 +1635,45 @@ class C_Login final : public ::google::protobuf::Message
   std::string* _internal_mutable_uuid();
 
   public:
+  // string google_token = 2;
+  void clear_google_token() ;
+  const std::string& google_token() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_google_token(Arg_&& arg, Args_... args);
+  std::string* mutable_google_token();
+  PROTOBUF_NODISCARD std::string* release_google_token();
+  void set_allocated_google_token(std::string* value);
+
+  private:
+  const std::string& _internal_google_token() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_google_token(
+      const std::string& value);
+  std::string* _internal_mutable_google_token();
+
+  public:
+  // string resume_token = 3;
+  void clear_resume_token() ;
+  const std::string& resume_token() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_resume_token(Arg_&& arg, Args_... args);
+  std::string* mutable_resume_token();
+  PROTOBUF_NODISCARD std::string* release_resume_token();
+  void set_allocated_resume_token(std::string* value);
+
+  private:
+  const std::string& _internal_resume_token() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_resume_token(
+      const std::string& value);
+  std::string* _internal_mutable_resume_token();
+
+  public:
   // @@protoc_insertion_point(class_scope:protobuf.C_Login)
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      0, 1, 0,
-      29, 2>
+      2, 3, 0,
+      53, 2>
       _table_;
 
   friend class ::google::protobuf::MessageLite;
@@ -1404,6 +1691,8 @@ class C_Login final : public ::google::protobuf::Message
                           ::google::protobuf::Arena* arena, const Impl_& from,
                           const C_Login& from_msg);
     ::google::protobuf::internal::ArenaStringPtr uuid_;
+    ::google::protobuf::internal::ArenaStringPtr google_token_;
+    ::google::protobuf::internal::ArenaStringPtr resume_token_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -1470,7 +1759,7 @@ class C_Heartbeat final : public ::google::protobuf::internal::ZeroFieldsBase
     return reinterpret_cast<const C_Heartbeat*>(
         &_C_Heartbeat_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 4;
+  static constexpr int kIndexInFileMessages = 6;
   friend void swap(C_Heartbeat& a, C_Heartbeat& b) { a.Swap(&b); }
   inline void Swap(C_Heartbeat* other) {
     if (other == this) return;
@@ -1553,6 +1842,214 @@ class C_Heartbeat final : public ::google::protobuf::internal::ZeroFieldsBase
                           const C_Heartbeat& from_msg);
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
+  friend struct ::TableStruct_UserPacket_2eproto;
+};
+// -------------------------------------------------------------------
+
+class S_UserInfoUpdate final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:protobuf.S_UserInfoUpdate) */ {
+ public:
+  inline S_UserInfoUpdate() : S_UserInfoUpdate(nullptr) {}
+  ~S_UserInfoUpdate() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(S_UserInfoUpdate* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(S_UserInfoUpdate));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR S_UserInfoUpdate(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline S_UserInfoUpdate(const S_UserInfoUpdate& from) : S_UserInfoUpdate(nullptr, from) {}
+  inline S_UserInfoUpdate(S_UserInfoUpdate&& from) noexcept
+      : S_UserInfoUpdate(nullptr, std::move(from)) {}
+  inline S_UserInfoUpdate& operator=(const S_UserInfoUpdate& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline S_UserInfoUpdate& operator=(S_UserInfoUpdate&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const S_UserInfoUpdate& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const S_UserInfoUpdate* internal_default_instance() {
+    return reinterpret_cast<const S_UserInfoUpdate*>(
+        &_S_UserInfoUpdate_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 4;
+  friend void swap(S_UserInfoUpdate& a, S_UserInfoUpdate& b) { a.Swap(&b); }
+  inline void Swap(S_UserInfoUpdate* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(S_UserInfoUpdate* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  S_UserInfoUpdate* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<S_UserInfoUpdate>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const S_UserInfoUpdate& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const S_UserInfoUpdate& from) { S_UserInfoUpdate::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(S_UserInfoUpdate* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "protobuf.S_UserInfoUpdate"; }
+
+ protected:
+  explicit S_UserInfoUpdate(::google::protobuf::Arena* arena);
+  S_UserInfoUpdate(::google::protobuf::Arena* arena, const S_UserInfoUpdate& from);
+  S_UserInfoUpdate(::google::protobuf::Arena* arena, S_UserInfoUpdate&& from) noexcept
+      : S_UserInfoUpdate(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kUserInfoFieldNumber = 2,
+    kStatusCodeFieldNumber = 1,
+  };
+  // .protobuf.UserInfo user_info = 2;
+  bool has_user_info() const;
+  void clear_user_info() ;
+  const ::protobuf::UserInfo& user_info() const;
+  PROTOBUF_NODISCARD ::protobuf::UserInfo* release_user_info();
+  ::protobuf::UserInfo* mutable_user_info();
+  void set_allocated_user_info(::protobuf::UserInfo* value);
+  void unsafe_arena_set_allocated_user_info(::protobuf::UserInfo* value);
+  ::protobuf::UserInfo* unsafe_arena_release_user_info();
+
+  private:
+  const ::protobuf::UserInfo& _internal_user_info() const;
+  ::protobuf::UserInfo* _internal_mutable_user_info();
+
+  public:
+  // .protobuf.StatusCode status_code = 1;
+  void clear_status_code() ;
+  ::protobuf::StatusCode status_code() const;
+  void set_status_code(::protobuf::StatusCode value);
+
+  private:
+  ::protobuf::StatusCode _internal_status_code() const;
+  void _internal_set_status_code(::protobuf::StatusCode value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:protobuf.S_UserInfoUpdate)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      1, 2, 1,
+      0, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const S_UserInfoUpdate& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::protobuf::UserInfo* user_info_;
+    int status_code_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
   friend struct ::TableStruct_UserPacket_2eproto;
 };
 // -------------------------------------------------------------------
@@ -1703,10 +2200,29 @@ class S_Login final : public ::google::protobuf::Message
 
   // accessors -------------------------------------------------------
   enum : int {
+    kResumeTokenFieldNumber = 8,
     kUserInfoFieldNumber = 2,
     kStatusCodeFieldNumber = 1,
     kChannelFieldNumber = 3,
+    kNicknameRequiredFieldNumber = 6,
+    kGoogleFieldNumber = 7,
   };
+  // string resume_token = 8;
+  void clear_resume_token() ;
+  const std::string& resume_token() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_resume_token(Arg_&& arg, Args_... args);
+  std::string* mutable_resume_token();
+  PROTOBUF_NODISCARD std::string* release_resume_token();
+  void set_allocated_resume_token(std::string* value);
+
+  private:
+  const std::string& _internal_resume_token() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_resume_token(
+      const std::string& value);
+  std::string* _internal_mutable_resume_token();
+
+  public:
   // .protobuf.UserInfo user_info = 2;
   bool has_user_info() const;
   void clear_user_info() ;
@@ -1742,13 +2258,33 @@ class S_Login final : public ::google::protobuf::Message
   void _internal_set_channel(::uint32_t value);
 
   public:
+  // bool nickname_required = 6;
+  void clear_nickname_required() ;
+  bool nickname_required() const;
+  void set_nickname_required(bool value);
+
+  private:
+  bool _internal_nickname_required() const;
+  void _internal_set_nickname_required(bool value);
+
+  public:
+  // bool google = 7;
+  void clear_google() ;
+  bool google() const;
+  void set_google(bool value);
+
+  private:
+  bool _internal_google() const;
+  void _internal_set_google(bool value);
+
+  public:
   // @@protoc_insertion_point(class_scope:protobuf.S_Login)
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      2, 3, 1,
-      0, 2>
+      3, 6, 1,
+      37, 2>
       _table_;
 
   friend class ::google::protobuf::MessageLite;
@@ -1767,9 +2303,12 @@ class S_Login final : public ::google::protobuf::Message
                           const S_Login& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr resume_token_;
     ::protobuf::UserInfo* user_info_;
     int status_code_;
     ::uint32_t channel_;
+    bool nickname_required_;
+    bool google_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1940,6 +2479,102 @@ inline void C_Login::set_allocated_uuid(std::string* value) {
   // @@protoc_insertion_point(field_set_allocated:protobuf.C_Login.uuid)
 }
 
+// string google_token = 2;
+inline void C_Login::clear_google_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.google_token_.ClearToEmpty();
+}
+inline const std::string& C_Login::google_token() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.C_Login.google_token)
+  return _internal_google_token();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void C_Login::set_google_token(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.google_token_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:protobuf.C_Login.google_token)
+}
+inline std::string* C_Login::mutable_google_token() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_google_token();
+  // @@protoc_insertion_point(field_mutable:protobuf.C_Login.google_token)
+  return _s;
+}
+inline const std::string& C_Login::_internal_google_token() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.google_token_.Get();
+}
+inline void C_Login::_internal_set_google_token(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.google_token_.Set(value, GetArena());
+}
+inline std::string* C_Login::_internal_mutable_google_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.google_token_.Mutable( GetArena());
+}
+inline std::string* C_Login::release_google_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.C_Login.google_token)
+  return _impl_.google_token_.Release();
+}
+inline void C_Login::set_allocated_google_token(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.google_token_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.google_token_.IsDefault()) {
+    _impl_.google_token_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:protobuf.C_Login.google_token)
+}
+
+// string resume_token = 3;
+inline void C_Login::clear_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.ClearToEmpty();
+}
+inline const std::string& C_Login::resume_token() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.C_Login.resume_token)
+  return _internal_resume_token();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void C_Login::set_resume_token(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:protobuf.C_Login.resume_token)
+}
+inline std::string* C_Login::mutable_resume_token() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_resume_token();
+  // @@protoc_insertion_point(field_mutable:protobuf.C_Login.resume_token)
+  return _s;
+}
+inline const std::string& C_Login::_internal_resume_token() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.resume_token_.Get();
+}
+inline void C_Login::_internal_set_resume_token(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.Set(value, GetArena());
+}
+inline std::string* C_Login::_internal_mutable_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.resume_token_.Mutable( GetArena());
+}
+inline std::string* C_Login::release_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.C_Login.resume_token)
+  return _impl_.resume_token_.Release();
+}
+inline void C_Login::set_allocated_resume_token(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.resume_token_.IsDefault()) {
+    _impl_.resume_token_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:protobuf.C_Login.resume_token)
+}
+
 // -------------------------------------------------------------------
 
 // S_Login
@@ -2084,6 +2719,272 @@ inline void S_Login::_internal_set_channel(::uint32_t value) {
   _impl_.channel_ = value;
 }
 
+// bool nickname_required = 6;
+inline void S_Login::clear_nickname_required() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nickname_required_ = false;
+}
+inline bool S_Login::nickname_required() const {
+  // @@protoc_insertion_point(field_get:protobuf.S_Login.nickname_required)
+  return _internal_nickname_required();
+}
+inline void S_Login::set_nickname_required(bool value) {
+  _internal_set_nickname_required(value);
+  // @@protoc_insertion_point(field_set:protobuf.S_Login.nickname_required)
+}
+inline bool S_Login::_internal_nickname_required() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.nickname_required_;
+}
+inline void S_Login::_internal_set_nickname_required(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nickname_required_ = value;
+}
+
+// bool google = 7;
+inline void S_Login::clear_google() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.google_ = false;
+}
+inline bool S_Login::google() const {
+  // @@protoc_insertion_point(field_get:protobuf.S_Login.google)
+  return _internal_google();
+}
+inline void S_Login::set_google(bool value) {
+  _internal_set_google(value);
+  // @@protoc_insertion_point(field_set:protobuf.S_Login.google)
+}
+inline bool S_Login::_internal_google() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.google_;
+}
+inline void S_Login::_internal_set_google(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.google_ = value;
+}
+
+// string resume_token = 8;
+inline void S_Login::clear_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.ClearToEmpty();
+}
+inline const std::string& S_Login::resume_token() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.S_Login.resume_token)
+  return _internal_resume_token();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void S_Login::set_resume_token(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:protobuf.S_Login.resume_token)
+}
+inline std::string* S_Login::mutable_resume_token() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_resume_token();
+  // @@protoc_insertion_point(field_mutable:protobuf.S_Login.resume_token)
+  return _s;
+}
+inline const std::string& S_Login::_internal_resume_token() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.resume_token_.Get();
+}
+inline void S_Login::_internal_set_resume_token(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.Set(value, GetArena());
+}
+inline std::string* S_Login::_internal_mutable_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.resume_token_.Mutable( GetArena());
+}
+inline std::string* S_Login::release_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.S_Login.resume_token)
+  return _impl_.resume_token_.Release();
+}
+inline void S_Login::set_allocated_resume_token(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.resume_token_.IsDefault()) {
+    _impl_.resume_token_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:protobuf.S_Login.resume_token)
+}
+
+// -------------------------------------------------------------------
+
+// C_UserInfoUpdate
+
+// string nickname = 1;
+inline void C_UserInfoUpdate::clear_nickname() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nickname_.ClearToEmpty();
+}
+inline const std::string& C_UserInfoUpdate::nickname() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.C_UserInfoUpdate.nickname)
+  return _internal_nickname();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void C_UserInfoUpdate::set_nickname(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nickname_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:protobuf.C_UserInfoUpdate.nickname)
+}
+inline std::string* C_UserInfoUpdate::mutable_nickname() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_nickname();
+  // @@protoc_insertion_point(field_mutable:protobuf.C_UserInfoUpdate.nickname)
+  return _s;
+}
+inline const std::string& C_UserInfoUpdate::_internal_nickname() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.nickname_.Get();
+}
+inline void C_UserInfoUpdate::_internal_set_nickname(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nickname_.Set(value, GetArena());
+}
+inline std::string* C_UserInfoUpdate::_internal_mutable_nickname() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.nickname_.Mutable( GetArena());
+}
+inline std::string* C_UserInfoUpdate::release_nickname() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.C_UserInfoUpdate.nickname)
+  return _impl_.nickname_.Release();
+}
+inline void C_UserInfoUpdate::set_allocated_nickname(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nickname_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.nickname_.IsDefault()) {
+    _impl_.nickname_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:protobuf.C_UserInfoUpdate.nickname)
+}
+
+// -------------------------------------------------------------------
+
+// S_UserInfoUpdate
+
+// .protobuf.StatusCode status_code = 1;
+inline void S_UserInfoUpdate::clear_status_code() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.status_code_ = 0;
+}
+inline ::protobuf::StatusCode S_UserInfoUpdate::status_code() const {
+  // @@protoc_insertion_point(field_get:protobuf.S_UserInfoUpdate.status_code)
+  return _internal_status_code();
+}
+inline void S_UserInfoUpdate::set_status_code(::protobuf::StatusCode value) {
+  _internal_set_status_code(value);
+  // @@protoc_insertion_point(field_set:protobuf.S_UserInfoUpdate.status_code)
+}
+inline ::protobuf::StatusCode S_UserInfoUpdate::_internal_status_code() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::protobuf::StatusCode>(_impl_.status_code_);
+}
+inline void S_UserInfoUpdate::_internal_set_status_code(::protobuf::StatusCode value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.status_code_ = value;
+}
+
+// .protobuf.UserInfo user_info = 2;
+inline bool S_UserInfoUpdate::has_user_info() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.user_info_ != nullptr);
+  return value;
+}
+inline void S_UserInfoUpdate::clear_user_info() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.user_info_ != nullptr) _impl_.user_info_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const ::protobuf::UserInfo& S_UserInfoUpdate::_internal_user_info() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::protobuf::UserInfo* p = _impl_.user_info_;
+  return p != nullptr ? *p : reinterpret_cast<const ::protobuf::UserInfo&>(::protobuf::_UserInfo_default_instance_);
+}
+inline const ::protobuf::UserInfo& S_UserInfoUpdate::user_info() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.S_UserInfoUpdate.user_info)
+  return _internal_user_info();
+}
+inline void S_UserInfoUpdate::unsafe_arena_set_allocated_user_info(::protobuf::UserInfo* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.user_info_);
+  }
+  _impl_.user_info_ = reinterpret_cast<::protobuf::UserInfo*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:protobuf.S_UserInfoUpdate.user_info)
+}
+inline ::protobuf::UserInfo* S_UserInfoUpdate::release_user_info() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::protobuf::UserInfo* released = _impl_.user_info_;
+  _impl_.user_info_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::protobuf::UserInfo* S_UserInfoUpdate::unsafe_arena_release_user_info() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.S_UserInfoUpdate.user_info)
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::protobuf::UserInfo* temp = _impl_.user_info_;
+  _impl_.user_info_ = nullptr;
+  return temp;
+}
+inline ::protobuf::UserInfo* S_UserInfoUpdate::_internal_mutable_user_info() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.user_info_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::protobuf::UserInfo>(GetArena());
+    _impl_.user_info_ = reinterpret_cast<::protobuf::UserInfo*>(p);
+  }
+  return _impl_.user_info_;
+}
+inline ::protobuf::UserInfo* S_UserInfoUpdate::mutable_user_info() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  ::protobuf::UserInfo* _msg = _internal_mutable_user_info();
+  // @@protoc_insertion_point(field_mutable:protobuf.S_UserInfoUpdate.user_info)
+  return _msg;
+}
+inline void S_UserInfoUpdate::set_allocated_user_info(::protobuf::UserInfo* value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete (_impl_.user_info_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = (value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+
+  _impl_.user_info_ = reinterpret_cast<::protobuf::UserInfo*>(value);
+  // @@protoc_insertion_point(field_set_allocated:protobuf.S_UserInfoUpdate.user_info)
+}
+
 // -------------------------------------------------------------------
 
 // S_LoginQueue
@@ -2139,6 +3040,54 @@ inline void S_LoginQueue::_internal_set_waiting(::uint32_t value) {
 // -------------------------------------------------------------------
 
 // C_Logout
+
+// string resume_token = 1;
+inline void C_Logout::clear_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.ClearToEmpty();
+}
+inline const std::string& C_Logout::resume_token() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.C_Logout.resume_token)
+  return _internal_resume_token();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void C_Logout::set_resume_token(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:protobuf.C_Logout.resume_token)
+}
+inline std::string* C_Logout::mutable_resume_token() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_resume_token();
+  // @@protoc_insertion_point(field_mutable:protobuf.C_Logout.resume_token)
+  return _s;
+}
+inline const std::string& C_Logout::_internal_resume_token() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.resume_token_.Get();
+}
+inline void C_Logout::_internal_set_resume_token(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.Set(value, GetArena());
+}
+inline std::string* C_Logout::_internal_mutable_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.resume_token_.Mutable( GetArena());
+}
+inline std::string* C_Logout::release_resume_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.C_Logout.resume_token)
+  return _impl_.resume_token_.Release();
+}
+inline void C_Logout::set_allocated_resume_token(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.resume_token_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.resume_token_.IsDefault()) {
+    _impl_.resume_token_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:protobuf.C_Logout.resume_token)
+}
 
 // -------------------------------------------------------------------
 

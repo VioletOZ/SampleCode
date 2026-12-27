@@ -2,7 +2,6 @@
 #include "Room/RoomManager.h"
 #include "Common/ServerCommon.h"
 #include "Network/ResponseUtils.h"
-#include <ranges>
 
 RoomManager::RoomManager(LobbyManager& lobby)
     : _lobby(lobby)
@@ -13,6 +12,7 @@ void RoomManager::EnterRoom(const SessionPtr& session, Room& room)
 {
     _lobby.EnterRoom(session);
     room.Join(session);
+    if (room.IsWebMatch()) room.Broadcast(room.SerializeInfo());
 }
 
 void RoomManager::HandleCreateRoom(SessionPtr session, const protobuf::C_RoomCreate& request)
@@ -23,16 +23,20 @@ void RoomManager::HandleCreateRoom(SessionPtr session, const protobuf::C_RoomCre
         return;
     }
 
+    if (!protobuf::RoomMode_IsValid(request.mode())) {
+        SendStatus<protobuf::S_RoomCreate>(session, protobuf::ROOM_CREATE, protobuf::ERR_INVALID_ARGUMENT);
+        return;
+    }
+
     const uint32_t room_id = AllocateRoomId();
 
     std::string room_name = session->GetUserName() + "_" + std::to_string(room_id);
-    auto room = std::make_shared<Room>(room_id, room_name);
+    auto room = std::make_shared<Room>(room_id, room_name, request.mode());
     _rooms[room_id] = room;
 
     protobuf::S_RoomCreate response;
-    response.mutable_room_info()->set_room_id(room_id);
+    room->FillInfo(*response.mutable_room_info());
     response.mutable_room_info()->set_room_type(request.room_type());
-    response.mutable_room_info()->set_room_name(room_name);
     response.set_status_code(protobuf::OK);
 
     session->SendPacket(PacketUtils::Serialize(protobuf::ROOM_CREATE, response));
@@ -64,8 +68,7 @@ void RoomManager::HandleJoinRoom(SessionPtr session, const protobuf::C_RoomJoin&
 
     protobuf::S_RoomJoin response;
     response.set_status_code(protobuf::OK);
-    response.mutable_room_info()->set_room_id(room->GetRoomId());
-    response.mutable_room_info()->set_room_name(room->GetRoomName());
+    room->FillInfo(*response.mutable_room_info());
 
     session->SendPacket(PacketUtils::Serialize(protobuf::ROOM_JOIN, response));
 }
@@ -83,6 +86,7 @@ bool RoomManager::LeaveCurrentRoom(SessionPtr session)
         LogDebug("Room removed (empty): ", room->GetRoomId(), " - ", room->GetRoomName());
         _rooms.erase(room->GetRoomId());
     }
+    else if (room->IsWebMatch()) room->Broadcast(room->SerializeInfo());   // 방장이 바뀌었을 수 있음
     return true;
 }
 
@@ -116,9 +120,46 @@ void RoomManager::HandleGameReady(SessionPtr session, const protobuf::C_GameRead
     if (!room) return;
 
     protobuf::S_GameReady response;
-    response.set_status_code(room->GetGame().SetReady(room->GetPlayerId(session), request.ready()));
+    response.set_status_code(room->SetReady(session, request.ready()));
     response.set_ready(request.ready());
     session->SendPacket(PacketUtils::Serialize(protobuf::GAME_READY, response));
+    if (room->IsWebMatch() && response.status_code() == protobuf::OK) room->Broadcast(room->SerializeInfo());
+}
+
+void RoomManager::HandleGameStart(SessionPtr session, const protobuf::C_GameStart& request)
+{
+    Room* room = FindCurrentRoom<protobuf::S_GameStart>(session, protobuf::GAME_START);
+    if (!room) return;
+
+    protobuf::S_GameStart response;
+    response.set_status_code(room->StartMatch(session, _raid_data.get()));
+    std::string packet = PacketUtils::Serialize(protobuf::GAME_START, response);
+    if (response.status_code() != protobuf::OK) {
+        session->SendPacket(std::move(packet));
+        return;
+    }
+    LogDebug("Web match started: room ", room->GetRoomId(), " members ", room->GetMemberCount());
+    room->Broadcast(std::move(packet));
+    room->Broadcast(room->SerializeInfo());
+}
+
+void RoomManager::HandleGameFinish(SessionPtr session, const protobuf::C_GameFinish& request)
+{
+    Room* room = FindCurrentRoom<protobuf::S_GameFinish>(session, protobuf::GAME_FINISH);
+    if (!room) return;
+
+    const protobuf::StatusCode status = room->FinishMatch(session);
+    SendStatus<protobuf::S_GameFinish>(session, protobuf::GAME_FINISH, status);
+    if (status == protobuf::OK) room->Broadcast(room->SerializeInfo());
+}
+
+void RoomManager::HandleGameInput(SessionPtr session, const protobuf::C_GameInput& request)
+{
+    Room* room = FindCurrentRoom<protobuf::S_GameInput>(session, protobuf::GAME_INPUT);
+    if (!room) return;
+
+    const protobuf::StatusCode status = room->ApplyRaidInput(session, request, std::chrono::steady_clock::now());
+    if (status != protobuf::OK) SendStatus<protobuf::S_GameInput>(session, protobuf::GAME_INPUT, status);
 }
 
 // 받아들인 이동은 응답 없음(다음 스냅샷이 확인 역할). 거부 시에만 서버 위치를 담아 응답
@@ -164,9 +205,7 @@ void RoomManager::HandleRoomList(SessionPtr session, const protobuf::C_RoomList&
     // _rooms는 방 번호 순 std::map -> 앞 페이지만큼 건너뛴 뒤 최대 ROOM_LIST_PAGE_SIZE개
     auto it = std::next(_rooms.begin(), std::min<size_t>(_rooms.size(), static_cast<size_t>(page - 1) * ROOM_LIST_PAGE_SIZE));
     for (uint32_t i = 0; i < ROOM_LIST_PAGE_SIZE && it != _rooms.end(); ++i, ++it) {
-        auto* info = response.add_room_list();
-        info->set_room_id(it->second->GetRoomId());
-        info->set_room_name(it->second->GetRoomName());
+        it->second->FillInfo(*response.add_room_list());
     }
 
     response.set_status_code(protobuf::OK);
@@ -183,12 +222,7 @@ void RoomManager::HandleUserList(SessionPtr session, const protobuf::C_RoomInfo&
         return;
     }
 
-    protobuf::S_RoomInfo response;
-    response.mutable_room_info()->set_room_id(room->GetRoomId());
-    response.mutable_room_info()->set_room_name(room->GetRoomName());
-    AppendUserNames(std::views::keys(room->GetMembers()), response);
-    response.set_status_code(protobuf::OK);
-    session->SendPacket(PacketUtils::Serialize(protobuf::ROOM_USER_LIST, response));
+    session->SendPacket(room->SerializeInfo());
 }
 
 void RoomManager::Update(std::chrono::steady_clock::time_point now)
@@ -196,5 +230,6 @@ void RoomManager::Update(std::chrono::steady_clock::time_point now)
     for (auto& [id, room] : _rooms) {
         if (std::string state = room->UpdateGame(now); !state.empty()) room->Broadcast(std::move(state));
         if (std::string snapshot = room->TakeSnapshot(); !snapshot.empty()) room->Broadcast(std::move(snapshot));
+        if (room->UpdateRaid()) room->Broadcast(room->SerializeInfo());
     }
 }

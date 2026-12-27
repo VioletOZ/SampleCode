@@ -1,0 +1,17 @@
+<Project>
+  <!-- D:\Sample 아래 C++ 프로젝트에 자동 적용(MSBuild 규칙).
+       바뀐 것이 없는 빌드에서는 vcpkg의 DLL 복사 단계가 건너뛰어지고, MSBuild가 이전에 복사한 DLL을 낡은 파일로 보고 출력 폴더에서 지운다.
+       그래서 빌드가 끝날 때마다 빠진 DLL을 채운다(이미 있고 같으면 복사하지 않음). -->
+  <PropertyGroup Condition="'$(VcpkgEnableManifest)' == 'true' and '$(Platform)' == 'x64'">
+    <OzManifestDir>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', 'vcpkg.json'))</OzManifestDir>
+    <OzDllDir>$(OzManifestDir)\vcpkg_installed\x64-windows\x64-windows\bin\</OzDllDir>
+    <OzDllDir Condition="'$(Configuration)' == 'Debug'">$(OzManifestDir)\vcpkg_installed\x64-windows\x64-windows\debug\bin\</OzDllDir>
+  </PropertyGroup>
+  <Target Name="OzRestoreRuntimeDlls" AfterTargets="Build" Condition="'$(OzManifestDir)' != ''">
+    <ItemGroup>
+      <OzRuntimeDll Include="$(OzDllDir)*.dll" Exclude="$(OzDllDir)libprotoc*.dll" />
+    </ItemGroup>
+    <Error Condition="'@(OzRuntimeDll)' == ''" Text="실행에 필요한 DLL이 없습니다: $(OzDllDir)" />
+    <Copy SourceFiles="@(OzRuntimeDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -9,7 +9,9 @@ message UserInfo {
 }
 
 message C_Login {
-	string uuid = 1;				// 로그인 ID (DB user.uuid)
+	string uuid = 1;				// 로그인 ID (DB user.uuid). 구글 로그인이면 비움(무시)
+	string google_token = 2;		// 구글 로그인: Google Identity Services ID 토큰(JWT). 있으면 uuid 대신 이 토큰으로 계정을 찾음
+	string resume_token = 3;		// 로그인 유지 토큰(S_Login.resume_token으로 받은 것, 16진수 64자). 있으면 이것으로 계정을 찾음
 }
 
 message S_Login {
@@ -17,6 +19,19 @@ message S_Login {
 	UserInfo user_info = 2;
 	uint32 channel = 3;				// 배정된 로비 채널(1부터, 로그인 성공 시)
 	reserved 4, 5;					// 삭제된 재접속 복귀 필드(room_id, room_name) — 번호 재사용 금지
+	bool nickname_required = 6;		// 닉네임을 아직 정하지 않음(자동 생성 숫자 닉네임)
+	bool google = 7;				// 구글로 로그인함(프로필 표시)
+	string resume_token = 8;		// 구글 로그인 때 새로 발급한 로그인 유지 토큰(유지 토큰으로 로그인하면 비어 있음 — 가진 것을 계속 씀)
+}
+
+// 닉네임 변경(로비에서만). 중복이면 ERR_NICKNAME_TAKEN
+message C_UserInfoUpdate {
+	string nickname = 1;
+}
+
+message S_UserInfoUpdate {
+	StatusCode status_code = 1;
+	UserInfo user_info = 2;			// 성공 시 바뀐 정보
 }
 
 // 서버→클라 전용: 로그인 요청이 대기열에 있을 때 순번 알림(대기 진입 시 + 1초마다). 최종 결과는 S_Login으로 받음
@@ -30,6 +45,7 @@ message C_Heartbeat {
 }
 
 message C_Logout {
+	string resume_token = 1;		// 이 브라우저의 로그인 유지 토큰(있으면 서버에서 삭제)
 }
 
 message S_Logout {

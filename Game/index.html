@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Pixel Raiders</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0a12; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #game {
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    background: #000; box-shadow: 0 0 0 4px #1c1410, 0 0 40px rgba(200, 130, 60, .2);
+    cursor: default; touch-action: none;
+  }
+  #game-text {   /* 캔버스 위에 겹치는 입력칸(채팅·닉네임) */
+    position: fixed; display: none; box-sizing: border-box; outline: none; padding: 0 8px;
+    border: 2px solid #8a6a4c; background: #120d0b; color: #fff;
+  }
+  #game-text::placeholder { color: #c8b8a0; opacity: 1; }
+  #game-text:focus { border-color: #38d0c0; }
+  #google-box { position: fixed; display: none; align-items: center; justify-content: center; }   /* 구글 로그인 버튼(구글 스크립트가 그림) */
+</style>
+<script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/protobufjs@7.4.0/dist/light/protobuf.min.js"></script>
+<script src="js/proto.js"></script>
+<script src="js/i18n.js"></script>
+<script src="data/raid.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites_data.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/tiles.js"></script>
+<script src="js/world.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/feel.js"></script>
+<script src="js/game.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/modes_ui.js"></script>
+<script src="js/net.js"></script>
+<script src="js/raid.js"></script>
+<script src="js/online_ui.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/touch.js"></script>
+</body>
+</html>

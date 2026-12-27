@@ -81,7 +81,7 @@ const char descriptor_table_protodef_Common_2eproto[] ABSL_ATTRIBUTE_SECTION_VAR
     protodesc_cold) = {
     "\n\014Common.proto\022\010protobuf\"R\n\017S_ProtocolEr"
     "ror\022)\n\013status_code\030\001 \001(\0162\024.protobuf.Stat"
-    "usCode\022\024\n\014request_type\030\002 \001(\r*\335\002\n\nPacketT"
+    "usCode\022\024\n\014request_type\030\002 \001(\r*\313\003\n\nPacketT"
     "ype\022\013\n\007UNKNOWN\020\000\022\022\n\016PROTOCOL_ERROR\020\001\022\r\n\t"
     "HEARTBEAT\020\002\022\016\n\nUSER_LOGIN\020d\022\017\n\013USER_LOGO"
     "UT\020e\022\024\n\020USER_INFO_UPDATE\020f\022\r\n\tUSER_LIST\020"
@@ -90,25 +90,29 @@ const char descriptor_table_protodef_Common_2eproto[] ABSL_ATTRIBUTE_SECTION_VAR
     "ST\020\313\001\022\023\n\016ROOM_USER_LIST\020\314\001\022\021\n\014CHAT_MESSA"
     "GE\020\254\002\022\027\n\022LOBBY_CHANNEL_MOVE\020\220\003\022\017\n\nGAME_R"
     "EADY\020\364\003\022\017\n\nGAME_STATE\020\365\003\022\016\n\tGAME_MOVE\020\366\003"
-    "\022\022\n\rGAME_SNAPSHOT\020\367\003*\305\003\n\nStatusCode\022\006\n\002O"
-    "K\020\000\022\017\n\013ERR_UNKNOWN\020\001\022\025\n\021ERR_INVALID_STAT"
-    "E\020\002\022\030\n\024ERR_INVALID_ARGUMENT\020\003\022\026\n\022ERR_UNK"
-    "NOWN_PACKET\020\004\022\030\n\024ERR_MALFORMED_PACKET\020\005\022"
-    "\024\n\020ERR_RATE_LIMITED\020\006\022\034\n\030ERR_SERVER_SHUT"
-    "TING_DOWN\020\007\022\031\n\025ERR_ALREADY_LOGGED_IN\020d\022\023"
-    "\n\017ERR_SERVER_BUSY\020e\022\030\n\023ERR_ALREADY_IN_RO"
-    "OM\020\310\001\022\027\n\022ERR_ROOM_NOT_FOUND\020\311\001\022\024\n\017ERR_NO"
-    "T_IN_ROOM\020\312\001\022\022\n\rERR_ROOM_FULL\020\313\001\022\032\n\025ERR_"
-    "CHANNEL_NOT_FOUND\020\220\003\022\025\n\020ERR_CHANNEL_FULL"
-    "\020\221\003\022\025\n\020ERR_SAME_CHANNEL\020\222\003\022\031\n\024ERR_GAME_I"
-    "N_PROGRESS\020\364\003\022\025\n\020ERR_INVALID_MOVE\020\365\003b\006pr"
-    "oto3"
+    "\022\022\n\rGAME_SNAPSHOT\020\367\003\022\017\n\nGAME_START\020\370\003\022\017\n"
+    "\nGAME_INPUT\020\372\003\022\017\n\nGAME_WORLD\020\373\003\022\020\n\013GAME_"
+    "FINISH\020\371\003\022\022\n\rRECORD_SUBMIT\020\274\005\022\023\n\016RECORD_"
+    "RANKING\020\275\005*\231\004\n\nStatusCode\022\006\n\002OK\020\000\022\017\n\013ERR"
+    "_UNKNOWN\020\001\022\025\n\021ERR_INVALID_STATE\020\002\022\030\n\024ERR"
+    "_INVALID_ARGUMENT\020\003\022\026\n\022ERR_UNKNOWN_PACKE"
+    "T\020\004\022\030\n\024ERR_MALFORMED_PACKET\020\005\022\024\n\020ERR_RAT"
+    "E_LIMITED\020\006\022\034\n\030ERR_SERVER_SHUTTING_DOWN\020"
+    "\007\022\031\n\025ERR_ALREADY_LOGGED_IN\020d\022\023\n\017ERR_SERV"
+    "ER_BUSY\020e\022\026\n\022ERR_NICKNAME_TAKEN\020f\022\023\n\017ERR"
+    "_AUTH_FAILED\020g\022\030\n\023ERR_ALREADY_IN_ROOM\020\310\001"
+    "\022\027\n\022ERR_ROOM_NOT_FOUND\020\311\001\022\024\n\017ERR_NOT_IN_"
+    "ROOM\020\312\001\022\022\n\rERR_ROOM_FULL\020\313\001\022\032\n\025ERR_CHANN"
+    "EL_NOT_FOUND\020\220\003\022\025\n\020ERR_CHANNEL_FULL\020\221\003\022\025"
+    "\n\020ERR_SAME_CHANNEL\020\222\003\022\031\n\024ERR_GAME_IN_PRO"
+    "GRESS\020\364\003\022\025\n\020ERR_INVALID_MOVE\020\365\003\022\021\n\014ERR_N"
+    "OT_HOST\020\366\003\022\022\n\rERR_NOT_READY\020\367\003b\006proto3"
 };
 static ::absl::once_flag descriptor_table_Common_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_Common_2eproto = {
     false,
     false,
-    924,
+    1118,
     descriptor_table_protodef_Common_2eproto,
     "Common.proto",
     &descriptor_table_Common_2eproto_once,
@@ -127,7 +131,7 @@ const ::google::protobuf::EnumDescriptor* PacketType_descriptor() {
   return file_level_enum_descriptors_Common_2eproto[0];
 }
 PROTOBUF_CONSTINIT const uint32_t PacketType_internal_data_[] = {
-    196608u, 393440u, 0u, 0u, 0u, 62u, 0u, 0u, 992u, 501u, 400u, 503u, 300u, 500u, 502u, };
+    196608u, 131584u, 0u, 0u, 0u, 62u, 0u, 0u, 992u, 0u, 0u, 512u, 0u, 0u, 8192u, 0u, 0u, 33423360u, 701u, 700u, };
 bool PacketType_IsValid(int value) {
   return ::_pbi::ValidateEnum(value, PacketType_internal_data_);
 }
@@ -136,7 +140,7 @@ const ::google::protobuf::EnumDescriptor* StatusCode_descriptor() {
   return file_level_enum_descriptors_Common_2eproto[1];
 }
 PROTOBUF_CONSTINIT const uint32_t StatusCode_internal_data_[] = {
-    524288u, 720896u, 401u, 201u, 500u, 101u, 203u, 402u, 501u, 100u, 200u, 202u, 400u, };
+    524288u, 458976u, 0u, 0u, 4026531840u, 0u, 0u, 0u, 15u, 500u, 401u, 502u, 400u, 402u, 501u, 503u, };
 bool StatusCode_IsValid(int value) {
   return ::_pbi::ValidateEnum(value, StatusCode_internal_data_);
 }

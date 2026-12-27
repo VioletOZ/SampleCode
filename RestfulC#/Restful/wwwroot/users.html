@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유저</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+<script>requireLogin();</script>
+</head>
+<body>
+<nav></nav>
+<main>
+  <div class="card">
+    <h2>내 정보</h2>
+    <table><tbody id="me"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>유저 검색</h2>
+    <form id="searchForm" class="row">
+      <input id="q" placeholder="아이디 또는 닉네임 (비우면 전체)" maxlength="20">
+      <button class="small" type="submit">검색</button>
+    </form>
+    <table>
+      <thead><tr><th>ID</th><th>아이디</th><th>닉네임</th><th>가입일</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+    <div class="pager">
+      <button class="small" id="prev">이전</button>
+      <span id="pageNo"></span>
+      <button class="small" id="next">다음</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <div class="card hidden" id="detailCard">
+    <h2>유저 상세</h2>
+    <table><tbody id="detail"></tbody></table>
+    <button class="primary" id="mailTo">메일 보내기</button>
+  </div>
+</main>
+<script>
+let page = 1, query = "", selected = null;
+
+function infoRows(tbody, u) {
+  tbody.replaceChildren();
+  for (const [k, v] of [["ID", u.id], ["아이디", u.loginId], ["닉네임", u.nickname], ["가입일", fmtDate(u.createdDate)], ["최근 로그인", fmtDate(u.loginDate)]]) {
+    const tr = el("tr");
+    tr.append(el("th", k), el("td", v));
+    tbody.append(tr);
+  }
+}
+
+async function loadMe() {
+  try { infoRows(document.getElementById("me"), await api("/api/users/me")); }
+  catch (err) { showMsg(document.getElementById("msg"), err.message); }
+}
+
+async function search() {
+  const msg = document.getElementById("msg");
+  msg.textContent = "";
+  try {
+    const res = await api("/api/users?q=" + encodeURIComponent(query) + "&page=" + page);
+    const tbody = document.getElementById("results");
+    tbody.replaceChildren();
+    for (const u of res.items) {
+      const tr = el("tr", null, { class: "clickable" });
+      tr.append(el("td", u.id), el("td", u.loginId), el("td", u.nickname), el("td", fmtDate(u.createdDate)));
+      tr.onclick = () => showDetail(u.id);
+      tbody.append(tr);
+    }
+    if (res.items.length === 0) showMsg(msg, "검색 결과가 없습니다.");
+    document.getElementById("pageNo").textContent = page + " 페이지";
+    document.getElementById("prev").disabled = page <= 1;
+    document.getElementById("next").disabled = !res.hasNext;
+  } catch (err) {
+    showMsg(msg, err.message);
+  }
+}
+
+async function showDetail(id) {
+  try {
+    selected = await api("/api/users/" + id);
+    infoRows(document.getElementById("detail"), selected);
+    document.getElementById("detailCard").classList.remove("hidden");
+  } catch (err) {
+    showMsg(document.getElementById("msg"), err.message);
+  }
+}
+
+document.getElementById("searchForm").onsubmit = (e) => { e.preventDefault(); query = document.getElementById("q").value.trim(); page = 1; search(); };
+document.getElementById("prev").onclick = () => { page--; search(); };
+document.getElementById("next").onclick = () => { page++; search(); };
+document.getElementById("mailTo").onclick = () => { location.href = "mail.html?to=" + encodeURIComponent(selected.loginId); };
+
+loadMe();
+search();
+</script>
+</body>
+</html>

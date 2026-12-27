@@ -1,0 +1,76 @@
+@Restful_HostAddress = http://localhost:5099
+# 로그인 응답의 token 값을 넣는다
+@token = 
+
+### 회원가입
+POST {{Restful_HostAddress}}/api/users
+Content-Type: application/json
+
+{ "loginId": "tester1", "password": "password123", "nickname": "테스터1" }
+
+### 로그인 (토큰 30분, 인증 요청마다 연장)
+POST {{Restful_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "loginId": "tester1", "password": "password123" }
+
+### 내 정보
+GET {{Restful_HostAddress}}/api/users/me
+Authorization: Bearer {{token}}
+
+### 유저 상세
+GET {{Restful_HostAddress}}/api/users/1
+Authorization: Bearer {{token}}
+
+### 유저 검색 (아이디·닉네임 부분 일치, 20개 단위)
+GET {{Restful_HostAddress}}/api/users?q=test&page=1
+Authorization: Bearer {{token}}
+
+### 메일 보내기 (to: 아이디 또는 닉네임)
+POST {{Restful_HostAddress}}/api/mails
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "to": "tester2", "title": "안녕하세요", "body": "메일 본문" }
+
+### 아이템 목록
+GET {{Restful_HostAddress}}/api/items
+Authorization: Bearer {{token}}
+
+### 내 인벤토리 (만료된 첨부 반환도 이때 처리)
+GET {{Restful_HostAddress}}/api/inventory
+Authorization: Bearer {{token}}
+
+### 테스트 지급 (Development 환경만)
+POST {{Restful_HostAddress}}/api/inventory/grant
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "itemId": 1, "count": 5000 }
+
+### 아이템 첨부 메일 (최대 5칸, 보낸 사람 인벤토리에서 차감)
+POST {{Restful_HostAddress}}/api/mails
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "to": "tester2", "title": "선물", "body": "받아", "items": [ { "itemId": 1, "count": 5000 }, { "itemId": 2, "count": 10 } ] }
+
+### 첨부 받기 (이미 받았으면 409)
+POST {{Restful_HostAddress}}/api/mails/1/claim
+Authorization: Bearer {{token}}
+
+### 받은 메일 목록
+GET {{Restful_HostAddress}}/api/mails?page=1
+Authorization: Bearer {{token}}
+
+### 메일 읽기 (처음 읽을 때 읽음 처리)
+GET {{Restful_HostAddress}}/api/mails/1
+Authorization: Bearer {{token}}
+
+### 메일 삭제
+DELETE {{Restful_HostAddress}}/api/mails/1
+Authorization: Bearer {{token}}
+
+### 로그아웃 (토큰 삭제)
+POST {{Restful_HostAddress}}/api/auth/logout
+Authorization: Bearer {{token}}

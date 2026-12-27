@@ -11,6 +11,7 @@
 #include "Message/MessageQueue.h"
 #include "Room/RoomManager.h"
 #include "User/UserManager.h"
+#include "Record/RecordManager.h"
 #include "Session/SessionManager.h"
 #include "Network/PacketDispatcher.h"
 #include "Network/PacketPolicy.h"
@@ -30,10 +31,10 @@ public:
     static constexpr auto MAX_TICK_LAG = TICK_DURATION * 5;
 
     GameLoop(MessageQueue& queue, RoomManager& room_manager, LobbyManager& lobby_manager, UserManager& user_manager,
-             SessionManager& session_manager, DbResultQueue& db_result_queue, DbWriteBuffer& db_write_buffer,
+             RecordManager& record_manager, SessionManager& session_manager, DbResultQueue& db_result_queue, DbWriteBuffer& db_write_buffer,
              ConnectionLimiter& connection_limiter, std::function<void()> on_shutdown_ready)
         : _queue(queue), _room_manager(room_manager), _lobby_manager(lobby_manager), _user_manager(user_manager),
-          _session_manager(session_manager), _db_result_queue(db_result_queue), _db_write_buffer(db_write_buffer),
+          _record_manager(record_manager), _session_manager(session_manager), _db_result_queue(db_result_queue), _db_write_buffer(db_write_buffer),
           _connection_limiter(connection_limiter),
           _on_shutdown_ready(std::move(on_shutdown_ready)), _running(false), _tick_stats(TICK_DURATION) {
         RegisterHandlers();
@@ -68,12 +69,14 @@ private:
         _dispatcher.Register<C_Login, S_Login>(USER_LOGIN, { Unauthenticated },
             [this](SessionPtr s, const C_Login& p) { _user_manager.HandleLogin(s, p); });
         _dispatcher.Register<C_Logout, S_Logout>(USER_LOGOUT, { Lobby, InRoom, InGame },
-            [this](SessionPtr s, const C_Logout&) {
+            [this](SessionPtr s, const C_Logout& p) {
                 _room_manager.LeaveCurrentRoom(s);  // 방에 있었다면 먼저 퇴장
-                _user_manager.HandleLogout(s);
+                _user_manager.HandleLogout(s, p);
             });
         _dispatcher.Register<C_UserList, S_UserList>(USER_LIST, { Lobby, InRoom, InGame },
             [this](SessionPtr s, const C_UserList& p) { _user_manager.HandleOnlineList(s, p); });
+        _dispatcher.Register<C_UserInfoUpdate, S_UserInfoUpdate>(USER_INFO_UPDATE, { Lobby },   // 방 참가자 목록과 어긋나지 않게 로비에서만
+            [this](SessionPtr s, const C_UserInfoUpdate& p) { _user_manager.HandleNicknameChange(s, p); }, RequestLimit::UserInfo);
 
         _dispatcher.Register<C_RoomCreate, S_RoomCreate>(ROOM_CREATE, { Lobby },
             [this](SessionPtr s, const C_RoomCreate& p) { _room_manager.HandleCreateRoom(s, p); });
@@ -104,6 +107,21 @@ private:
             [this](SessionPtr s, const C_GameReady& p) { _room_manager.HandleGameReady(s, p); });
         _dispatcher.Register<C_GameMove, S_GameMove>(GAME_MOVE, { InGame },
             [this](SessionPtr s, const C_GameMove& p) { _room_manager.HandleGameMove(s, p); }, RequestLimit::Move);
+        // 웹게임 방: 방장이 시작, 각자 끝나면 대기방으로
+        _dispatcher.Register<C_GameStart, S_GameStart>(GAME_START, { InRoom },
+            [this](SessionPtr s, const C_GameStart& p) { _room_manager.HandleGameStart(s, p); });
+        _dispatcher.Register<C_GameFinish, S_GameFinish>(GAME_FINISH, { InGame },
+            [this](SessionPtr s, const C_GameFinish& p) { _room_manager.HandleGameFinish(s, p); });
+
+        // 웹게임 진행 중 입력(초당 15번, 빈도는 세션 공통 제한·명령 예산으로 막음)
+        _dispatcher.Register<C_GameInput, S_GameInput>(GAME_INPUT, { InGame },
+            [this](SessionPtr s, const C_GameInput& p) { _room_manager.HandleGameInput(s, p); });
+
+        // 웹게임 기록(DB + Redis 순위). 순위표는 로그인 전에도(메인 메뉴 — 내 순위는 비움)
+        _dispatcher.Register<C_RecordSubmit, S_RecordSubmit>(RECORD_SUBMIT, { Lobby, InRoom, InGame },
+            [this](SessionPtr s, const C_RecordSubmit& p) { _record_manager.HandleSubmit(s, p); }, RequestLimit::Record);
+        _dispatcher.Register<C_RecordRanking, S_RecordRanking>(RECORD_RANKING, { Unauthenticated, Lobby, InRoom, InGame },
+            [this](SessionPtr s, const C_RecordRanking& p) { _record_manager.HandleRanking(s, p); }, RequestLimit::Record);
     }
 
     void Run() {
@@ -181,7 +199,7 @@ private:
         _db_write_buffer.FlushAll();
         if (_shutdown_ready_sent) return;
         const auto elapsed = std::chrono::steady_clock::now() - _shutdown_started;
-        if (!ShouldFinishShutdown(elapsed, _user_manager.HasPendingLogins())) return;
+        if (!ShouldFinishShutdown(elapsed, _user_manager.HasPendingLogins() || _record_manager.HasPendingWork())) return;
 
         _shutdown_ready_sent = true;
         if (_user_manager.HasPendingLogins()) {
@@ -297,6 +315,7 @@ private:
     RoomManager&      _room_manager;
     LobbyManager&     _lobby_manager;
     UserManager&      _user_manager;
+    RecordManager&    _record_manager;
     SessionManager&   _session_manager;
     DbResultQueue&    _db_result_queue;
     DbWriteBuffer&    _db_write_buffer;     // GameLoop 스레드 전용(Stop 이후 FlushAll은 루프 스레드 join 뒤)

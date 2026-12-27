@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include "Db/DbWriteBuffer.h"   // DbWriteEntries, mysqlx::Session 전방 선언
 
 // user 테이블 1행에서 로그인에 필요한 컬럼(전체 스키마는 NetworkServer/db/schema.sql)
@@ -18,9 +19,13 @@ public:
     explicit UserTable(mysqlx::Session& session) : _session(session) {}
 
     std::optional<UserRow> FindByUuid(const std::string& uuid);
+    // 외부 계정 로그인: 연결된 유저의 정보와 로그인 ID(uuid)
+    std::optional<std::pair<UserRow, std::string>> FindById(int64_t id);
     bool NicknameExists(const std::string& nickname);
     // login_date = NOW() 포함. id는 자동 증가값
     UserRow Insert(const std::string& uuid, std::string nickname);
+    // 다른 유저가 쓰는 이름이면(UNIQUE 충돌) 바꾸지 않고 false. 동시에 같은 이름을 골라도 한 명만 성공
+    bool UpdateNickname(int64_t id, const std::string& nickname);
     // 지연 쓰기 묶음 1건(키 = user.id): login_date = NOW() — 시각은 내보낼 때 기준(오차 <= 주기)
     void UpdateLoginDates(const DbWriteEntries& entries);
 

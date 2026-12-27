@@ -5,6 +5,8 @@ C++20 TCP 게임 룸 서버. **Boost.Asio** 비동기 I/O, **Protobuf** 패킷, 
 
 포트폴리오 문서(PDF): [`portfolio.pdf`](portfolio.pdf)
 
+웹게임 접속(이 서버로 실행 중일 때): <https://violetoz.duckdns.org>
+
 ---
 
 ## 구성도

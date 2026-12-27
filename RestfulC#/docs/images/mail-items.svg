@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="740" viewBox="0 0 1000 740" font-family="Malgun Gothic, Segoe UI, sans-serif">
+  <style>.t{font-size:13px;fill:#222}.k{font-size:12px;fill:#333}.s{font-size:11px;fill:#666}.h{font-size:14px;font-weight:bold;fill:#fff}</style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <rect width="1000" height="740" fill="#fff"/>
+  <text x="500" y="32" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">우편함 아이템: 테이블과 상태 흐름</text>
+
+  <!-- ERD -->
+  <text x="30" y="66" font-size="15" font-weight="bold" fill="#1565c0">테이블 (MySQL account)</text>
+  <g>
+    <rect x="30" y="80" width="200" height="118" rx="6" fill="#fff" stroke="#1e88e5"/><rect x="30" y="80" width="200" height="26" rx="6" fill="#1e88e5"/><text x="40" y="98" class="h">web_user</text>
+    <text x="40" y="124" class="k">PK id</text><text x="40" y="142" class="k">UQ login_id</text><text x="40" y="160" class="k">UQ nickname</text><text x="40" y="178" class="k">password_hash, login_date</text>
+
+    <rect x="290" y="80" width="230" height="190" rx="6" fill="#fff" stroke="#1e88e5"/><rect x="290" y="80" width="230" height="26" rx="6" fill="#1e88e5"/><text x="300" y="98" class="h">web_mail</text>
+    <text x="300" y="124" class="k">PK id</text><text x="300" y="142" class="k">FK sender_id, FK receiver_id</text><text x="300" y="160" class="k">title, body, read_date</text>
+    <text x="300" y="178" class="k">item_status, item_date</text><text x="300" y="196" class="k">expire_date (발송 + 30일)</text>
+    <text x="300" y="220" class="s">IX receiver_list_idx (receiver_id, id)</text><text x="300" y="238" class="s">IX receiver_pending_idx (receiver, status, expire)</text><text x="300" y="256" class="s">IX sender_pending_idx (sender, status, expire)</text>
+
+    <rect x="290" y="300" width="230" height="118" rx="6" fill="#fff" stroke="#1e88e5"/><rect x="290" y="300" width="230" height="26" rx="6" fill="#1e88e5"/><text x="300" y="318" class="h">web_mail_item</text>
+    <text x="300" y="344" class="k">PK (mail_id, slot)  slot 1~5</text><text x="300" y="362" class="k">UQ (mail_id, item_id)</text><text x="300" y="380" class="k">count &gt; 0</text><text x="300" y="400" class="s">FK mail_id ON DELETE CASCADE</text>
+
+    <rect x="30" y="300" width="200" height="84" rx="6" fill="#fff" stroke="#1e88e5"/><rect x="30" y="300" width="200" height="26" rx="6" fill="#1e88e5"/><text x="40" y="318" class="h">web_item</text>
+    <text x="40" y="344" class="k">PK id, UQ name</text><text x="40" y="364" class="s">1 골드 · 2 천조각 · 3 철조각</text>
+
+    <rect x="30" y="450" width="200" height="84" rx="6" fill="#fff" stroke="#1e88e5"/><rect x="30" y="450" width="200" height="26" rx="6" fill="#1e88e5"/><text x="40" y="468" class="h">web_inventory</text>
+    <text x="40" y="494" class="k">PK (user_id, item_id)</text><text x="40" y="514" class="k">count (bigint unsigned)</text>
+  </g>
+  <g stroke="#1e88e5" stroke-width="1.4" fill="none">
+    <path d="M230,130 L290,130"/><text x="236" y="124" class="s" stroke="none">1 : N</text>
+    <path d="M405,270 L405,300"/><text x="412" y="290" class="s" stroke="none">1 : 최대 5</text>
+    <path d="M290,350 L230,350"/>
+    <path d="M130,384 L130,450"/>
+    <path d="M30,170 C 6,260 6,420 30,500" stroke-dasharray="4 3"/>
+  </g>
+
+  <!-- State machine -->
+  <text x="580" y="66" font-size="15" font-weight="bold" fill="#2e7d32">item_status 변화 (조건부 UPDATE 한 번 = 한 번만 성공)</text>
+  <rect x="590" y="86" width="150" height="44" rx="22" fill="#eceff1" stroke="#90a4ae"/><text x="665" y="113" text-anchor="middle" class="t">none (첨부 없음)</text>
+  <text x="665" y="152" text-anchor="middle" class="s">첨부 없이 보냄</text>
+  <rect x="790" y="86" width="180" height="44" rx="22" fill="#fff8e1" stroke="#ffb300"/><text x="880" y="113" text-anchor="middle" class="t" font-weight="bold">pending (받기 전)</text>
+  <text x="880" y="152" text-anchor="middle" class="s">첨부와 함께 보냄</text>
+  <text x="880" y="168" text-anchor="middle" class="s">(보낸 사람 인벤토리 -= 첨부)</text>
+  <g stroke="#444" stroke-width="1.6" fill="none">
+    <path d="M840,176 L700,296" marker-end="url(#a)"/>
+    <path d="M900,176 L890,296" marker-end="url(#a)"/>
+  </g>
+  <rect x="590" y="300" width="170" height="44" rx="22" fill="#e8f5e9" stroke="#43a047"/><text x="675" y="327" text-anchor="middle" class="t" font-weight="bold">claimed (받음)</text>
+  <text x="675" y="364" text-anchor="middle" class="k">POST /claim (받는 사람, 만료 전)</text>
+  <text x="675" y="382" text-anchor="middle" class="s">받는 사람 인벤토리 += 첨부</text>
+  <rect x="810" y="300" width="160" height="44" rx="22" fill="#fce4ec" stroke="#e91e63"/><text x="890" y="327" text-anchor="middle" class="t" font-weight="bold">returned (반환)</text>
+  <text x="890" y="364" text-anchor="middle" class="k">만료 후 우편함·인벤토리 조회 시</text>
+  <text x="890" y="382" text-anchor="middle" class="s">보낸 사람 인벤토리 += 첨부</text>
+
+  <!-- Send transaction -->
+  <rect x="580" y="420" width="400" height="300" rx="10" fill="#fafafa" stroke="#bbb"/>
+  <text x="600" y="446" font-size="15" font-weight="bold" fill="#6a1b9a">보내기 트랜잭션 (POST /api/mails)</text>
+  <g class="k">
+    <text x="600" y="476">1. 아이템 id 순서로 차감 (데드락 방지)</text>
+    <text x="616" y="496" class="s">UPDATE web_inventory SET count = count - @n</text>
+    <text x="616" y="512" class="s">WHERE user_id=@me AND item_id=@i AND count &gt;= @n</text>
+    <text x="600" y="538">2. 0행이면 아이템 부족 → 전체 롤백 → 409</text>
+    <text x="600" y="564">3. INSERT web_mail (item_status = pending)</text>
+    <text x="600" y="590">4. INSERT web_mail_item × 첨부 수 (slot 1~5)</text>
+    <text x="600" y="616">5. COMMIT</text>
+    <text x="600" y="650" font-weight="bold">삭제: pending이면 409 (받거나 반환된 뒤 가능)</text>
+    <text x="600" y="676" font-weight="bold">데드락(1213): 롤백 후 최대 3번 재시도</text>
+    <text x="600" y="702" class="s">claim·return도 같은 Transaction.RunAsync 사용</text>
+  </g>
+
+  <text x="30" y="590" class="t" font-weight="bold">실측 (37개 시나리오 통과)</text>
+  <text x="30" y="614" class="k">• 같은 메일 동시 받기 10회 → 1번만 성공, 9번 409</text>
+  <text x="30" y="636" class="k">• 골드 100으로 20씩 동시 10번 보내기 → 5번 성공, 잔액 0</text>
+  <text x="30" y="658" class="k">• 만료 메일에 반환 트리거 동시 8번 → 반환 1번</text>
+  <text x="30" y="680" class="k">• 아이템 부족 → 앞서 차감한 아이템까지 롤백</text>
+</svg>

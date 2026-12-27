@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우편함</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+<script>requireLogin();</script>
+</head>
+<body>
+<nav></nav>
+<main>
+  <div class="card">
+    <h2>내 인벤토리</h2>
+    <table>
+      <thead><tr><th>아이템</th><th>개수</th></tr></thead>
+      <tbody id="inventory"></tbody>
+    </table>
+    <form id="grantForm" class="row" style="margin-top:10px">
+      <select id="grantItem"></select>
+      <input id="grantCount" type="number" min="1" max="1000000" value="100" required>
+      <button class="small" type="submit">테스트 지급</button>
+    </form>
+    <div id="invMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>받은 메일 <span id="unread"></span></h2>
+    <table>
+      <thead><tr><th>보낸 사람</th><th>제목</th><th>첨부</th><th>받은 날</th><th>만료</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+    <div class="pager">
+      <button class="small" id="prev">이전</button>
+      <span id="pageNo"></span>
+      <button class="small" id="next">다음</button>
+    </div>
+    <div id="listMsg" class="msg"></div>
+  </div>
+
+  <div class="card hidden" id="readCard">
+    <h2 id="readTitle"></h2>
+    <div id="readMeta"></div>
+    <div class="mail-body" id="readBody"></div>
+    <div id="readItems" class="hidden">
+      <h3>첨부 아이템 <span id="readItemStatus"></span></h3>
+      <table><tbody id="readItemList"></tbody></table>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="small hidden" id="claim">아이템 받기</button>
+      <button class="small" id="reply">답장</button>
+      <button class="small" id="delete">삭제</button>
+    </div>
+    <div id="readMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>메일 보내기</h2>
+    <form id="sendForm">
+      <label for="to">받는 사람 (아이디 또는 닉네임)</label>
+      <input id="to" required minlength="2" maxlength="20">
+      <label for="title">제목 (1~50자)</label>
+      <input id="title" required maxlength="50">
+      <label for="body">내용 (1~1000자)</label>
+      <textarea id="body" required maxlength="1000"></textarea>
+      <label>첨부 아이템 (최대 5칸, 보내면 내 인벤토리에서 빠짐)</label>
+      <div id="slots"></div>
+      <button class="primary" type="submit">보내기</button>
+    </form>
+    <div id="sendMsg" class="msg"></div>
+  </div>
+</main>
+<script>
+const STATUS_TEXT = { none: "", pending: "받기 전", claimed: "받음", returned: "반환됨" };
+const MAX_SLOTS = 5;
+let page = 1, current = null, itemList = [];
+const toInput = document.getElementById("to");
+const titleInput = document.getElementById("title");
+const bodyInput = document.getElementById("body");
+
+function itemSelect(withEmpty) {
+  const sel = el("select");
+  if (withEmpty) sel.append(el("option", "(없음)", { value: "" }));
+  for (const it of itemList) sel.append(el("option", it.name, { value: it.id }));
+  return sel;
+}
+
+async function loadItems() {
+  itemList = await api("/api/items");
+  document.getElementById("grantItem").replaceChildren(...itemSelect(false).children);
+  const slots = document.getElementById("slots");
+  slots.replaceChildren();
+  for (let i = 0; i < MAX_SLOTS; i++) {
+    const row = el("div", null, { class: "row slot" });
+    const count = el("input", null, { type: "number", min: "1", max: "1000000000", placeholder: "개수" });
+    row.append(itemSelect(true), count);
+    slots.append(row);
+  }
+}
+
+async function loadInventory() {
+  const msg = document.getElementById("invMsg");
+  try {
+    const inv = await api("/api/inventory");
+    const tbody = document.getElementById("inventory");
+    tbody.replaceChildren();
+    for (const it of inv) {
+      const tr = el("tr");
+      tr.append(el("td", it.name), el("td", it.count.toLocaleString()));
+      tbody.append(tr);
+    }
+    if (inv.length === 0) showMsg(msg, "인벤토리가 비어 있습니다.");
+    else msg.textContent = "";
+  } catch (err) {
+    showMsg(msg, err.message);
+  }
+}
+
+async function loadList() {
+  const msg = document.getElementById("listMsg");
+  msg.textContent = "";
+  try {
+    const res = await api("/api/mails?page=" + page);
+    document.getElementById("unread").textContent = res.unreadCount > 0 ? "(안 읽음 " + res.unreadCount + ")" : "";
+    const tbody = document.getElementById("list");
+    tbody.replaceChildren();
+    for (const m of res.items) {
+      const tr = el("tr", null, { class: "clickable" + (m.readDate ? "" : " unread") });
+      tr.append(el("td", m.senderNickname), el("td", m.title), el("td", STATUS_TEXT[m.itemStatus]),
+                el("td", fmtDate(m.createdDate)), el("td", fmtDate(m.expireDate)));
+      tr.onclick = () => openMail(m.id);
+      tbody.append(tr);
+    }
+    if (res.items.length === 0) showMsg(msg, "받은 메일이 없습니다.");
+    document.getElementById("pageNo").textContent = page + " 페이지";
+    document.getElementById("prev").disabled = page <= 1;
+    document.getElementById("next").disabled = !res.hasNext;
+  } catch (err) {
+    showMsg(msg, err.message);
+  }
+}
+
+async function openMail(id) {
+  try {
+    current = await api("/api/mails/" + id);
+    document.getElementById("readMsg").textContent = "";
+    document.getElementById("readTitle").textContent = current.title;
+    document.getElementById("readMeta").textContent = "보낸 사람: " + current.senderNickname + " · " + fmtDate(current.createdDate);
+    document.getElementById("readBody").textContent = current.body;
+
+    const hasItems = current.items.length > 0;
+    document.getElementById("readItems").classList.toggle("hidden", !hasItems);
+    document.getElementById("readItemStatus").textContent = "(" + STATUS_TEXT[current.itemStatus] + ")";
+    const tbody = document.getElementById("readItemList");
+    tbody.replaceChildren();
+    for (const it of current.items) {
+      const tr = el("tr");
+      tr.append(el("td", it.name), el("td", it.count.toLocaleString()));
+      tbody.append(tr);
+    }
+    document.getElementById("claim").classList.toggle("hidden", current.itemStatus !== "pending");
+    document.getElementById("readCard").classList.remove("hidden");
+    loadList();
+  } catch (err) {
+    showMsg(document.getElementById("listMsg"), err.message);
+  }
+}
+
+document.getElementById("claim").onclick = async () => {
+  if (!current) return;
+  const btn = document.getElementById("claim");
+  btn.disabled = true;
+  try {
+    await api("/api/mails/" + current.id + "/claim", { method: "POST" });
+    showMsg(document.getElementById("readMsg"), "아이템을 받았습니다.", true);
+  } catch (err) {
+    showMsg(document.getElementById("readMsg"), err.message);
+  } finally {
+    btn.disabled = false;
+  }
+  await openMail(current.id);
+  loadInventory();
+};
+
+document.getElementById("delete").onclick = async () => {
+  if (!current || !confirm("이 메일을 삭제할까요?")) return;
+  try {
+    await api("/api/mails/" + current.id, { method: "DELETE" });
+    current = null;
+    document.getElementById("readCard").classList.add("hidden");
+    loadList();
+  } catch (err) {
+    showMsg(document.getElementById("readMsg"), err.message);
+  }
+};
+
+document.getElementById("reply").onclick = () => {
+  if (!current) return;
+  toInput.value = current.senderLoginId;  // 아이디는 고유(닉네임은 다른 유저 아이디와 겹칠 수 있음)
+  titleInput.value = ("RE: " + current.title).slice(0, 50);
+  bodyInput.focus();
+};
+
+document.getElementById("grantForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/inventory/grant", {
+      method: "POST",
+      body: { itemId: Number(document.getElementById("grantItem").value), count: Number(document.getElementById("grantCount").value) },
+    });
+    loadInventory();
+  } catch (err) {
+    showMsg(document.getElementById("invMsg"), err.message);
+  }
+};
+
+function readSlots() {
+  const items = [];
+  for (const row of document.querySelectorAll("#slots .slot")) {
+    const [sel, count] = row.children;
+    if (sel.value === "" && count.value === "") continue;
+    if (sel.value === "" || !(Number(count.value) >= 1)) throw new Error("첨부 칸에 아이템과 개수(1 이상)를 함께 넣어 주세요.");
+    items.push({ itemId: Number(sel.value), count: Number(count.value) });
+  }
+  return items;
+}
+
+document.getElementById("sendForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById("sendMsg");
+  const btn = e.submitter;
+  btn.disabled = true;   // 두 번 눌러 같은 메일이 두 번 가는 것 방지
+  try {
+    const res = await api("/api/mails", {
+      method: "POST",
+      body: { to: toInput.value.trim(), title: titleInput.value.trim(), body: bodyInput.value, items: readSlots() },
+    });
+    showMsg(msg, res.receiverNickname + "님에게 보냈습니다.", true);
+    titleInput.value = "";
+    bodyInput.value = "";
+    for (const row of document.querySelectorAll("#slots .slot")) { row.children[0].value = ""; row.children[1].value = ""; }
+    loadInventory();
+  } catch (err) {
+    showMsg(msg, err.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+document.getElementById("prev").onclick = () => { page--; loadList(); };
+document.getElementById("next").onclick = () => { page++; loadList(); };
+
+const presetTo = new URLSearchParams(location.search).get("to");
+if (presetTo) toInput.value = presetTo;
+loadItems().catch(err => showMsg(document.getElementById("sendMsg"), err.message));
+loadInventory();
+loadList();
+</script>
+</body>
+</html>

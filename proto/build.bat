@@ -52,6 +52,19 @@ echo 클라이언트로 복사: %CLIENT_PROTO%
 copy /Y %path_cpp%\*.pb.h  "%CLIENT_PROTO%\" > nul || goto fail
 copy /Y %path_cpp%\*.pb.cc "%CLIENT_PROTO%\" > nul || goto fail
 
+rem ---- 웹게임(D:\Sample\Game)용 JS 설명자: 브라우저가 쓰는 메시지만, protobufjs가 읽는 JSON을 전역 변수로 ----
+rem pbjs는 npx로 실행(처음 한 번 내려받음). node가 없으면 이 단계만 건너뜀
+set GAME_PROTO=..\Game\js\proto.js
+where npx > nul 2>&1
+if errorlevel 1 (
+	echo [건너뜀] node/npx 없음: %GAME_PROTO% 생성 안 함
+) else (
+	echo 웹게임 JS 생성: %GAME_PROTO%
+	call npx -y -p protobufjs-cli@1 pbjs -t json Common.proto UserPacket.proto RecordPacket.proto RoomPacket.proto GamePacket.proto ChatPacket.proto > proto_js.tmp || goto fail
+	(echo // 자동 생성: proto\build.bat ^(pbjs -t json^) - 직접 고치지 말 것& echo window.PROTO_JSON =& type proto_js.tmp& echo ;) > "%GAME_PROTO%" || goto fail
+	del proto_js.tmp
+)
+
 echo 완료: 생성 + 서버/클라이언트 복사
 endlocal
 pause

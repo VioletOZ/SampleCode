@@ -15,6 +15,9 @@
 // 줄 중간 주석은 없음(비밀번호에 '#'이 들어갈 수 있어 값은 그대로 사용). 생략한 키는 아래 기본값.
 struct ServerConfig {
     uint16_t port       = 12345;
+    uint16_t ws_port    = 0;       // 브라우저용 WebSocket 포트(0 = 열지 않음)
+    std::string web_root;          // ws_port로 웹게임 파일을 줄 폴더(작업 폴더 기준, 비면 파일 제공 안 함)
+    std::string google_client_id;  // 구글 로그인 OAuth 클라이언트 ID(비면 구글 로그인 끔)
     unsigned io_threads = 4;
     LogLevel log_level  = LogLevel::Info;
     unsigned log_retention_days = DEFAULT_LOG_RETENTION_DAYS;   // 날짜별 로그 파일 보관 일수(0 = 삭제 안 함)
@@ -30,7 +33,7 @@ struct ConfigNumberKey {
     unsigned max;
 };
 inline constexpr ConfigNumberKey CONFIG_NUMBER_KEYS[] = {
-    { "port", 1, 65535 },        { "io_threads", 1, 256 },  { "log_retention_days", 0, 3650 },
+    { "port", 1, 65535 },        { "ws_port", 0, 65535 },   { "io_threads", 1, 256 },  { "log_retention_days", 0, 3650 },
     { "db.port", 1, 65535 },     { "db.workers", 1, 256 },
     { "redis.port", 1, 65535 },  { "redis.db", 0, 15 },     { "user_cache_ttl_seconds", 60, 2592000 },
 };
@@ -52,9 +55,11 @@ inline bool ApplyServerConfigValue(ServerConfig& config, std::string_view key, s
                       : key == "db.password" ? &config.db.password
                       : key == "db.database" ? &config.db.database
                       : key == "redis.host"  ? &config.redis.host
-                      : key == "redis.password" ? &config.redis.password : nullptr;
+                      : key == "redis.password" ? &config.redis.password
+                      : key == "web_root"    ? &config.web_root
+                      : key == "google_client_id" ? &config.google_client_id : nullptr;
     if (text) {
-        if (value.empty() && !key.ends_with(".password")) {
+        if (value.empty() && !key.ends_with(".password") && key != "web_root" && key != "google_client_id") {
             error = std::string(key) + " must not be empty";
             return false;
         }
@@ -82,6 +87,7 @@ inline bool ApplyServerConfigValue(ServerConfig& config, std::string_view key, s
         return false;
     }
     if (key == "port")                    config.port = static_cast<uint16_t>(number);
+    else if (key == "ws_port")            config.ws_port = static_cast<uint16_t>(number);
     else if (key == "io_threads")         config.io_threads = number;
     else if (key == "log_retention_days") config.log_retention_days = number;
     else if (key == "db.port")            config.db.port = number;
@@ -117,6 +123,10 @@ inline bool ParseServerConfig(std::istream& in, ServerConfig& config, std::strin
             error = "line " + std::to_string(line_no) + ": " + error;
             return false;
         }
+    }
+    if (config.ws_port != 0 && config.ws_port == config.port) {
+        error = "ws_port must differ from port";
+        return false;
     }
     return true;
 }

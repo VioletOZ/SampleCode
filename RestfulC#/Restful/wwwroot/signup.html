@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회원가입</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+</head>
+<body>
+<nav></nav>
+<main>
+  <div class="card">
+    <h1>회원가입</h1>
+    <form id="form">
+      <label for="loginId">아이디 (영문/숫자/_ 4~20자)</label>
+      <input id="loginId" required pattern="[A-Za-z0-9_]{4,20}" autocomplete="username">
+      <label for="password">비밀번호 (8~64자)</label>
+      <input id="password" type="password" required minlength="8" maxlength="64" autocomplete="new-password">
+      <label for="password2">비밀번호 확인</label>
+      <input id="password2" type="password" required autocomplete="new-password">
+      <label for="nickname">닉네임 (2~12자)</label>
+      <input id="nickname" required minlength="2" maxlength="12">
+      <button class="primary" type="submit">가입</button>
+    </form>
+    <div id="msg" class="msg"></div>
+  </div>
+</main>
+<script>
+document.getElementById("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById("msg");
+  if (document.getElementById("password").value !== document.getElementById("password2").value) return showMsg(msg, "비밀번호가 일치하지 않습니다.");
+  try {
+    await api("/api/users", {
+      method: "POST",
+      body: { loginId: document.getElementById("loginId").value.trim(), password: document.getElementById("password").value, nickname: document.getElementById("nickname").value.trim() },
+    });
+    showMsg(msg, "가입 완료. 로그인 페이지로 이동합니다.", true);
+    setTimeout(() => location.href = "login.html", 1000);
+  } catch (err) {
+    showMsg(msg, err.message);
+  }
+};
+</script>
+</body>
+</html>

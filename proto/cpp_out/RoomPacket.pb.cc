@@ -76,6 +76,36 @@ struct S_RoomLeaveDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 S_RoomLeaveDefaultTypeInternal _S_RoomLeave_default_instance_;
 
+inline constexpr RoomMember::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        host_{false},
+        ready_{false},
+        playing_{false},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR RoomMember::RoomMember(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct RoomMemberDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RoomMemberDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RoomMemberDefaultTypeInternal() {}
+  union {
+    RoomMember _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RoomMemberDefaultTypeInternal _RoomMember_default_instance_;
+
 inline constexpr RoomInfo::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : room_name_(
@@ -83,6 +113,7 @@ inline constexpr RoomInfo::Impl_::Impl_(
             ::_pbi::ConstantInitialized()),
         room_id_{0u},
         room_type_{static_cast< ::protobuf::RoomType >(0)},
+        mode_{static_cast< ::protobuf::RoomMode >(0)},
         _cached_size_{0} {}
 
 template <typename>
@@ -176,6 +207,7 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
 inline constexpr C_RoomCreate::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : room_type_{static_cast< ::protobuf::RoomType >(0)},
+        mode_{static_cast< ::protobuf::RoomMode >(0)},
         _cached_size_{0} {}
 
 template <typename>
@@ -257,6 +289,7 @@ inline constexpr S_RoomInfo::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
         user_list_{},
+        members_{},
         room_info_{nullptr},
         status_code_{static_cast< ::protobuf::StatusCode >(0)},
         channel_{0u} {}
@@ -360,7 +393,7 @@ struct C_RoomInfoDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 C_RoomInfoDefaultTypeInternal _C_RoomInfo_default_instance_;
 }  // namespace protobuf
-static const ::_pb::EnumDescriptor* file_level_enum_descriptors_RoomPacket_2eproto[1];
+static const ::_pb::EnumDescriptor* file_level_enum_descriptors_RoomPacket_2eproto[2];
 static constexpr const ::_pb::ServiceDescriptor**
     file_level_service_descriptors_RoomPacket_2eproto = nullptr;
 const ::uint32_t
@@ -377,6 +410,19 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::protobuf::RoomInfo, _impl_.room_id_),
         PROTOBUF_FIELD_OFFSET(::protobuf::RoomInfo, _impl_.room_type_),
         PROTOBUF_FIELD_OFFSET(::protobuf::RoomInfo, _impl_.room_name_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::RoomInfo, _impl_.mode_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::protobuf::RoomMember, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::protobuf::RoomMember, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::RoomMember, _impl_.host_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::RoomMember, _impl_.ready_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::RoomMember, _impl_.playing_),
         PROTOBUF_FIELD_OFFSET(::protobuf::C_RoomPacket, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::protobuf::C_RoomPacket, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -420,8 +466,10 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::protobuf::S_RoomInfo, _impl_.room_info_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_RoomInfo, _impl_.user_list_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_RoomInfo, _impl_.channel_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_RoomInfo, _impl_.members_),
         ~0u,
         0,
+        ~0u,
         ~0u,
         ~0u,
         ~0u,  // no _has_bits_
@@ -455,6 +503,7 @@ const ::uint32_t
         ~0u,  // no _split_
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::protobuf::C_RoomCreate, _impl_.room_type_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::C_RoomCreate, _impl_.mode_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_RoomCreate, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::protobuf::S_RoomCreate, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -510,21 +559,23 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, -1, -1, sizeof(::protobuf::RoomInfo)},
-        {11, 21, -1, sizeof(::protobuf::C_RoomPacket)},
-        {23, -1, -1, sizeof(::protobuf::S_RoomPacket)},
-        {32, 41, -1, sizeof(::protobuf::C_RoomInfo)},
-        {42, 54, -1, sizeof(::protobuf::S_RoomInfo)},
-        {58, -1, -1, sizeof(::protobuf::C_RoomList)},
-        {67, -1, -1, sizeof(::protobuf::S_RoomList)},
-        {80, -1, -1, sizeof(::protobuf::C_RoomCreate)},
-        {89, 99, -1, sizeof(::protobuf::S_RoomCreate)},
-        {101, -1, -1, sizeof(::protobuf::C_RoomJoin)},
-        {110, 120, -1, sizeof(::protobuf::S_RoomJoin)},
-        {122, -1, -1, sizeof(::protobuf::C_RoomLeave)},
-        {130, -1, -1, sizeof(::protobuf::S_RoomLeave)},
+        {12, -1, -1, sizeof(::protobuf::RoomMember)},
+        {24, 34, -1, sizeof(::protobuf::C_RoomPacket)},
+        {36, -1, -1, sizeof(::protobuf::S_RoomPacket)},
+        {45, 54, -1, sizeof(::protobuf::C_RoomInfo)},
+        {55, 68, -1, sizeof(::protobuf::S_RoomInfo)},
+        {73, -1, -1, sizeof(::protobuf::C_RoomList)},
+        {82, -1, -1, sizeof(::protobuf::S_RoomList)},
+        {95, -1, -1, sizeof(::protobuf::C_RoomCreate)},
+        {105, 115, -1, sizeof(::protobuf::S_RoomCreate)},
+        {117, -1, -1, sizeof(::protobuf::C_RoomJoin)},
+        {126, 136, -1, sizeof(::protobuf::S_RoomJoin)},
+        {138, -1, -1, sizeof(::protobuf::C_RoomLeave)},
+        {146, -1, -1, sizeof(::protobuf::S_RoomLeave)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::protobuf::_RoomInfo_default_instance_._instance,
+    &::protobuf::_RoomMember_default_instance_._instance,
     &::protobuf::_C_RoomPacket_default_instance_._instance,
     &::protobuf::_S_RoomPacket_default_instance_._instance,
     &::protobuf::_C_RoomInfo_default_instance_._instance,
@@ -541,32 +592,38 @@ static const ::_pb::Message* const file_default_instances[] = {
 const char descriptor_table_protodef_RoomPacket_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n\020RoomPacket.proto\022\010protobuf\032\014Common.pro"
-    "to\032\020UserPacket.proto\"U\n\010RoomInfo\022\017\n\007room"
+    "to\032\020UserPacket.proto\"w\n\010RoomInfo\022\017\n\007room"
     "_id\030\001 \001(\r\022%\n\troom_type\030\002 \001(\0162\022.protobuf."
-    "RoomType\022\021\n\troom_name\030\003 \001(\t\"F\n\014C_RoomPac"
-    "ket\022\017\n\007user_id\030\001 \001(\t\022%\n\tuser_info\030\002 \001(\0132"
-    "\022.protobuf.UserInfo\"9\n\014S_RoomPacket\022)\n\013s"
-    "tatus_code\030\001 \001(\0162\024.protobuf.StatusCode\"3"
-    "\n\nC_RoomInfo\022%\n\troom_info\030\001 \001(\0132\022.protob"
-    "uf.RoomInfo\"\226\001\n\nS_RoomInfo\022)\n\013status_cod"
-    "e\030\001 \001(\0162\024.protobuf.StatusCode\022%\n\troom_in"
-    "fo\030\002 \001(\0132\022.protobuf.RoomInfo\022%\n\tuser_lis"
-    "t\030\003 \003(\0132\022.protobuf.UserInfo\022\017\n\007channel\030\004"
-    " \001(\r\"\032\n\nC_RoomList\022\014\n\004page\030\001 \001(\r\"\226\001\n\nS_R"
-    "oomList\022)\n\013status_code\030\001 \001(\0162\024.protobuf."
-    "StatusCode\022%\n\troom_list\030\002 \003(\0132\022.protobuf"
-    ".RoomInfo\022\014\n\004page\030\003 \001(\r\022\023\n\013total_pages\030\004"
-    " \001(\r\022\023\n\013total_rooms\030\005 \001(\r\"5\n\014C_RoomCreat"
-    "e\022%\n\troom_type\030\001 \001(\0162\022.protobuf.RoomType"
-    "\"`\n\014S_RoomCreate\022)\n\013status_code\030\001 \001(\0162\024."
-    "protobuf.StatusCode\022%\n\troom_info\030\002 \001(\0132\022"
-    ".protobuf.RoomInfo\"\035\n\nC_RoomJoin\022\017\n\007room"
-    "_id\030\001 \001(\r\"^\n\nS_RoomJoin\022)\n\013status_code\030\001"
-    " \001(\0162\024.protobuf.StatusCode\022%\n\troom_info\030"
-    "\002 \001(\0132\022.protobuf.RoomInfo\"\r\n\013C_RoomLeave"
-    "\"8\n\013S_RoomLeave\022)\n\013status_code\030\001 \001(\0162\024.p"
-    "rotobuf.StatusCode*-\n\010RoomType\022\020\n\014ROOM_P"
-    "RIVATE\020\000\022\017\n\013ROOM_PUBLIC\020\001b\006proto3"
+    "RoomType\022\021\n\troom_name\030\003 \001(\t\022 \n\004mode\030\004 \001("
+    "\0162\022.protobuf.RoomMode\"H\n\nRoomMember\022\014\n\004n"
+    "ame\030\001 \001(\t\022\014\n\004host\030\002 \001(\010\022\r\n\005ready\030\003 \001(\010\022\017"
+    "\n\007playing\030\004 \001(\010\"F\n\014C_RoomPacket\022\017\n\007user_"
+    "id\030\001 \001(\t\022%\n\tuser_info\030\002 \001(\0132\022.protobuf.U"
+    "serInfo\"9\n\014S_RoomPacket\022)\n\013status_code\030\001"
+    " \001(\0162\024.protobuf.StatusCode\"3\n\nC_RoomInfo"
+    "\022%\n\troom_info\030\001 \001(\0132\022.protobuf.RoomInfo\""
+    "\275\001\n\nS_RoomInfo\022)\n\013status_code\030\001 \001(\0162\024.pr"
+    "otobuf.StatusCode\022%\n\troom_info\030\002 \001(\0132\022.p"
+    "rotobuf.RoomInfo\022%\n\tuser_list\030\003 \003(\0132\022.pr"
+    "otobuf.UserInfo\022\017\n\007channel\030\004 \001(\r\022%\n\007memb"
+    "ers\030\005 \003(\0132\024.protobuf.RoomMember\"\032\n\nC_Roo"
+    "mList\022\014\n\004page\030\001 \001(\r\"\226\001\n\nS_RoomList\022)\n\013st"
+    "atus_code\030\001 \001(\0162\024.protobuf.StatusCode\022%\n"
+    "\troom_list\030\002 \003(\0132\022.protobuf.RoomInfo\022\014\n\004"
+    "page\030\003 \001(\r\022\023\n\013total_pages\030\004 \001(\r\022\023\n\013total"
+    "_rooms\030\005 \001(\r\"W\n\014C_RoomCreate\022%\n\troom_typ"
+    "e\030\001 \001(\0162\022.protobuf.RoomType\022 \n\004mode\030\002 \001("
+    "\0162\022.protobuf.RoomMode\"`\n\014S_RoomCreate\022)\n"
+    "\013status_code\030\001 \001(\0162\024.protobuf.StatusCode"
+    "\022%\n\troom_info\030\002 \001(\0132\022.protobuf.RoomInfo\""
+    "\035\n\nC_RoomJoin\022\017\n\007room_id\030\001 \001(\r\"^\n\nS_Room"
+    "Join\022)\n\013status_code\030\001 \001(\0162\024.protobuf.Sta"
+    "tusCode\022%\n\troom_info\030\002 \001(\0132\022.protobuf.Ro"
+    "omInfo\"\r\n\013C_RoomLeave\"8\n\013S_RoomLeave\022)\n\013"
+    "status_code\030\001 \001(\0162\024.protobuf.StatusCode*"
+    "-\n\010RoomType\022\020\n\014ROOM_PRIVATE\020\000\022\017\n\013ROOM_PU"
+    "BLIC\020\001*;\n\010RoomMode\022\r\n\tROOM_COIN\020\000\022\021\n\rROO"
+    "M_SURVIVAL\020\001\022\r\n\tROOM_COOP\020\002b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_RoomPacket_2eproto_deps[2] =
     {
@@ -577,13 +634,13 @@ static ::absl::once_flag descriptor_table_RoomPacket_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_RoomPacket_2eproto = {
     false,
     false,
-    1073,
+    1315,
     descriptor_table_protodef_RoomPacket_2eproto,
     "RoomPacket.proto",
     &descriptor_table_RoomPacket_2eproto_once,
     descriptor_table_RoomPacket_2eproto_deps,
     2,
-    13,
+    14,
     schemas,
     file_default_instances,
     TableStruct_RoomPacket_2eproto::offsets,
@@ -599,6 +656,15 @@ PROTOBUF_CONSTINIT const uint32_t RoomType_internal_data_[] = {
     131072u, 0u, };
 bool RoomType_IsValid(int value) {
   return 0 <= value && value <= 1;
+}
+const ::google::protobuf::EnumDescriptor* RoomMode_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_RoomPacket_2eproto);
+  return file_level_enum_descriptors_RoomPacket_2eproto[1];
+}
+PROTOBUF_CONSTINIT const uint32_t RoomMode_internal_data_[] = {
+    196608u, 0u, };
+bool RoomMode_IsValid(int value) {
+  return 0 <= value && value <= 2;
 }
 // ===================================================================
 
@@ -638,9 +704,9 @@ RoomInfo::RoomInfo(
                offsetof(Impl_, room_id_),
            reinterpret_cast<const char *>(&from._impl_) +
                offsetof(Impl_, room_id_),
-           offsetof(Impl_, room_type_) -
+           offsetof(Impl_, mode_) -
                offsetof(Impl_, room_id_) +
-               sizeof(Impl_::room_type_));
+               sizeof(Impl_::mode_));
 
   // @@protoc_insertion_point(copy_constructor:protobuf.RoomInfo)
 }
@@ -655,9 +721,9 @@ inline void RoomInfo::SharedCtor(::_pb::Arena* arena) {
   ::memset(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, room_id_),
            0,
-           offsetof(Impl_, room_type_) -
+           offsetof(Impl_, mode_) -
                offsetof(Impl_, room_id_) +
-               sizeof(Impl_::room_type_));
+               sizeof(Impl_::mode_));
 }
 RoomInfo::~RoomInfo() {
   // @@protoc_insertion_point(destructor:protobuf.RoomInfo)
@@ -707,15 +773,15 @@ const ::google::protobuf::internal::ClassData* RoomInfo::GetClassData() const {
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<2, 3, 0, 35, 2> RoomInfo::_table_ = {
+const ::_pbi::TcParseTable<2, 4, 0, 35, 2> RoomInfo::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    3, 24,  // max_field_number, fast_idx_mask
+    4, 24,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967288,  // skipmap
+    4294967280,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    3,  // num_field_entries
+    4,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -725,7 +791,9 @@ const ::_pbi::TcParseTable<2, 3, 0, 35, 2> RoomInfo::_table_ = {
     ::_pbi::TcParser::GetTable<::protobuf::RoomInfo>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
-    {::_pbi::TcParser::MiniParse, {}},
+    // .protobuf.RoomMode mode = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RoomInfo, _impl_.mode_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(RoomInfo, _impl_.mode_)}},
     // uint32 room_id = 1;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RoomInfo, _impl_.room_id_), 63>(),
      {8, 63, 0, PROTOBUF_FIELD_OFFSET(RoomInfo, _impl_.room_id_)}},
@@ -747,6 +815,9 @@ const ::_pbi::TcParseTable<2, 3, 0, 35, 2> RoomInfo::_table_ = {
     // string room_name = 3;
     {PROTOBUF_FIELD_OFFSET(RoomInfo, _impl_.room_name_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // .protobuf.RoomMode mode = 4;
+    {PROTOBUF_FIELD_OFFSET(RoomInfo, _impl_.mode_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
   }},
   // no aux_entries
   {{
@@ -765,8 +836,8 @@ PROTOBUF_NOINLINE void RoomInfo::Clear() {
 
   _impl_.room_name_.ClearToEmpty();
   ::memset(&_impl_.room_id_, 0, static_cast<::size_t>(
-      reinterpret_cast<char*>(&_impl_.room_type_) -
-      reinterpret_cast<char*>(&_impl_.room_id_)) + sizeof(_impl_.room_type_));
+      reinterpret_cast<char*>(&_impl_.mode_) -
+      reinterpret_cast<char*>(&_impl_.room_id_)) + sizeof(_impl_.mode_));
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -805,6 +876,13 @@ PROTOBUF_NOINLINE void RoomInfo::Clear() {
             ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
                 _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "protobuf.RoomInfo.room_name");
             target = stream->WriteStringMaybeAliased(3, _s, target);
+          }
+
+          // .protobuf.RoomMode mode = 4;
+          if (this_._internal_mode() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                4, this_._internal_mode(), target);
           }
 
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
@@ -847,6 +925,11 @@ PROTOBUF_NOINLINE void RoomInfo::Clear() {
               total_size += 1 +
                             ::_pbi::WireFormatLite::EnumSize(this_._internal_room_type());
             }
+            // .protobuf.RoomMode mode = 4;
+            if (this_._internal_mode() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_mode());
+            }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
                                                      &this_._impl_._cached_size_);
@@ -869,6 +952,9 @@ void RoomInfo::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google
   if (from._internal_room_type() != 0) {
     _this->_impl_.room_type_ = from._impl_.room_type_;
   }
+  if (from._internal_mode() != 0) {
+    _this->_impl_.mode_ = from._impl_.mode_;
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -887,14 +973,328 @@ void RoomInfo::InternalSwap(RoomInfo* PROTOBUF_RESTRICT other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.room_name_, &other->_impl_.room_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(RoomInfo, _impl_.room_type_)
-      + sizeof(RoomInfo::_impl_.room_type_)
+      PROTOBUF_FIELD_OFFSET(RoomInfo, _impl_.mode_)
+      + sizeof(RoomInfo::_impl_.mode_)
       - PROTOBUF_FIELD_OFFSET(RoomInfo, _impl_.room_id_)>(
           reinterpret_cast<char*>(&_impl_.room_id_),
           reinterpret_cast<char*>(&other->_impl_.room_id_));
 }
 
 ::google::protobuf::Metadata RoomInfo::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class RoomMember::_Internal {
+ public:
+};
+
+RoomMember::RoomMember(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:protobuf.RoomMember)
+}
+inline PROTOBUF_NDEBUG_INLINE RoomMember::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::protobuf::RoomMember& from_msg)
+      : name_(arena, from.name_),
+        _cached_size_{0} {}
+
+RoomMember::RoomMember(
+    ::google::protobuf::Arena* arena,
+    const RoomMember& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  RoomMember* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, host_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, host_),
+           offsetof(Impl_, playing_) -
+               offsetof(Impl_, host_) +
+               sizeof(Impl_::playing_));
+
+  // @@protoc_insertion_point(copy_constructor:protobuf.RoomMember)
+}
+inline PROTOBUF_NDEBUG_INLINE RoomMember::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : name_(arena),
+        _cached_size_{0} {}
+
+inline void RoomMember::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, host_),
+           0,
+           offsetof(Impl_, playing_) -
+               offsetof(Impl_, host_) +
+               sizeof(Impl_::playing_));
+}
+RoomMember::~RoomMember() {
+  // @@protoc_insertion_point(destructor:protobuf.RoomMember)
+  SharedDtor(*this);
+}
+inline void RoomMember::SharedDtor(MessageLite& self) {
+  RoomMember& this_ = static_cast<RoomMember&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.name_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* RoomMember::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) RoomMember(arena);
+}
+constexpr auto RoomMember::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(RoomMember),
+                                            alignof(RoomMember));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull RoomMember::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_RoomMember_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &RoomMember::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<RoomMember>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &RoomMember::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<RoomMember>(), &RoomMember::ByteSizeLong,
+            &RoomMember::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(RoomMember, _impl_._cached_size_),
+        false,
+    },
+    &RoomMember::kDescriptorMethods,
+    &descriptor_table_RoomPacket_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* RoomMember::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 4, 0, 32, 2> RoomMember::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    4, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967280,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    4,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::protobuf::RoomMember>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // bool playing = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(RoomMember, _impl_.playing_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.playing_)}},
+    // string name = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.name_)}},
+    // bool host = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(RoomMember, _impl_.host_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.host_)}},
+    // bool ready = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(RoomMember, _impl_.ready_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.ready_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string name = 1;
+    {PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.name_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // bool host = 2;
+    {PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.host_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // bool ready = 3;
+    {PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.ready_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // bool playing = 4;
+    {PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.playing_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+  }},
+  // no aux_entries
+  {{
+    "\23\4\0\0\0\0\0\0"
+    "protobuf.RoomMember"
+    "name"
+  }},
+};
+
+PROTOBUF_NOINLINE void RoomMember::Clear() {
+// @@protoc_insertion_point(message_clear_start:protobuf.RoomMember)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.name_.ClearToEmpty();
+  ::memset(&_impl_.host_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.playing_) -
+      reinterpret_cast<char*>(&_impl_.host_)) + sizeof(_impl_.playing_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* RoomMember::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const RoomMember& this_ = static_cast<const RoomMember&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* RoomMember::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const RoomMember& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:protobuf.RoomMember)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string name = 1;
+          if (!this_._internal_name().empty()) {
+            const std::string& _s = this_._internal_name();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "protobuf.RoomMember.name");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          // bool host = 2;
+          if (this_._internal_host() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                2, this_._internal_host(), target);
+          }
+
+          // bool ready = 3;
+          if (this_._internal_ready() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                3, this_._internal_ready(), target);
+          }
+
+          // bool playing = 4;
+          if (this_._internal_playing() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                4, this_._internal_playing(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:protobuf.RoomMember)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t RoomMember::ByteSizeLong(const MessageLite& base) {
+          const RoomMember& this_ = static_cast<const RoomMember&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t RoomMember::ByteSizeLong() const {
+          const RoomMember& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:protobuf.RoomMember)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string name = 1;
+            if (!this_._internal_name().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_name());
+            }
+            // bool host = 2;
+            if (this_._internal_host() != 0) {
+              total_size += 2;
+            }
+            // bool ready = 3;
+            if (this_._internal_ready() != 0) {
+              total_size += 2;
+            }
+            // bool playing = 4;
+            if (this_._internal_playing() != 0) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void RoomMember::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<RoomMember*>(&to_msg);
+  auto& from = static_cast<const RoomMember&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:protobuf.RoomMember)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_name().empty()) {
+    _this->_internal_set_name(from._internal_name());
+  }
+  if (from._internal_host() != 0) {
+    _this->_impl_.host_ = from._impl_.host_;
+  }
+  if (from._internal_ready() != 0) {
+    _this->_impl_.ready_ = from._impl_.ready_;
+  }
+  if (from._internal_playing() != 0) {
+    _this->_impl_.playing_ = from._impl_.playing_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void RoomMember::CopyFrom(const RoomMember& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:protobuf.RoomMember)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void RoomMember::InternalSwap(RoomMember* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.playing_)
+      + sizeof(RoomMember::_impl_.playing_)
+      - PROTOBUF_FIELD_OFFSET(RoomMember, _impl_.host_)>(
+          reinterpret_cast<char*>(&_impl_.host_),
+          reinterpret_cast<char*>(&other->_impl_.host_));
+}
+
+::google::protobuf::Metadata RoomMember::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================
@@ -1672,7 +2072,8 @@ inline PROTOBUF_NDEBUG_INLINE S_RoomInfo::Impl_::Impl_(
     const Impl_& from, const ::protobuf::S_RoomInfo& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        user_list_{visibility, arena, from.user_list_} {}
+        user_list_{visibility, arena, from.user_list_},
+        members_{visibility, arena, from.members_} {}
 
 S_RoomInfo::S_RoomInfo(
     ::google::protobuf::Arena* arena,
@@ -1705,7 +2106,8 @@ inline PROTOBUF_NDEBUG_INLINE S_RoomInfo::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
       : _cached_size_{0},
-        user_list_{visibility, arena} {}
+        user_list_{visibility, arena},
+        members_{visibility, arena} {}
 
 inline void S_RoomInfo::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -1736,6 +2138,10 @@ constexpr auto S_RoomInfo::InternalNewImpl_() {
   constexpr auto arena_bits = ::google::protobuf::internal::EncodePlacementArenaOffsets({
       PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.user_list_) +
           decltype(S_RoomInfo::_impl_.user_list_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::Message::internal_visibility()),
+      PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.members_) +
+          decltype(S_RoomInfo::_impl_.members_)::
               InternalGetArenaOffset(
                   ::google::protobuf::Message::internal_visibility()),
   });
@@ -1776,16 +2182,16 @@ const ::google::protobuf::internal::ClassData* S_RoomInfo::GetClassData() const 
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<2, 4, 2, 0, 2> S_RoomInfo::_table_ = {
+const ::_pbi::TcParseTable<3, 5, 3, 0, 2> S_RoomInfo::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_._has_bits_),
     0, // no _extensions_
-    4, 24,  // max_field_number, fast_idx_mask
+    5, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967280,  // skipmap
+    4294967264,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    4,  // num_field_entries
-    2,  // num_aux_entries
+    5,  // num_field_entries
+    3,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
     nullptr,  // post_loop_handler
@@ -1794,9 +2200,7 @@ const ::_pbi::TcParseTable<2, 4, 2, 0, 2> S_RoomInfo::_table_ = {
     ::_pbi::TcParser::GetTable<::protobuf::S_RoomInfo>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
-    // uint32 channel = 4;
-    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(S_RoomInfo, _impl_.channel_), 63>(),
-     {32, 63, 0, PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.channel_)}},
+    {::_pbi::TcParser::MiniParse, {}},
     // .protobuf.StatusCode status_code = 1;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(S_RoomInfo, _impl_.status_code_), 63>(),
      {8, 63, 0, PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.status_code_)}},
@@ -1806,6 +2210,14 @@ const ::_pbi::TcParseTable<2, 4, 2, 0, 2> S_RoomInfo::_table_ = {
     // repeated .protobuf.UserInfo user_list = 3;
     {::_pbi::TcParser::FastMtR1,
      {26, 63, 1, PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.user_list_)}},
+    // uint32 channel = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(S_RoomInfo, _impl_.channel_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.channel_)}},
+    // repeated .protobuf.RoomMember members = 5;
+    {::_pbi::TcParser::FastMtR1,
+     {42, 63, 2, PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.members_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
   }}, {{
@@ -1821,9 +2233,13 @@ const ::_pbi::TcParseTable<2, 4, 2, 0, 2> S_RoomInfo::_table_ = {
     // uint32 channel = 4;
     {PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.channel_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // repeated .protobuf.RoomMember members = 5;
+    {PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.members_), -1, 2,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
   }}, {{
     {::_pbi::TcParser::GetTable<::protobuf::RoomInfo>()},
     {::_pbi::TcParser::GetTable<::protobuf::UserInfo>()},
+    {::_pbi::TcParser::GetTable<::protobuf::RoomMember>()},
   }}, {{
   }},
 };
@@ -1836,6 +2252,7 @@ PROTOBUF_NOINLINE void S_RoomInfo::Clear() {
   (void) cached_has_bits;
 
   _impl_.user_list_.Clear();
+  _impl_.members_.Clear();
   cached_has_bits = _impl_._has_bits_[0];
   if (cached_has_bits & 0x00000001u) {
     ABSL_DCHECK(_impl_.room_info_ != nullptr);
@@ -1896,6 +2313,17 @@ PROTOBUF_NOINLINE void S_RoomInfo::Clear() {
                 4, this_._internal_channel(), target);
           }
 
+          // repeated .protobuf.RoomMember members = 5;
+          for (unsigned i = 0, n = static_cast<unsigned>(
+                                   this_._internal_members_size());
+               i < n; i++) {
+            const auto& repfield = this_._internal_members().Get(i);
+            target =
+                ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                    5, repfield, repfield.GetCachedSize(),
+                    target, stream);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -1925,6 +2353,13 @@ PROTOBUF_NOINLINE void S_RoomInfo::Clear() {
             {
               total_size += 1UL * this_._internal_user_list_size();
               for (const auto& msg : this_._internal_user_list()) {
+                total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
+              }
+            }
+            // repeated .protobuf.RoomMember members = 5;
+            {
+              total_size += 1UL * this_._internal_members_size();
+              for (const auto& msg : this_._internal_members()) {
                 total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
               }
             }
@@ -1964,6 +2399,8 @@ void S_RoomInfo::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::goog
 
   _this->_internal_mutable_user_list()->MergeFrom(
       from._internal_user_list());
+  _this->_internal_mutable_members()->MergeFrom(
+      from._internal_members());
   cached_has_bits = from._impl_._has_bits_[0];
   if (cached_has_bits & 0x00000001u) {
     ABSL_DCHECK(from._impl_.room_info_ != nullptr);
@@ -1997,6 +2434,7 @@ void S_RoomInfo::InternalSwap(S_RoomInfo* PROTOBUF_RESTRICT other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.user_list_.InternalSwap(&other->_impl_.user_list_);
+  _impl_.members_.InternalSwap(&other->_impl_.members_);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(S_RoomInfo, _impl_.channel_)
       + sizeof(S_RoomInfo::_impl_.channel_)
@@ -2595,7 +3033,12 @@ inline PROTOBUF_NDEBUG_INLINE C_RoomCreate::Impl_::Impl_(
 
 inline void C_RoomCreate::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
-  _impl_.room_type_ = {};
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, room_type_),
+           0,
+           offsetof(Impl_, mode_) -
+               offsetof(Impl_, room_type_) +
+               sizeof(Impl_::mode_));
 }
 C_RoomCreate::~C_RoomCreate() {
   // @@protoc_insertion_point(destructor:protobuf.C_RoomCreate)
@@ -2644,15 +3087,15 @@ const ::google::protobuf::internal::ClassData* C_RoomCreate::GetClassData() cons
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<0, 1, 0, 0, 2> C_RoomCreate::_table_ = {
+const ::_pbi::TcParseTable<1, 2, 0, 0, 2> C_RoomCreate::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    1, 0,  // max_field_number, fast_idx_mask
+    2, 8,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967294,  // skipmap
+    4294967292,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    1,  // num_field_entries
+    2,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -2662,6 +3105,9 @@ const ::_pbi::TcParseTable<0, 1, 0, 0, 2> C_RoomCreate::_table_ = {
     ::_pbi::TcParser::GetTable<::protobuf::C_RoomCreate>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
+    // .protobuf.RoomMode mode = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(C_RoomCreate, _impl_.mode_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(C_RoomCreate, _impl_.mode_)}},
     // .protobuf.RoomType room_type = 1;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(C_RoomCreate, _impl_.room_type_), 63>(),
      {8, 63, 0, PROTOBUF_FIELD_OFFSET(C_RoomCreate, _impl_.room_type_)}},
@@ -2670,6 +3116,9 @@ const ::_pbi::TcParseTable<0, 1, 0, 0, 2> C_RoomCreate::_table_ = {
   }}, {{
     // .protobuf.RoomType room_type = 1;
     {PROTOBUF_FIELD_OFFSET(C_RoomCreate, _impl_.room_type_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .protobuf.RoomMode mode = 2;
+    {PROTOBUF_FIELD_OFFSET(C_RoomCreate, _impl_.mode_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
   }},
   // no aux_entries
@@ -2684,7 +3133,9 @@ PROTOBUF_NOINLINE void C_RoomCreate::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  _impl_.room_type_ = 0;
+  ::memset(&_impl_.room_type_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.mode_) -
+      reinterpret_cast<char*>(&_impl_.room_type_)) + sizeof(_impl_.mode_));
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -2710,6 +3161,13 @@ PROTOBUF_NOINLINE void C_RoomCreate::Clear() {
                 1, this_._internal_room_type(), target);
           }
 
+          // .protobuf.RoomMode mode = 2;
+          if (this_._internal_mode() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                2, this_._internal_mode(), target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -2733,11 +3191,17 @@ PROTOBUF_NOINLINE void C_RoomCreate::Clear() {
           // Prevent compiler warnings about cached_has_bits being unused
           (void)cached_has_bits;
 
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
            {
             // .protobuf.RoomType room_type = 1;
             if (this_._internal_room_type() != 0) {
               total_size += 1 +
                             ::_pbi::WireFormatLite::EnumSize(this_._internal_room_type());
+            }
+            // .protobuf.RoomMode mode = 2;
+            if (this_._internal_mode() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_mode());
             }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
@@ -2755,6 +3219,9 @@ void C_RoomCreate::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::go
   if (from._internal_room_type() != 0) {
     _this->_impl_.room_type_ = from._impl_.room_type_;
   }
+  if (from._internal_mode() != 0) {
+    _this->_impl_.mode_ = from._impl_.mode_;
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -2769,7 +3236,12 @@ void C_RoomCreate::CopyFrom(const C_RoomCreate& from) {
 void C_RoomCreate::InternalSwap(C_RoomCreate* PROTOBUF_RESTRICT other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(_impl_.room_type_, other->_impl_.room_type_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(C_RoomCreate, _impl_.mode_)
+      + sizeof(C_RoomCreate::_impl_.mode_)
+      - PROTOBUF_FIELD_OFFSET(C_RoomCreate, _impl_.room_type_)>(
+          reinterpret_cast<char*>(&_impl_.room_type_),
+          reinterpret_cast<char*>(&other->_impl_.room_type_));
 }
 
 ::google::protobuf::Metadata C_RoomCreate::GetMetadata() const {
