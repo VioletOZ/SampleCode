@@ -9,7 +9,7 @@ ASP.NET Core Web API(.NET 10) + MySQL + Redis로 만든 회원 / 로그인 토�
 | 계층 | 위치 | 하는 일 |
 |---|---|---|
 | 페이지 | `Restful/wwwroot/` | 정적 HTML. `app.js`의 `api()`가 모든 API 호출에 `Authorization: Bearer {토큰}`을 붙이고, 401이면 토큰을 지운 뒤 로그인 화면으로 보낸다. 화면 출력은 `textContent`만 사용(XSS 방지). |
-| 파이프라인 | `Restful/Program.cs` | `StaticFiles` → `Authentication` → `Authorization` → `MapControllers`. DB·Redis 연결과 저장소 클래스는 모두 싱글톤. |
+| 파이프라인 | `Restful/Program.cs` | `StaticFiles` → `RateLimiter` → `Authentication` → `Authorization` → `MapControllers`. DB·Redis 연결과 저장소 클래스는 모두 싱글톤. 로그인·회원가입은 클라이언트 IP마다 1분 10번(`AuthLimit`, 넘으면 429). |
 | 인증 | `Restful/Auth/` | `TokenAuthenticationHandler`가 Bearer 토큰을 Redis에서 확인(`GETEX`로 30분 연장)해 유저 id를 넣는다. `TokenStore`는 토큰 발급·확인·삭제, `PasswordHasher`는 PBKDF2-SHA256. |
 | 컨트롤러 | `Restful/Controllers/` | 입력 검증과 HTTP 응답 코드만 담당. `[Authorize]`가 붙은 액션은 `User.GetUserId()`로 본인을 알아낸다. |
 | 데이터 | `Restful/Data/` | SQL은 여기에만 둔다(전부 파라미터 바인딩). 여러 문장을 묶어야 하면 `Transaction.RunAsync`(데드락 시 최대 3회 재시도). |

@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Restful.Auth;
 using Restful.Data;
 using Restful.Models;
@@ -11,6 +12,7 @@ namespace Restful.Controllers;
 [Route("api/users")]
 public sealed class UsersController(UserRepository users) : ControllerBase
 {
+    [EnableRateLimiting(AuthLimit.Policy)]
     [HttpPost]
     public async Task<ActionResult<UserInfo>> SignUp(SignUpRequest req)
     {

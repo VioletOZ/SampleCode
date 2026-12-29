@@ -8,7 +8,6 @@ logs/
 proto/csharp_out/
 .env
 NetworkServer/LoadTest/
-NetworkServer/ServerTest/
 NetworkServer/OZServer/OZServer.Test.sln
 /generate_pdf.py
 C#/bin/
@@ -21,3 +20,25 @@ C\#/Moderation/allowed.example.txt
 C\#/Moderation/banned.example.txt
 [Bb]in/
 [Oo]bj/
+# 빌드 출력·중간 파일
+[Bb]uild/
+out/
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.obj
+*.lib
+*.exp
+*.tlog
+TestResults/
+# 로그·임시 파일
+*.log
+*.tmp
+*.bak
+# 비밀 정보(키·인증서)
+*.pem
+*.key
+*.pfx
+# OS 썸네일 캐시
+Thumbs.db

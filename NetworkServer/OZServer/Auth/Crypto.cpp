@@ -34,10 +34,29 @@ std::string ToHex(std::string_view bytes)
     return out;
 }
 
+static bool FillRandom(std::string& raw)
+{
+    return BCRYPT_SUCCESS(BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(raw.data()), static_cast<ULONG>(raw.size()),
+                                          BCRYPT_USE_SYSTEM_PREFERRED_RNG));
+}
+
 std::optional<std::string> RandomHex(size_t bytes)
 {
     std::string raw(bytes, '\0');
-    if (!BCRYPT_SUCCESS(BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(raw.data()), static_cast<ULONG>(raw.size()),
-                                        BCRYPT_USE_SYSTEM_PREFERRED_RNG))) return std::nullopt;
+    if (!FillRandom(raw)) return std::nullopt;
     return ToHex(raw);
+}
+
+std::optional<std::string> RandomDigits(size_t count)
+{
+    std::string digits;
+    digits.reserve(count);
+    std::string raw(count * 2, '\0');
+    while (digits.size() < count) {
+        if (!FillRandom(raw)) return std::nullopt;
+        for (unsigned char c : raw) {   // 250 이상은 버려 0~9가 같은 확률이 되게
+            if (c < 250 && digits.size() < count) digits.push_back(static_cast<char>('0' + c % 10));
+        }
+    }
+    return digits;
 }

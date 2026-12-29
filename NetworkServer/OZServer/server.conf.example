@@ -16,14 +16,17 @@ log_level  = info
 # 날짜별 로그 파일(logs/server_YYYY-MM-DD.log, error_YYYY-MM-DD.log) 보관 일수. 0이면 삭제 안 함
 log_retention_days = 30
 
-# MySQL X Plugin 포트(33060)
+# MySQL X Plugin 포트(33060). 서버 전용 계정(데이터 조회·추가·수정·삭제 권한만)을 쓴다. root 금지
 db.host     = 127.0.0.1
 db.port     = 33060
-db.user     = root
+db.user     = ozserver
 db.password =
 db.database = account
 # DB 워커 스레드 수 = MySQL 커넥션 수
 db.workers  = 8
+# DB 관리 작업용 계정(스키마 생성 등, 3306 포트로 사람이 쓰는 용도). 서버는 읽고 버린다
+dbadmin.user     =
+dbadmin.password =
 
 # Redis(유저 정보 캐시, 키 oz:*). 연결 실패 시 서버 종료
 redis.host     = 127.0.0.1

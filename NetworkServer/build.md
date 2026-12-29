@@ -93,7 +93,7 @@ cmake -S . -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Debug \
   -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
 cmake --build build                         # 처음에는 vcpkg가 라이브러리를 빌드해서 오래 걸린다
-ctest --test-dir build                      # ServerTest(저장소에 포함한 경우만)
+ctest --test-dir build                      # ServerTest(단위 테스트)
 ```
 
 - 출력 파일: `build/OZServer/OZServer`

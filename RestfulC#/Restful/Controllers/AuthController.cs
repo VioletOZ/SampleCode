@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Restful.Auth;
 using Restful.Data;
 using Restful.Models;
@@ -13,6 +14,7 @@ public sealed class AuthController(UserRepository users, TokenStore tokens) : Co
     // 없는 아이디도 같은 시간만큼 해시 계산(아이디 존재 여부 노출 방지)
     private static readonly string DummyHash = PasswordHasher.Hash("dummy-password");
 
+    [EnableRateLimiting(AuthLimit.Policy)]
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login(LoginRequest req)
     {

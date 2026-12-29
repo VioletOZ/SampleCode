@@ -58,6 +58,7 @@ inline bool ApplyServerConfigValue(ServerConfig& config, std::string_view key, s
                       : key == "redis.password" ? &config.redis.password
                       : key == "web_root"    ? &config.web_root
                       : key == "google_client_id" ? &config.google_client_id : nullptr;
+    if (key == "dbadmin.user" || key == "dbadmin.password") return true;   // DB 관리 작업용 계정(서버는 쓰지 않고 버림)
     if (text) {
         if (value.empty() && !key.ends_with(".password") && key != "web_root" && key != "google_client_id") {
             error = std::string(key) + " must not be empty";

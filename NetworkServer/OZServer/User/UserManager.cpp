@@ -41,6 +41,18 @@ void SendQueuePosition(const SessionPtr& session, uint32_t position, uint32_t wa
     session->SendPacket(PacketUtils::Serialize(protobuf::LOGIN_QUEUE, notice));
 }
 
+// 게스트(ID) 로그인 ID: 영문은 소문자로 바꾸고 소문자·숫자·'_'·'-'만 허용. DB 비교가 대소문자·악센트를 구분하지 않아
+// (utf8mb4_0900_ai_ci) 다른 표기로 같은 계정에 들어오는 것을 막음(예: GG_… -> 구글 계정, 대소문자만 다른 중복 로그인)
+std::optional<std::string> NormalizeLoginId(const std::string& id)
+{
+    std::string out = id;
+    for (char& c : out) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        else if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return std::nullopt;
+    }
+    return out;
+}
+
 }
 
 UserManager::UserManager(DbJobQueue& job_queue, DbResultQueue& result_queue, LobbyManager& lobby, UserCache& cache,
@@ -71,10 +83,12 @@ void UserManager::HandleLogin(SessionPtr session, const protobuf::C_Login& reque
         HandleGoogleLogin(std::move(session), request);
         return;
     }
-    const std::string& uuid = request.uuid();
+    const std::optional<std::string> normalized = NormalizeLoginId(request.uuid());
+    const std::string uuid = normalized.value_or(std::string());
     const auto now = std::chrono::steady_clock::now();
     if (!CheckLoginRateLimit(session, uuid, now)) return;   // DB 작업 전에 차단
-    if (uuid.empty() || uuid.size() > MAX_UUID_LENGTH) {
+    // 구글 계정 ID(gg_)는 구글 로그인으로만(게스트 경로로 ID만 알고 들어오는 것 차단)
+    if (uuid.empty() || uuid.size() > MAX_UUID_LENGTH || uuid.starts_with(GOOGLE_UUID_PREFIX)) {
         SendStatus<protobuf::S_Login>(session, protobuf::USER_LOGIN, protobuf::ERR_INVALID_ARGUMENT);
         return;
     }
@@ -315,8 +329,13 @@ UserManager::LoginRecord UserManager::ResolveGoogleUser(mysqlx::Session& sess, c
         UserAuthTable auth(sess);
         std::optional<int64_t> user_id = auth.FindUserId(UserAuthTable::GOOGLE, *subject);
         if (!user_id) {   // 처음: 새 계정(게스트 계정과 별개) + 연결을 한 번에. 같은 구글 계정이 동시에 가입하면 진 쪽은 되돌리고 이긴 쪽 계정으로
+            const std::optional<std::string> digits = RandomDigits(GOOGLE_UUID_DIGITS);   // 예측할 수 없게 시스템 난수로
+            if (!digits) {
+                record.code = protobuf::ERR_UNKNOWN;
+                return record;
+            }
             sess.startTransaction();
-            CreateUser(users, std::string(GOOGLE_UUID_PREFIX) + GenerateNumericString(GOOGLE_UUID_DIGITS), record);
+            CreateUser(users, std::string(GOOGLE_UUID_PREFIX) + *digits, record);
             if (record.code == protobuf::OK && auth.Link(UserAuthTable::GOOGLE, *subject, record.user.id)) {
                 sess.commit();
                 user_id = record.user.id;
