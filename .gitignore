@@ -42,3 +42,5 @@ TestResults/
 *.pfx
 # OS 썸네일 캐시
 Thumbs.db
+# 로컬 플레이 점검 도구
+NetworkServer/ServerTest/PlayCheck/
