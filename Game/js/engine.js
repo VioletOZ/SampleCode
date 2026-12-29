@@ -236,10 +236,41 @@ window.addEventListener('blur', () => { Input.down = {}; });
 const kd = (...c) => c.some(k => Input.down[k]);
 const kp = (...c) => c.some(k => Input.pressed[k]);
 const KEYS = {
-  up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'], left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
-  attack: ['KeyZ', 'Space', 'KeyJ'], dash: ['KeyX', 'ShiftLeft', 'ShiftRight', 'KeyK'], swap: ['KeyQ', 'KeyL'], hold: ['KeyC'],
-  potion: ['KeyV', 'KeyR'], skillWin: ['KeyO'], talk: ['KeyE'], inv: ['KeyI', 'Tab'], pause: ['Escape', 'KeyP'], ok: ['Enter', 'KeyZ', 'Space', 'NumpadEnter'],
+  up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
+  attack: ['KeyZ', 'Space', 'KeyJ'], dash: ['KeyX', 'ShiftLeft', 'ShiftRight', 'KeyK'], swap: ['KeyQ', 'KeyL'],
+  skillWin: ['KeyO'], talk: ['KeyE'], inv: ['KeyI', 'Tab'], pause: ['Escape', 'KeyP'], ok: ['Enter', 'KeyZ', 'Space', 'NumpadEnter'],
 };
+// 바꿀 수 있는 키(설정 > 키 설정, 브라우저에 저장): 이름 → [화면 이름, 기본 키]. 영문자만, 고정 키(KEY_FIXED)와 서로 겹치지 않게
+const KEY_BINDS = { skill1: ['스킬 1', 'KeyC'], skill2: ['스킬 2', 'KeyV'], ult: ['필살기', 'KeyF'], potion: ['물약', 'KeyA'], hold: ['용병 지시', 'KeyS'] };
+const KEY_BIND_SAVE = 'pixelraiders_keys_v1';
+const KEY_FIXED = new Set(['KeyZ', 'KeyJ', 'KeyX', 'KeyK', 'KeyQ', 'KeyL', 'KeyE', 'KeyI', 'KeyP', 'KeyO', 'KeyU', 'KeyM']);
+const keyBindable = code => typeof code === 'string' && /^Key[A-Z]$/.test(code) && !KEY_FIXED.has(code);
+const KEY_NAMES = { ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◀', ArrowRight: '▶', Escape: 'Esc', ShiftLeft: 'Shift', ShiftRight: 'Shift', NumpadEnter: 'Enter' };
+const keyLabel = code => KEY_NAMES[code] || code.replace(/^Key|^Digit/, '');
+function applyKeyBinds(binds) { for (const k in KEY_BINDS) KEYS[k] = [binds[k]]; }
+function defaultKeyBinds() { return Object.fromEntries(Object.entries(KEY_BINDS).map(([k, [, def]]) => [k, def])); }
+// 저장값이 하나라도 잘못되었거나 겹치면 전부 기본값
+function loadKeyBinds() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY_BIND_SAVE)); } catch (e) { /* 무시 */ }
+  const vals = saved && typeof saved === 'object' ? Object.keys(KEY_BINDS).map(k => saved[k]) : [];
+  const ok = vals.length && vals.every(keyBindable) && new Set(vals).size === vals.length;
+  applyKeyBinds(ok ? saved : defaultKeyBinds());
+}
+// 키 바꾸기. 실패하면 이유 문자열
+function setKeyBind(name, code) {
+  if (!keyBindable(code)) return '이 키는 쓸 수 없습니다';
+  const other = Object.keys(KEY_BINDS).find(k => k !== name && KEYS[k][0] === code);
+  if (other) return T('이미 {0}에 쓰는 키입니다', T(KEY_BINDS[other][0]));
+  KEYS[name] = [code];
+  saveKeyBinds();
+  return null;
+}
+function resetKeyBinds() { applyKeyBinds(defaultKeyBinds()); saveKeyBinds(); }
+function saveKeyBinds() {
+  try { localStorage.setItem(KEY_BIND_SAVE, JSON.stringify(Object.fromEntries(Object.keys(KEY_BINDS).map(k => [k, KEYS[k][0]])))); } catch (e) { /* 무시 */ }
+}
+loadKeyBinds();
 
 // ---------------- 텍스트 ----------------
 function txt(ctx, s, x, y, o = {}) {

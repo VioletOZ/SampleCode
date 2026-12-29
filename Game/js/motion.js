@@ -91,6 +91,7 @@ function restRot(p) { const side = Math.cos(p.aim) < 0 ? -1 : 1; return angleLer
 function heldPose(p, w) {
   const now = UI.t, dt = Math.min(0.05, now - (p.holdAt ?? now)); p.holdAt = now;
   const pose = handPose(p);
+  if (w.melee && p.raised) { p.holdRot = -Math.PI / 2; return { rot: -Math.PI / 2, out: 2 }; }   // 필살기: 머리 위로 치켜듦
   if (!w.melee || p.swing > 0) { p.holdRot = pose.rot; return pose; }
   p.holdRot = angleLerp(p.holdRot ?? restRot(p), restRot(p), 1 - Math.exp(-HOLD.ease * dt));
   return { rot: p.holdRot, out: 0 };

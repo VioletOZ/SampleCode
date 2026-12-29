@@ -6,8 +6,8 @@
 // ============================================================
 const PLAYER_CLASS = CLASS_DATA.swordsman;
 const SKILL_BY_ID = Object.fromEntries(PLAYER_CLASS.skills.map(s => [s.id, s]));
-const SKILL_KEYS = ['KeyF', 'KeyG', 'KeyH', 'KeyT', 'KeyY', 'KeyB'];   // 스킬 칸 6개
-const SKILL_BAR_KEY = 'pixelraiders_skillbar';
+const SKILL_SLOT_KEYS = ['skill1', 'skill2'];   // 스킬 칸 = KEYS 이름(키는 설정에서 바꿈). 필살기는 KEYS.ult
+const SKILL_BAR_KEY = 'pixelraiders_skillbar_v2';
 const ACTION_NEXT = { free: ['skill'], skill: ['free'] };
 const TARGET_RANGE = 230;   // dir: target 이동이 찾는 거리
 const WAVE_HIT_R = 10;
@@ -16,7 +16,7 @@ function skillBar() {
   if (!skillBar.v) {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(SKILL_BAR_KEY)); } catch (e) { /* 무시 */ }
-    skillBar.v = Array.isArray(saved) && saved.length === SKILL_KEYS.length && saved.every(id => id === null || SKILL_BY_ID[id]) ? saved : PLAYER_CLASS.bar.slice();
+    skillBar.v = Array.isArray(saved) && saved.length === SKILL_SLOT_KEYS.length && saved.every(id => id === null || SKILL_BY_ID[id]) ? saved : PLAYER_CLASS.bar.slice();
   }
   return skillBar.v;
 }
@@ -32,24 +32,31 @@ function actGo(p, state, data) {
   const a = act(p);
   if (!ACTION_NEXT[a.state].includes(state)) return false;
   a.state = state; a.s = data || null;
+  if (state === 'free') p.raised = false;
   return true;
 }
 const skillCd = (p, id) => act(p).cds[id] || 0;
 
-// 스킬 칸 i 사용. 근접 무기(직업 무기)일 때만
-function useSkillSlot(p, i) {
-  const id = skillBar()[i], s = SKILL_BY_ID[id];
+// 매 틱 입력: 스킬 칸 키·필살기 키
+function skillInput(p) {
+  SKILL_SLOT_KEYS.forEach((k, i) => { if (kp(...KEYS[k])) castSkill(p, SKILL_BY_ID[skillBar()[i]]); });
+  if (kp(...KEYS.ult)) castSkill(p, PLAYER_CLASS.ultimate);
+}
+// 스킬 사용. 근접 무기(직업 무기)일 때만
+function castSkill(p, s) {
   if (!s) return;
   if (G.raid) { notify('온라인에서는 아직 스킬을 쓸 수 없습니다', '#f0d890'); return; }
   const it = p.equip.weapon;
   if (!it || !PLAYER_CLASS.weapons.includes(it.key)) { notify('근접 무기를 들어야 스킬을 쓸 수 있습니다', '#f0d890'); SFX.play('error'); return; }
-  if (skillCd(p, id) > 0 || p.dashT > 0) { SFX.play('error'); return; }
+  if (skillCd(p, s.id) > 0 || p.dashT > 0) { SFX.play('error'); return; }
   const foe = nearestFoe(p, TARGET_RANGE);
   if (foe) aimAt(p, Math.atan2(foe.y - p.y, foe.x - p.x));
-  if (!actGo(p, 'skill', { skill: s, t: 0, next: 0, mv: null, guard: null, pull: null })) return;
-  act(p).cds[id] = s.cd;
+  if (!actGo(p, 'skill', { skill: s, t: 0, next: 0, mv: null, guard: null, pull: null, raise: 0 })) return;
+  act(p).cds[s.id] = s.cd;
   p.atk = newAttack(); p.swing = 0;
-  addText(p.x, p.y - 40, s.name, '#ffe496');
+  const ult = s === PLAYER_CLASS.ultimate;
+  addText(p.x, p.y - 40, s.name, ult ? '#ff9a3c' : '#ffe496');
+  if (ult) banner(s.name, '', '#ff9a3c');
 }
 
 // 매 틱(updatePlayer 앞부분). 스킬 중이면 true(이동·기본 공격을 건너뜀)
@@ -64,8 +71,9 @@ function updateAction(p, dt) {
   if (st.mv && st.t < st.mv.until) moveEntity(p, st.mv.vx * dt, st.mv.vy * dt);
   if (st.pull && st.t < st.pull.until) pullEnemies(p, st.pull, dt);
   if (st.guard && st.t >= st.guard.until) st.guard = null;
+  p.raised = st.t < st.raise;
   p.moving = false;
-  if (st.t >= s.time) actGo(p, 'free');
+  if (st.t >= s.time) { p.raised = false; actGo(p, 'free'); }
   return true;
 }
 // 받는 공격 처리(damagePlayer 앞): 무적 구간이면 막고, 반격 자세면 반격 후 막음
@@ -113,6 +121,12 @@ function runEvent(p, st, ev) {
       (G.waves ||= []).push({ x: p.x + cx * 14, y: p.y + cy * 14, ang, speed: ev.speed, life: ev.life, max: ev.life, width: ev.width, dmg, hit, done: new Set() });
       break;
     }
+    case 'raise':
+      st.raise = st.t + ev.dur;
+      burst(p.x, p.y - 30, 18, ['#ffffff', '#ffe496', '#7cc4ff'], 120, 0.6, 3, -80);
+      SFX.play('magic');
+      break;
+    case 'skyfall': skyfall(p, ev); break;
     case 'pull': st.pull = { until: st.t + ev.dur, radius: ev.radius, ahead, power: ev.power }; break;
     case 'guard': st.guard = { until: st.t + ev.dur, counter: ev.counter }; ringFx(p.x, p.y - 8, 26, '255,228,150'); break;
     case 'fx':
@@ -143,8 +157,60 @@ function pullEnemies(p, pl, dt) {
   if (Math.random() < 0.6) addParticle(tx + rand(-pl.radius, pl.radius) * 0.6, ty - 10 + rand(-pl.radius, pl.radius) * 0.4, 0, 0, '#cfe8ff', 0.25, 2);
 }
 
+// 하늘에서 떨어지는 검: 가까운 적부터 노리고 남는 것은 범위 안 아무 곳. ahead면 앞쪽 한 곳
+function skyfall(p, ev) {
+  const { dmg, hit } = skillHit(p, ev), foes = G.enemies.filter(e => !e.dead && dist2(e.x, e.y, p.x, p.y) < ev.radius ** 2).sort((a, b) => dist2(a.x, a.y, p.x, p.y) - dist2(b.x, b.y, p.x, p.y));
+  for (let i = 0; i < ev.count; i++) {
+    let x, y;
+    if (ev.ahead) { x = p.x + Math.cos(p.aim) * ev.ahead; y = p.y + Math.sin(p.aim) * ev.ahead; }
+    else if (i < foes.length) { x = foes[i].x; y = foes[i].y; }
+    else { const a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * ev.radius; x = p.x + Math.cos(a) * r; y = p.y + Math.sin(a) * r * 0.8; }
+    (G.skySwords ||= []).push({ x, y, wait: i * ev.every, fall: ev.fall, t: ev.fall, stuck: SKY_STUCK, range: ev.range, dmg, hit, big: !!ev.big });
+  }
+}
+const SKY_STUCK = 0.5, SKY_HEIGHT = 260;
+function updateSkySwords(dt) {
+  if (!G.skySwords) return;
+  for (const s of G.skySwords) {
+    if (s.wait > 0) { s.wait -= dt; continue; }
+    if (s.t > 0) {
+      s.t -= dt;
+      if (s.t <= 0) {   // 꽂힘
+        areaHit(s.x, s.y, s.range, s.dmg, s.hit);
+        G.shake = Math.max(G.shake, s.big ? 14 : 5);
+        burst(s.x, s.y, s.big ? 40 : 14, ['#ffffff', '#cfe8ff', '#ffe496'], s.big ? 260 : 150, 0.5, 3, 200);
+        burst(s.x, s.y, s.big ? 20 : 8, DUST, 90, 0.5, 3, 0);
+        ringFx(s.x, s.y, s.range, '255,228,150');
+        if (!SFX.sample('bladehit', jitter(0.08) * (s.big ? 0.7 : 0.9), 0.5)) SFX.play('strong');
+        if (s.big) SFX.play('explode');
+      }
+    } else s.stuck -= dt;
+  }
+  G.skySwords = G.skySwords.filter(s => s.wait > 0 || s.t > 0 || s.stuck > 0);
+}
+function drawSkySwords() {
+  if (!G.skySwords) return;
+  for (const s of G.skySwords) {
+    if (s.wait > 0) continue;
+    const k = s.t > 0 ? 1 - s.t / s.fall : 1, sc = s.big ? 2.2 : 1, lift = (1 - k) * SKY_HEIGHT;
+    ctx.globalAlpha = 0.25 + 0.35 * k;   // 땅 그림자
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(s.x, s.y, 14 * sc * k + 4, 5 * sc * k + 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = s.t > 0 ? 1 : Math.max(0, s.stuck / SKY_STUCK);
+    ctx.save(); ctx.translate(Math.round(s.x), Math.round(s.y - lift)); ctx.scale(sc, sc);
+    if (s.t > 0) { ctx.fillStyle = 'rgba(207,232,255,0.35)'; ctx.fillRect(-3, -70, 6, 40); }   // 떨어지는 빛줄기
+    ctx.fillStyle = '#e8f2ff'; ctx.beginPath(); ctx.moveTo(-4, -40); ctx.lineTo(4, -40); ctx.lineTo(4, -4); ctx.lineTo(0, 4); ctx.lineTo(-4, -4); ctx.closePath(); ctx.fill();   // 날(끝이 아래)
+    ctx.fillStyle = '#9fb8d8'; ctx.fillRect(0, -40, 4, 40);
+    ctx.fillStyle = '#e0b040'; ctx.fillRect(-10, -44, 20, 4);   // 가드
+    ctx.fillStyle = '#5a3a22'; ctx.fillRect(-2, -56, 4, 12);    // 손잡이
+    ctx.fillStyle = '#e0b040'; ctx.fillRect(-3, -60, 6, 4);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
 // 검기: 앞으로 날아가며 닿은 적을 한 번씩(관통). 벽에 닿으면 사라짐
 function updateWaves(dt) {
+  updateSkySwords(dt);
   if (!G.waves) return;
   for (const v of G.waves) {
     v.life -= dt;
@@ -160,6 +226,7 @@ function updateWaves(dt) {
   G.waves = G.waves.filter(v => v.life > 0);
 }
 function drawWaves() {
+  drawSkySwords();
   if (!G.waves) return;
   for (const v of G.waves) {
     const k = Math.max(0, v.life / v.max), r = v.width / 2;

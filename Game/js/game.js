@@ -29,7 +29,7 @@ function newPlayer() {
 }
 function resetPlayerRuntime(p) {
   Object.assign(p, { dir: { x: 0, y: 1 }, aim: Math.PI / 2, atk: newAttack(), atkAcc: 0, tap: false, aimT: 0, dashCd: 0, dashBuf: 0, dashT: 0, muzzle: 0, lean: 0, dashV: { x: 0, y: 0 },
-    invuln: 0, flash: 0, anim: 0, moving: false, up: false, flip: false, face: 0, lastSwap: -1, swing: 0, recoil: 0, act: null });
+    invuln: 0, flash: 0, anim: 0, moving: false, up: false, flip: false, face: 0, lastSwap: -1, swing: 0, recoil: 0, act: null, raised: false });
 }
 function recalc(p) {
   const st = { def: 0, hp: 0, spd: 0, dash: 0, dmg: 0, rate: 0 };
@@ -455,7 +455,7 @@ function updatePlayer(dt) {
   updateAttack(p, dt);
   if (kp(...KEYS.swap)) swapWeapon(p);
   if (kp(...KEYS.potion)) quickPotion(p);
-  SKILL_KEYS.forEach((k, i) => { if (kp(k)) useSkillSlot(p, i); });
+  skillInput(p);
   if (kp(...KEYS.hold) && G.mode !== 'stage') toggleHold();
   if (kp(...KEYS.talk)) openStall();
   for (let i = 0; i < 10; i++) if (kp('Digit' + ((i + 1) % 10))) { const it = p.bag[i]; if (it) { if (it.slot === 'use') useItem(p, i); else { equipFromBag(p, i); addText(p.x, p.y - 36, it.name, RARITY_COLOR[it.rarity]); } } }

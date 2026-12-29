@@ -66,7 +66,14 @@ const EN = {
   '캐릭터 능력치': 'Character Stats',
   '스킬 · {0}': 'Skills · {0}', '놓을 칸을 누르세요': 'Click a slot to place it',
   '스킬을 누른 뒤 아래 칸을 누르면 그 칸에 놓입니다': 'Pick a skill, then click a slot below', '대기 {0}초': 'Cooldown {0}s', '닫기 (O / ESC)': 'Close (O / ESC)',
-  'O 스킬': 'O Skills', '스킬 (근접 무기, O: 스킬 창에서 칸 바꾸기)': 'Skills (melee weapon; O: change slots)',
+  'O 스킬': 'O Skills', '키 설정': 'Key Settings', '스킬 1': 'Skill 1', '스킬 2': 'Skill 2', '필살기': 'Ultimate', '용병 지시': 'Ally order',
+  '이 키는 쓸 수 없습니다': 'This key cannot be used', '이미 {0}에 쓰는 키입니다': 'Already used for {0}', '{0}: {1} 키로 바꿨습니다': '{0}: changed to {1}',
+  '기본 키로 되돌렸습니다': 'Keys reset to default', '줄을 누른 뒤 쓸 키(영문자)를 누르세요': 'Click a row, then press a letter key', '키를 누르세요 (ESC 취소)': 'Press a key (ESC cancels)',
+  '기본값으로 되돌리기': 'Reset to default', '필살기 ({0})': 'Ultimate ({0})', '스킬 칸': 'Skill slots', '천검 강림': 'Skyfall Blades',
+  '검을 높이 치켜들어 하늘에서 거대한 검들을 떨어뜨린다': 'Raise your sword high and call giant blades down from the sky',
+  '이동': 'Move', '공격 (길게 눌렀다 떼면 강공격)': 'Attack (hold and release: strong attack)', '대쉬 (짧은 무적)': 'Dash (brief invulnerability)', '무기 교체': 'Swap weapon',
+  '스킬 1 · 2 (근접 무기)': 'Skill 1 · 2 (melee weapon)', '필살기 (쓰는 동안 무적)': 'Ultimate (invulnerable while casting)', '상점 열기': 'Open shop', '스킬 창': 'Skill window',
+  '유닛 (생존·협동)': 'Units (survival/co-op)', '사운드 켜기/끄기': 'Sound on/off', '가방 칸 장착·사용': 'Use/equip bag slot',
   '근접 무기를 들어야 스킬을 쓸 수 있습니다': 'Equip a melee weapon to use skills',
   '하늘 가르기': 'Sky Splitter', '질풍참': 'Gale Cut', '선풍': 'Whirlwind', '초승 검기': 'Crescent Wave', '대지 균열': 'Earth Rend',
   '천침 찌르기': 'Thousand Needles', '흘려 베기': 'Parry Cut', '그림자 삼연': 'Shadow Triple', '소용돌이 검': 'Vortex Blade', '천공 낙인': 'Heaven Brand',
@@ -96,7 +103,7 @@ const EN = {
 
   '{0} 님이 들어왔습니다': '{0} joined', '{0} 님이 나갔습니다': '{0} left', '접속 중: {0} · {1}': 'Signed in: {0} · {1}', '내 기록 없음': 'No record of mine', '{0}일': '{0} days', '웨이브 {0}': 'Wave {0}',
   // ---- 조작 방법 ----
-  '방향키 / WASD': 'Arrows / WASD', '이동 (8방향, 바라보는 방향으로 공격)': 'Move (8 directions, attack where you face)',
+  '이동 (8방향, 바라보는 방향으로 공격)': 'Move (8 directions, attack where you face)',
   'Z / Space': 'Z / Space', '공격 (이어 누르면 연속 베기, 길게 눌렀다 떼면 강공격)': 'Attack (tap for a combo, hold and release for a strong hit)', 'X / Shift': 'X / Shift', '대쉬 (짧은 무적, 공격 도중에도 가능 · 직후 공격 = 대쉬 베기)': 'Dash (brief invincibility, cancels attacks · attack after it = dash slash)',
   'Q / L': 'Q / L', 'F': 'F', 'C': 'C', 'E': 'E', '장비 스킬 (무기마다 다름)': 'Gear skill (depends on weapon)', '용병: 자리 지키기 / 따라오기': 'Mercenaries: hold / follow', '상인 노점 열기 (생존 모드)': 'Open merchant stall (Survival)', '무기 교체 (가방 속 다음 무기)': 'Swap weapon (next weapon in bag)', 'V / R': 'V / R', '체력 물약 사용': 'Use health potion',
   '1 ~ 0': '1 ~ 0', '가방 칸 아이템 장착 / 사용': 'Equip / use bag slot item', 'I / Tab': 'I / Tab', '인벤토리 (장비 · 가방 10칸)': 'Inventory (gear · 10 bag slots)',
@@ -184,7 +191,7 @@ const EN = {
   '강화 +{0}': 'Upgrade +{0}', '가치 {0}G · 판매가 {1}G': 'Value {0}G · Sells for {1}G', '가격 {0} G': 'Price {0} G', '판매 +{0}G': 'Sell +{0}G',
   '우클릭: 장착/사용': 'Right-click: equip/use', '우클릭: 빠른 구매': 'Right-click: quick buy', '우클릭: 빠른 판매': 'Right-click: quick sell',
   'Q: 가방의 다음 무기로 교체': 'Q: switch to next weapon in bag', 'V: 체력 물약 빠른 사용': 'V: quick-use health potion', '숫자키 1~0: 가방 칸 장착/사용': 'Keys 1~0: equip/use bag slot',
-  'Q 교체({0})  V 물약({1})': 'Q swap({0})  V potion({1})', 'I 인벤토리  ESC 메뉴': 'I Inventory  ESC Menu', 'I 인벤  U 유닛  ESC 메뉴': 'I Bag  U Units  ESC Menu',
+  'Q 교체({0})  {1} 물약({2})': 'Q swap({0})  {1} potion({2})', 'I 인벤토리  ESC 메뉴': 'I Inventory  ESC Menu', 'I 인벤  U 유닛  ESC 메뉴': 'I Bag  U Units  ESC Menu',
   '가방이 가득 찼습니다': 'Bag is full', '가방이 가득 찼습니다! (최대 10칸)': 'Bag is full! (max 10)', '{0}은(는) 최대 {1}개까지 가질 수 있습니다': 'You can hold up to {1} {0}',
   '교체할 무기가 없습니다': 'No weapon to switch to', '물약이 없습니다': 'No potions', '체력이 이미 가득 찼습니다': 'HP is already full',
   '판매하려면 먼저 해제하세요': 'Unequip it first to sell', '골드가 부족합니다': 'Not enough gold', '{0} 구매!': 'Bought {0}!', '{0} 판매 +{1}G': 'Sold {0} +{1}G',
@@ -347,7 +354,7 @@ Object.assign(EN, {
   '멀리 있는 적에게 피해 +{0}%': '+{0}% damage to distant enemies',
   '근접 3타에 충격파(초당 피해의 {0}배)': 'Melee 3rd hit causes a shockwave ({0}x DPS)',
 });
-Object.assign(EN, { '데리고 있는 용병이 없습니다': 'You have no mercenaries', '용병이 자리를 지킵니다': 'Mercenaries hold position', '용병이 따라옵니다': 'Mercenaries follow you', 'C 용병: 지키는 중': 'C Mercs: holding', 'C 용병: 따라오는 중': 'C Mercs: following' });
+Object.assign(EN, { '데리고 있는 용병이 없습니다': 'You have no mercenaries', '용병이 자리를 지킵니다': 'Mercenaries hold position', '용병이 따라옵니다': 'Mercenaries follow you', '{0} 용병: 지키는 중': '{0} Mercs: holding', '{0} 용병: 따라오는 중': '{0} Mercs: following' });
 Object.assign(EN, { '상인 노점': 'Merchant Stall', '골드로 특별한 능력을 삽니다 · 날이 바뀌면 새 물건': 'Buy special powers with gold · new stock every day', '품절': 'Sold out', '닫기 (E / ESC)': 'Close (E / ESC)', 'E 상점': 'E Shop', '상점': 'Shop', '경험치': 'EXP', '최고 등급': 'Max grade', '구매 {0} G': 'Buy {0} G' });
 Object.assign(EN, { '공격': 'ATK', '대쉬': 'Dash', '스킬': 'Skill', '교체': 'Swap', '물약': 'Potion', '가방': 'Bag', '유닛': 'Units', '용병': 'Allies', '◀ 뒤로': '◀ Back', '전체 화면': 'Fullscreen', '가로로 돌려 주세요': 'Please rotate to landscape', '왼쪽을 눌러 이동': 'Touch left side to move', '상점으로 ▶': 'To shop ▶', '다음: 웨이브 {0}': 'Next: Wave {0}' });
 Object.assign(EN, {

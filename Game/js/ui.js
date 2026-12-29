@@ -447,9 +447,9 @@ function drawHUD() {
   txt(ctx, wit ? wit.name : '맨손', 62, wy + 6, { size: 12, color: wit ? RARITY_COLOR[wit.rarity] : '#ffffff' });
   const nW = p.bag.filter(it => it && it.slot === 'weapon').length;
   const nP = p.bag.reduce((a, it) => a + (it && it.slot === 'use' ? it.qty : 0), 0);
-  txt(ctx, `Q 교체(${nW})  V 물약(${nP})`, 62, wy + 23, { size: 10, color: '#d8ccb8' });
+  txt(ctx, T('Q 교체({0})  {1} 물약({2})', nW, keyLabel(KEYS.potion[0]), nP), 62, wy + 23, { size: 10, color: '#d8ccb8' });
   if (!G.raid) drawSkillBar(8, wy - 30);
-  if (G.mode !== 'stage' && G.allies.some(a => a.recruited)) { const h = isHolding(); txt(ctx, h ? 'C 용병: 지키는 중' : 'C 용병: 따라오는 중', 206, wy - 23, { size: 10, color: h ? '#7cc4ff' : '#b8a894' }); }
+  if (G.mode !== 'stage' && G.allies.some(a => a.recruited)) { const h = isHolding(); txt(ctx, T(h ? '{0} 용병: 지키는 중' : '{0} 용병: 따라오는 중', keyLabel(KEYS.hold[0])), 206, wy - 23, { size: 10, color: h ? '#7cc4ff' : '#b8a894' }); }
   txt(ctx, G.raid ? 'ESC 메뉴' : G.mode === 'stage' ? 'I 인벤토리  ESC 메뉴' : 'I 인벤  U 유닛  ESC 메뉴', 62, wy + 37, { size: 10, color: '#8a90a0' });
 
   // 퀵 슬롯 (가방 10칸)
@@ -740,6 +740,7 @@ function titleAction(i) {
 function settingRows() {
   return [
     ['조작 방법', () => { Title.howto = true; }],
+    ['키 설정', () => { Title.keys = true; UI.keySel = 0; UI.keyWait = null; UI.keyMsg = ''; }],
     ['사운드: ' + (SFX.muted ? '끔' : '켬'), () => { SFX.muted = !SFX.muted; }],
     [I18N.lang === 'ko' ? '언어 / Language: 한국어' : '언어 / Language: English', () => setLang(I18N.lang === 'ko' ? 'en' : 'ko')],
     ['자동 공격: ' + (SETTINGS.auto ? '켬' : '끔'), () => toggleSetting('auto')],
@@ -749,10 +750,11 @@ function settingRows() {
   ];
 }
 // 연 화면(STATE)을 기억: 화면이 바뀌면 저절로 닫힌 것으로 봄
-function openSettings() { UI.settings = STATE; UI.setSel = 0; Title.howto = false; SFX.play('click'); }
+function openSettings() { UI.settings = STATE; UI.setSel = 0; Title.howto = Title.keys = false; SFX.play('click'); }
 const settingsOpen = () => UI.settings === STATE;
 function updateSettings() {
   if (Title.howto) { if (kp('Escape', 'Enter', 'KeyZ', 'Space')) Title.howto = false; return; }
+  if (Title.keys) { updateKeySettings(); return; }
   const rows = settingRows(), n = rows.length;
   if (kp(...KEYS.up)) { UI.setSel = (UI.setSel + n - 1) % n; SFX.play('click'); }
   if (kp(...KEYS.down)) { UI.setSel = (UI.setSel + 1) % n; SFX.play('click'); }
@@ -761,6 +763,7 @@ function updateSettings() {
 }
 function drawSettings() {
   if (Title.howto) { drawHowto(); return; }
+  if (Title.keys) { drawKeySettings(); return; }
   const rows = settingRows(), w = 260, x = (VIEW_W - w) / 2, y0 = 150;
   overlay(0.55);
   panel(x - 20, y0 - 46, w + 40, rows.length * 36 + 62, '#211815');
@@ -957,6 +960,7 @@ function updateTitle() {
   if (Online.ranking) { if (kp('Escape', 'Backspace')) closeRanking(); return; }
   if (Online.open) { updateOnline(); return; }
   if (Title.howto) { if (kp('Escape', 'Enter', 'KeyZ', 'Space')) Title.howto = false; return; }
+  if (Title.keys) { updateKeySettings(); return; }
   if (settingsOpen()) { updateSettings(); return; }
   if (Profile.open) { updateProfile(); return; }
   const n = titleItems().length;
@@ -974,6 +978,7 @@ function drawTitle() {
   }
   if (!Online.open) placeTextInput(null);
   if (Title.howto) { drawHowto(); return; }
+  if (Title.keys) { drawKeySettings(); return; }
   if (settingsOpen()) { drawSettings(); return; }
   if (Profile.open) { drawProfile(); return; }
   if (Title.codex) { drawCodex(); return; }
@@ -991,28 +996,62 @@ function drawTitle() {
   });
   endUi(); drawProfileBadge();   // 프로필 칸은 화면 오른쪽 위 끝
 }
-function drawHowto() {
-  panel(40, 30, VIEW_W - 80, VIEW_H - 60, 'rgba(32,23,18,0.96)');
-  txt(ctx, '조작 방법', VIEW_W / 2, 44, { size: 20, align: 'center', color: '#f0d890' });
-  const rows = [
-    ['방향키 / WASD', '이동 (8방향, 바라보는 방향으로 공격)'],
-    ['Z / Space', '공격 (이어 누르면 연속 베기, 길게 눌렀다 떼면 강공격)'],
-    ['X / Shift', '대쉬 (짧은 무적, 공격 도중에도 가능 · 직후 공격 = 대쉬 베기)'],
-    ['Q / L', '무기 교체 (가방 속 다음 무기)'],
-    ['F G H T Y B', '스킬 (근접 무기, O: 스킬 창에서 칸 바꾸기)'],
-    ['C', '용병: 자리 지키기 / 따라오기'],
-    ['E', '상인 노점 열기 (생존 모드)'],
-    ['V / R', '체력 물약 사용'],
-    ['1 ~ 0', '가방 칸 아이템 장착 / 사용'],
-    ['I / Tab', '인벤토리 (장비 · 가방 10칸)'],
-    ['ESC / P', '일시정지 메뉴'],
-    ['M', '사운드 켜기/끄기'],
+// 조작 방법: 키보드 그림에 쓰는 키를 색으로 칠하고 아래에 색별 설명. 바꾼 키(설정 > 키 설정)도 그대로 보임
+const KEYBOARD_ROWS = [
+  [['Escape', 1.5], ...'1234567890'.split('').map(d => ['Digit' + d, 1])],
+  [['Tab', 1.5], ...'QWERTYUIOP'.split('').map(c => ['Key' + c, 1])],
+  [[null, 1.8], ...'ASDFGHJKL'.split('').map(c => ['Key' + c, 1])],
+  [['ShiftLeft', 2.3], ...'ZXCVBNM'.split('').map(c => ['Key' + c, 1]), ['ShiftRight', 2]],
+  [[null, 3.5], ['Space', 6]],
+];
+function howtoGroups() {
+  return [
+    ['이동', '#4a8ad8', ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']],
+    ['공격 (길게 눌렀다 떼면 강공격)', '#d8504a', KEYS.attack],
+    ['대쉬 (짧은 무적)', '#3ab8c8', KEYS.dash],
+    ['무기 교체', '#8a6ad8', KEYS.swap],
+    ['스킬 1 · 2 (근접 무기)', '#d8b040', [...KEYS.skill1, ...KEYS.skill2]],
+    ['필살기 (쓰는 동안 무적)', '#ff9a3c', KEYS.ult],
+    ['물약', '#4ab85a', KEYS.potion],
+    ['용병 지시', '#2a9a8a', KEYS.hold],
+    ['상점 열기', '#b8885a', KEYS.talk],
+    ['인벤토리', '#9a9aa8', KEYS.inv],
+    ['스킬 창', '#c87ab8', KEYS.skillWin],
+    ['유닛 (생존·협동)', '#7a9ab8', ['KeyU']],
+    ['일시정지', '#6a6a7a', KEYS.pause],
+    ['사운드 켜기/끄기', '#6a8a5a', ['KeyM']],
+    ['가방 칸 장착·사용', '#8a7a5a', '1234567890'.split('').map(d => 'Digit' + d)],
   ];
-  rows.forEach(([k, v], i) => {
-    const y = 80 + i * 20;
-    panel(70, y, 130, 18, '#5a4232');
-    txt(ctx, k, 135, y + 2, { size: 11, align: 'center', color: '#f0d890' });
-    txt(ctx, v, 216, y + 2, { size: 12 });
+}
+function drawKeyCap(code, x, y, w, h, color) {
+  ctx.fillStyle = '#120c0a'; ctx.fillRect(x, y + 2, w, h);
+  ctx.fillStyle = color || '#3a2b22'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x, y, w, 2);
+  txt(ctx, keyLabel(code), x + w / 2, y + h / 2 - 6, { size: 10, align: 'center', color: color ? '#ffffff' : '#8a7a6a' });
+}
+function drawHowto() {
+  panel(40, 24, VIEW_W - 80, VIEW_H - 48, 'rgba(32,23,18,0.96)');
+  txt(ctx, '조작 방법', VIEW_W / 2, 34, { size: 20, align: 'center', color: '#f0d890' });
+  const groups = howtoGroups(), colorOf = {};
+  for (const [, c, codes] of groups) for (const k of codes) colorOf[k] ??= c;
+  const u = 27, kh = 24, gap = 3, rowsW = 13 * u, arrowsW = 3 * u, x0 = Math.round((VIEW_W - rowsW - 24 - arrowsW) / 2), y0 = 66;
+  KEYBOARD_ROWS.forEach((row, r) => {
+    let x = x0;
+    for (const [code, wu] of row) {
+      const w = Math.round(wu * u) - gap;
+      if (code) drawKeyCap(code, x, y0 + r * (kh + gap + 2), w, kh, colorOf[code]);
+      x += w + gap;
+    }
+  });
+  const ax = x0 + rowsW + 24, ay = y0 + 3 * (kh + gap + 2);   // 방향키
+  drawKeyCap('ArrowUp', ax + u, ay, u - gap, kh, colorOf.ArrowUp);
+  ['ArrowLeft', 'ArrowDown', 'ArrowRight'].forEach((c, i) => drawKeyCap(c, ax + i * u, ay + kh + gap + 2, u - gap, kh, colorOf[c]));
+  const ly = y0 + 5 * (kh + gap + 2) + 10, colW = (VIEW_W - 120) / 3;
+  groups.forEach(([name, c, codes], i) => {
+    const x = 60 + (i % 3) * colW, y = ly + Math.floor(i / 3) * 18;
+    ctx.fillStyle = c; ctx.fillRect(x, y + 2, 10, 10);
+    const keys = codes.length > 4 ? keyLabel(codes[0]) + '~' + keyLabel(codes[codes.length - 1]) : codes.map(keyLabel).join(' ');
+    txt(ctx, `${keys}  ${T(name)}`, x + 15, y, { size: 10, color: '#e8dcc8' });
   });
   const tips = [
     '· 미션(주 목표)을 모두 완료하면 시작 지점의 출구 포탈이 열립니다.',
@@ -1020,8 +1059,54 @@ function drawHowto() {
     '· 스테이지 클리어 후 상점에서 장비를 구매·판매하세요.',
     '· 빨간 통은 폭발합니다! 근접 무기는 적 탄환을 튕겨냅니다.',
   ];
-  tips.forEach((s, i) => txt(ctx, s, 70, 330 + i * 20, { size: 11, color: '#d8ccb8' }));
-  if (button(VIEW_W / 2 - 80, VIEW_H - 72, 160, 28, '돌아가기')) Title.howto = false;
+  tips.forEach((s, i) => txt(ctx, s, 60, ly + 98 + i * 15, { size: 10, color: '#b8a894' }));
+  if (button(VIEW_W / 2 - 80, VIEW_H - 58, 160, 26, '돌아가기')) Title.howto = false;
+}
+
+// 키 설정: 줄을 누른 뒤 바꿀 키를 누름(ESC 취소)
+function keySettingRows() { return Object.keys(KEY_BINDS); }
+function updateKeySettings() {
+  if (UI.keyWait) {
+    if (kp('Escape')) { UI.keyWait = null; UI.keyMsg = ''; return; }
+    const code = Object.keys(Input.pressed).find(c => Input.pressed[c]);
+    if (!code) return;
+    const err = setKeyBind(UI.keyWait, code);
+    UI.keyMsg = err ? T(err) : T('{0}: {1} 키로 바꿨습니다', T(KEY_BINDS[UI.keyWait][0]), keyLabel(code));
+    SFX.play(err ? 'error' : 'click');
+    if (!err) UI.keyWait = null;
+    return;
+  }
+  const n = keySettingRows().length + 2;
+  if (kp(...KEYS.up)) { UI.keySel = (UI.keySel + n - 1) % n; SFX.play('click'); }
+  if (kp(...KEYS.down)) { UI.keySel = (UI.keySel + 1) % n; SFX.play('click'); }
+  if (kp('Enter', 'NumpadEnter')) keySettingAction(UI.keySel);
+  if (kp('Escape')) Title.keys = false;
+}
+function keySettingAction(i) {
+  const rows = keySettingRows();
+  SFX.play('click');
+  if (i < rows.length) { UI.keyWait = rows[i]; UI.keyMsg = ''; }
+  else if (i === rows.length) { resetKeyBinds(); UI.keyMsg = T('기본 키로 되돌렸습니다'); }
+  else Title.keys = false;
+}
+function drawKeySettings() {
+  const rows = keySettingRows(), w = 300, x = (VIEW_W - w) / 2, y0 = 120;
+  overlay(0.55);
+  panel(x - 20, y0 - 50, w + 40, (rows.length + 2) * 34 + 96, '#211815');
+  txt(ctx, '키 설정', VIEW_W / 2, y0 - 38, { size: 20, align: 'center', color: '#f0d890' });
+  txt(ctx, '줄을 누른 뒤 쓸 키(영문자)를 누르세요', VIEW_W / 2, y0 - 14, { size: 10, align: 'center', color: '#b8a894' });
+  rows.forEach((k, i) => {
+    const y = y0 + i * 34, wait = UI.keyWait === k;
+    if (inRect(x, y, w, 28)) UI.keySel = i;
+    const label = `${T(KEY_BINDS[k][0])}:  ${wait ? T('키를 누르세요 (ESC 취소)') : keyLabel(KEYS[k][0])}`;
+    if (button(x, y, w, 28, label, { hot: UI.keySel === i || wait, color: wait ? '#7a5a22' : '#5a4232', size: 12 })) keySettingAction(i);
+  });
+  const by = y0 + rows.length * 34;
+  if (inRect(x, by, w, 28)) UI.keySel = rows.length;
+  if (button(x, by, w, 28, '기본값으로 되돌리기', { hot: UI.keySel === rows.length, size: 12 })) keySettingAction(rows.length);
+  if (inRect(x, by + 34, w, 28)) UI.keySel = rows.length + 1;
+  if (button(x, by + 34, w, 28, '돌아가기', { hot: UI.keySel === rows.length + 1, color: '#7a2a3a', size: 12 })) keySettingAction(rows.length + 1);
+  if (UI.keyMsg) txt(ctx, UI.keyMsg, VIEW_W / 2, by + 74, { size: 11, align: 'center', color: '#ffe496' });
 }
 
 // ---------------- 화면: 인트로 / 일시정지 / 게임오버 / 클리어 / 엔딩 ----------------
