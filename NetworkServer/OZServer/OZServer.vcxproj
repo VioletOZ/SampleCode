@@ -248,6 +248,7 @@
     <ClInclude Include="Room\WebMatch.h" />
     <ClInclude Include="Raid\RaidAi.h" />
     <ClInclude Include="Raid\RaidCombat.h" />
+    <ClInclude Include="Raid\RaidSkill.h" />
     <ClInclude Include="Raid\RaidAttack.h" />
     <ClInclude Include="Raid\RaidData.h" />
     <ClInclude Include="Raid\RaidGame.h" />

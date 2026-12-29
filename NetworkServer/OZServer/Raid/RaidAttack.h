@@ -5,7 +5,7 @@
 #include "Raid/RaidRules.h"
 
 // 공격 종류. 1~3 = 이어 때리는 순서(rapid는 단계)
-constexpr uint32_t RAID_ATTACK_DASH = 4, RAID_ATTACK_CHARGE = 5;
+constexpr uint32_t RAID_ATTACK_DASH = 4, RAID_ATTACK_CHARGE = 5, RAID_ATTACK_SKILL = 6;   // 스킬 피해(RaidSkill)
 
 // 참가자의 공격 상태(명령 단위). 브라우저 예측과 같아야 함(Game/js/combat.js)
 struct RaidAttackState {

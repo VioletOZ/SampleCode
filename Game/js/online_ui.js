@@ -100,6 +100,8 @@ function updateRaid(dt) {
   G.time += dt;
   Raid.update(dt, STATE === 'play');
   updateBullets(dt);
+  updateSkills(dt);
+  updateWaves(dt);   // 스킬 그림(검기·떨어지는 것). 맞은 반응만 보이고 피해는 서버
   modeUpdate(dt);
   updateEffects(dt);
 }

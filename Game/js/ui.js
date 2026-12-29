@@ -448,7 +448,7 @@ function drawHUD() {
   const nW = p.bag.filter(it => it && it.slot === 'weapon').length;
   const nP = p.bag.reduce((a, it) => a + (it && it.slot === 'use' ? it.qty : 0), 0);
   txt(ctx, T('Q 교체({0})  {1} 물약({2})', nW, keyLabel(KEYS.potion[0]), nP), 62, wy + 23, { size: 10, color: '#d8ccb8' });
-  if (!G.raid && hasSkills(PLAYER)) drawSkillBar(8, wy - 30);
+  if (hasSkills(PLAYER)) drawSkillBar(8, wy - 30);
   if (G.mode !== 'stage' && G.allies.some(a => a.recruited)) { const h = isHolding(); txt(ctx, T(h ? '{0} 용병: 지키는 중' : '{0} 용병: 따라오는 중', keyLabel(KEYS.hold[0])), 206, wy - 23, { size: 10, color: h ? '#7cc4ff' : '#b8a894' }); }
   txt(ctx, G.raid ? 'ESC 메뉴' : G.mode === 'stage' ? 'I 인벤토리  ESC 메뉴' : 'I 인벤  U 유닛  ESC 메뉴', 62, wy + 37, { size: 10, color: '#8a90a0' });
 

@@ -1,5 +1,8 @@
 ﻿#include "stdafx.h"
 #include "Raid/RaidData.h"
+#include "Raid/RaidRules.h"
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
@@ -176,9 +179,104 @@ RaidData ParseRaidData(std::string_view text)
     return data;
 }
 
-RaidData LoadRaidData(const std::filesystem::path& path)
+namespace {
+uint32_t Steps(double seconds) { return static_cast<uint32_t>(std::lround(seconds * RAID_STEPS_PER_SEC)); }
+
+RaidSkillEvent ParseSkillEvent(const Struct& source)
+{
+    static const std::map<std::string, RaidSkillEventType> TYPES{ { "move", RaidSkillEventType::Move }, { "hit", RaidSkillEventType::Hit },
+        { "wave", RaidSkillEventType::Wave }, { "shoot", RaidSkillEventType::Shoot }, { "skyfall", RaidSkillEventType::Skyfall },
+        { "pull", RaidSkillEventType::Pull }, { "guard", RaidSkillEventType::Guard } };
+    RaidSkillEvent event;
+    const auto type = TYPES.find(Text(source, "type"));
+    event.type = type == TYPES.end() ? RaidSkillEventType::Visual : type->second;
+    event.at = Steps(NumberOr(source, "at", 0));
+    event.steps = Steps(NumberOr(source, "dur", 0));
+    const std::string dir = Text(source, "dir"), shape = Text(source, "shape"), center = Text(source, "center");
+    event.dir = dir == "target" ? RaidSkillDir::Target : dir == "back" ? RaidSkillDir::Back : RaidSkillDir::Aim;
+    event.shape = shape == "circle" ? RaidSkillShape::Circle : shape == "line" ? RaidSkillShape::Line : RaidSkillShape::Arc;
+    const Value* ahead = Find(source, "ahead");   // 뒤쪽이면 음수
+    event.ahead = ahead ? ahead->number_value() : 0;
+    // center가 없으면 ahead가 있을 때 앞쪽 한 곳, 없으면 주변(actions.js skyfall과 같음)
+    event.center = center == "self" ? RaidSkillCenter::Self : center == "ahead" ? RaidSkillCenter::Ahead : center == "screen" ? RaidSkillCenter::Screen
+                 : event.ahead > 0 ? RaidSkillCenter::Single : RaidSkillCenter::Self;
+    event.hit.damage = NumberOr(source, "dmg", 0);
+    event.hit.poise = NumberOr(source, "poise", 1);
+    event.hit.launch = Flag(source, "launch");
+    event.hit.pierce = Flag(source, "pierce") || event.type == RaidSkillEventType::Wave;
+    event.chill = Text(source, "elem") == "ice" ? RAID_SKILL_ICE_CHILL : 0;
+    event.flame = Text(source, "proj") == "flame";
+    event.speed = NumberOr(source, "speed", 0);
+    event.range = NumberOr(source, "range", 0);
+    event.arc = NumberOr(source, "arc", 0);
+    event.width = NumberOr(source, "width", 0);
+    event.radius = NumberOr(source, "radius", 0);
+    event.power = NumberOr(source, "power", 0);
+    event.spread = NumberOr(source, "spread", 0);
+    event.life = NumberOr(source, "life", 0);
+    event.explode = NumberOr(source, "explode", 0);
+    event.fall = NumberOr(source, "fall", 0);
+    event.every = NumberOr(source, "every", 0);
+    event.count = static_cast<int>(NumberOr(source, "count", 1));
+    event.hit.size = event.type == RaidSkillEventType::Wave ? 1 + std::max(0.0, event.width / 2 - 4) / 15 : PositiveOr(source, "size", 1);   // 판정 반지름 = 4 + (size-1)×15
+    if (event.count < 1 || event.count > 64) throw std::runtime_error("raid data: skill count must be 1 to 64");
+    if (event.type == RaidSkillEventType::Guard) {
+        const Value* counter = Find(source, "counter");
+        if (counter && counter->has_struct_value()) event.counter.push_back(ParseSkillEvent(counter->struct_value()));
+    }
+    return event;
+}
+
+RaidSkillData ParseSkill(const Struct& source)
+{
+    RaidSkillData skill;
+    skill.id = Text(source, "id");
+    skill.cooldown = Steps(Positive(source, "cd"));
+    skill.time = std::max<uint32_t>(1, Steps(Positive(source, "time")));
+    skill.cancel = Steps(Number(source, "cancel"));
+    const Value* iframe = Find(source, "iframe");
+    if (iframe && iframe->has_list_value() && iframe->list_value().values_size() == 2) {
+        skill.iframe_from = Steps(iframe->list_value().values(0).number_value());
+        skill.iframe_to = Steps(iframe->list_value().values(1).number_value());
+    }
+    const Value* events = Find(source, "events");
+    if (!events || !events->has_list_value()) throw std::runtime_error("raid data: skill '" + skill.id + "' needs events");
+    for (const Value& event : events->list_value().values()) skill.events.push_back(ParseSkillEvent(event.struct_value()));
+    std::stable_sort(skill.events.begin(), skill.events.end(), [](const RaidSkillEvent& a, const RaidSkillEvent& b) { return a.at < b.at; });
+    return skill;
+}
+}
+
+void ParseClassData(RaidData& data, std::string_view text)
+{
+    const size_t name = text.find("CLASS_DATA"), begin = text.find('{', name), end = text.rfind('}');   // 앞의 주석에도 중괄호가 있어 이름 뒤부터
+    if (name == std::string_view::npos || begin == std::string_view::npos || end == std::string_view::npos || end < begin) throw std::runtime_error("class data: no JSON object");
+    Struct root;
+    const auto status = google::protobuf::util::JsonStringToMessage(std::string(text.substr(begin, end - begin + 1)), &root);
+    if (!status.ok()) throw std::runtime_error("class data: " + std::string(status.message()));
+    for (size_t i = 0; i < std::size(RaidData::JOBS); ++i) {
+        const Struct& job = Object(root, RaidData::JOBS[i]);
+        RaidJobSkills& out = data.job_skills[i];
+        const Value* skills = Find(job, "skills");
+        if (skills && skills->has_list_value()) for (const Value& skill : skills->list_value().values()) out.skills.push_back(ParseSkill(skill.struct_value()));
+        if (out.skills.size() >= RaidJobSkills::ULTIMATE_CODE) throw std::runtime_error("class data: too many skills");
+        const Value* ultimate = Find(job, "ultimate");
+        if (ultimate && ultimate->has_struct_value()) out.ultimate.push_back(ParseSkill(ultimate->struct_value()));
+    }
+}
+
+namespace {
+std::string ReadFile(const std::filesystem::path& path)
 {
     std::ifstream file(path, std::ios::binary);
     if (!file) throw std::runtime_error("raid data: cannot open " + path.string());
-    return ParseRaidData(std::string(std::istreambuf_iterator<char>(file), {}));
+    return std::string(std::istreambuf_iterator<char>(file), {});
+}
+}
+
+RaidData LoadRaidData(const std::filesystem::path& path)
+{
+    RaidData data = ParseRaidData(ReadFile(path));
+    ParseClassData(data, ReadFile(path.parent_path() / "classes.js"));
+    return data;
 }

@@ -1002,6 +1002,47 @@ window.PROTO_JSON =
             "dashBuffer": {
               "type": "uint32",
               "id": 11
+            },
+            "skill": {
+              "type": "RaidSkillState",
+              "id": 12
+            }
+          }
+        },
+        "RaidSkillState": {
+          "fields": {
+            "code": {
+              "type": "uint32",
+              "id": 1
+            },
+            "step": {
+              "type": "uint32",
+              "id": 2
+            },
+            "next": {
+              "type": "uint32",
+              "id": 3
+            },
+            "moveX": {
+              "type": "double",
+              "id": 4
+            },
+            "moveY": {
+              "type": "double",
+              "id": 5
+            },
+            "moveLeft": {
+              "type": "uint32",
+              "id": 6
+            },
+            "cooldowns": {
+              "rule": "repeated",
+              "type": "uint32",
+              "id": 7
+            },
+            "angle": {
+              "type": "double",
+              "id": 8
             }
           }
         },
@@ -1101,7 +1142,8 @@ window.PROTO_JSON =
             "RAID_ENEMY_DIED": 3,
             "RAID_PLAYER_HIT": 4,
             "RAID_PLAYER_DOWN": 5,
-            "RAID_PLAYER_REVIVED": 6
+            "RAID_PLAYER_REVIVED": 6,
+            "RAID_SKILL": 7
           }
         },
         "RaidEvent": {

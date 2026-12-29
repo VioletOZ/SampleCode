@@ -106,6 +106,9 @@ extern RaidSelfDefaultTypeInternal _RaidSelf_default_instance_;
 class RaidShot;
 struct RaidShotDefaultTypeInternal;
 extern RaidShotDefaultTypeInternal _RaidShot_default_instance_;
+class RaidSkillState;
+struct RaidSkillStateDefaultTypeInternal;
+extern RaidSkillStateDefaultTypeInternal _RaidSkillState_default_instance_;
 class S_GameFinish;
 struct S_GameFinishDefaultTypeInternal;
 extern S_GameFinishDefaultTypeInternal _S_GameFinish_default_instance_;
@@ -215,6 +218,7 @@ enum RaidEventType : int {
   RAID_PLAYER_HIT = 4,
   RAID_PLAYER_DOWN = 5,
   RAID_PLAYER_REVIVED = 6,
+  RAID_SKILL = 7,
   RaidEventType_INT_MIN_SENTINEL_DO_NOT_USE_ =
       std::numeric_limits<::int32_t>::min(),
   RaidEventType_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -224,8 +228,8 @@ enum RaidEventType : int {
 bool RaidEventType_IsValid(int value);
 extern const uint32_t RaidEventType_internal_data_[];
 constexpr RaidEventType RaidEventType_MIN = static_cast<RaidEventType>(0);
-constexpr RaidEventType RaidEventType_MAX = static_cast<RaidEventType>(6);
-constexpr int RaidEventType_ARRAYSIZE = 6 + 1;
+constexpr RaidEventType RaidEventType_MAX = static_cast<RaidEventType>(7);
+constexpr int RaidEventType_ARRAYSIZE = 7 + 1;
 const ::google::protobuf::EnumDescriptor*
 RaidEventType_descriptor();
 template <typename T>
@@ -238,7 +242,7 @@ const std::string& RaidEventType_Name(T value) {
 template <>
 inline const std::string& RaidEventType_Name(RaidEventType value) {
   return ::google::protobuf::internal::NameOfDenseEnum<RaidEventType_descriptor,
-                                                 0, 6>(
+                                                 0, 7>(
       static_cast<int>(value));
 }
 inline bool RaidEventType_Parse(absl::string_view name, RaidEventType* value) {
@@ -1249,6 +1253,289 @@ class S_GameFinish final : public ::google::protobuf::Message
 };
 // -------------------------------------------------------------------
 
+class RaidSkillState final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:protobuf.RaidSkillState) */ {
+ public:
+  inline RaidSkillState() : RaidSkillState(nullptr) {}
+  ~RaidSkillState() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(RaidSkillState* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(RaidSkillState));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR RaidSkillState(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline RaidSkillState(const RaidSkillState& from) : RaidSkillState(nullptr, from) {}
+  inline RaidSkillState(RaidSkillState&& from) noexcept
+      : RaidSkillState(nullptr, std::move(from)) {}
+  inline RaidSkillState& operator=(const RaidSkillState& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline RaidSkillState& operator=(RaidSkillState&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const RaidSkillState& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const RaidSkillState* internal_default_instance() {
+    return reinterpret_cast<const RaidSkillState*>(
+        &_RaidSkillState_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 20;
+  friend void swap(RaidSkillState& a, RaidSkillState& b) { a.Swap(&b); }
+  inline void Swap(RaidSkillState* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(RaidSkillState* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  RaidSkillState* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<RaidSkillState>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const RaidSkillState& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const RaidSkillState& from) { RaidSkillState::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(RaidSkillState* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "protobuf.RaidSkillState"; }
+
+ protected:
+  explicit RaidSkillState(::google::protobuf::Arena* arena);
+  RaidSkillState(::google::protobuf::Arena* arena, const RaidSkillState& from);
+  RaidSkillState(::google::protobuf::Arena* arena, RaidSkillState&& from) noexcept
+      : RaidSkillState(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kCooldownsFieldNumber = 7,
+    kCodeFieldNumber = 1,
+    kStepFieldNumber = 2,
+    kMoveXFieldNumber = 4,
+    kNextFieldNumber = 3,
+    kMoveLeftFieldNumber = 6,
+    kMoveYFieldNumber = 5,
+    kAngleFieldNumber = 8,
+  };
+  // repeated uint32 cooldowns = 7;
+  int cooldowns_size() const;
+  private:
+  int _internal_cooldowns_size() const;
+
+  public:
+  void clear_cooldowns() ;
+  ::uint32_t cooldowns(int index) const;
+  void set_cooldowns(int index, ::uint32_t value);
+  void add_cooldowns(::uint32_t value);
+  const ::google::protobuf::RepeatedField<::uint32_t>& cooldowns() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* mutable_cooldowns();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_cooldowns() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* _internal_mutable_cooldowns();
+
+  public:
+  // uint32 code = 1;
+  void clear_code() ;
+  ::uint32_t code() const;
+  void set_code(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_code() const;
+  void _internal_set_code(::uint32_t value);
+
+  public:
+  // uint32 step = 2;
+  void clear_step() ;
+  ::uint32_t step() const;
+  void set_step(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_step() const;
+  void _internal_set_step(::uint32_t value);
+
+  public:
+  // double move_x = 4;
+  void clear_move_x() ;
+  double move_x() const;
+  void set_move_x(double value);
+
+  private:
+  double _internal_move_x() const;
+  void _internal_set_move_x(double value);
+
+  public:
+  // uint32 next = 3;
+  void clear_next() ;
+  ::uint32_t next() const;
+  void set_next(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_next() const;
+  void _internal_set_next(::uint32_t value);
+
+  public:
+  // uint32 move_left = 6;
+  void clear_move_left() ;
+  ::uint32_t move_left() const;
+  void set_move_left(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_move_left() const;
+  void _internal_set_move_left(::uint32_t value);
+
+  public:
+  // double move_y = 5;
+  void clear_move_y() ;
+  double move_y() const;
+  void set_move_y(double value);
+
+  private:
+  double _internal_move_y() const;
+  void _internal_set_move_y(double value);
+
+  public:
+  // double angle = 8;
+  void clear_angle() ;
+  double angle() const;
+  void set_angle(double value);
+
+  private:
+  double _internal_angle() const;
+  void _internal_set_angle(double value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:protobuf.RaidSkillState)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      3, 8, 0,
+      0, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const RaidSkillState& from_msg);
+    ::google::protobuf::RepeatedField<::uint32_t> cooldowns_;
+    ::google::protobuf::internal::CachedSize _cooldowns_cached_byte_size_;
+    ::uint32_t code_;
+    ::uint32_t step_;
+    double move_x_;
+    ::uint32_t next_;
+    ::uint32_t move_left_;
+    double move_y_;
+    double angle_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_GamePacket_2eproto;
+};
+// -------------------------------------------------------------------
+
 class RaidShot final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:protobuf.RaidShot) */ {
  public:
@@ -1308,7 +1595,7 @@ class RaidShot final : public ::google::protobuf::Message
     return reinterpret_cast<const RaidShot*>(
         &_RaidShot_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 21;
+  static constexpr int kIndexInFileMessages = 22;
   friend void swap(RaidShot& a, RaidShot& b) { a.Swap(&b); }
   inline void Swap(RaidShot* other) {
     if (other == this) return;
@@ -1928,7 +2215,7 @@ class RaidEvent final : public ::google::protobuf::Message
     return reinterpret_cast<const RaidEvent*>(
         &_RaidEvent_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 22;
+  static constexpr int kIndexInFileMessages = 23;
   friend void swap(RaidEvent& a, RaidEvent& b) { a.Swap(&b); }
   inline void Swap(RaidEvent* other) {
     if (other == this) return;
@@ -2220,7 +2507,7 @@ class RaidEnemy final : public ::google::protobuf::Message
     return reinterpret_cast<const RaidEnemy*>(
         &_RaidEnemy_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 20;
+  static constexpr int kIndexInFileMessages = 21;
   friend void swap(RaidEnemy& a, RaidEnemy& b) { a.Swap(&b); }
   inline void Swap(RaidEnemy* other) {
     if (other == this) return;
@@ -2536,7 +2823,7 @@ class RaidCoop final : public ::google::protobuf::Message
     return reinterpret_cast<const RaidCoop*>(
         &_RaidCoop_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 23;
+  static constexpr int kIndexInFileMessages = 24;
   friend void swap(RaidCoop& a, RaidCoop& b) { a.Swap(&b); }
   inline void Swap(RaidCoop* other) {
     if (other == this) return;
@@ -5837,6 +6124,7 @@ class RaidSelf final : public ::google::protobuf::Message
   // accessors -------------------------------------------------------
   enum : int {
     kAttackFieldNumber = 10,
+    kSkillFieldNumber = 12,
     kPlayerIdFieldNumber = 1,
     kAckSeqFieldNumber = 2,
     kXFieldNumber = 3,
@@ -5861,6 +6149,21 @@ class RaidSelf final : public ::google::protobuf::Message
   private:
   const ::protobuf::RaidAttack& _internal_attack() const;
   ::protobuf::RaidAttack* _internal_mutable_attack();
+
+  public:
+  // .protobuf.RaidSkillState skill = 12;
+  bool has_skill() const;
+  void clear_skill() ;
+  const ::protobuf::RaidSkillState& skill() const;
+  PROTOBUF_NODISCARD ::protobuf::RaidSkillState* release_skill();
+  ::protobuf::RaidSkillState* mutable_skill();
+  void set_allocated_skill(::protobuf::RaidSkillState* value);
+  void unsafe_arena_set_allocated_skill(::protobuf::RaidSkillState* value);
+  ::protobuf::RaidSkillState* unsafe_arena_release_skill();
+
+  private:
+  const ::protobuf::RaidSkillState& _internal_skill() const;
+  ::protobuf::RaidSkillState* _internal_mutable_skill();
 
   public:
   // uint32 player_id = 1;
@@ -5968,7 +6271,7 @@ class RaidSelf final : public ::google::protobuf::Message
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      4, 11, 1,
+      4, 12, 2,
       0, 2>
       _table_;
 
@@ -5989,6 +6292,7 @@ class RaidSelf final : public ::google::protobuf::Message
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::protobuf::RaidAttack* attack_;
+    ::protobuf::RaidSkillState* skill_;
     ::uint32_t player_id_;
     ::uint32_t ack_seq_;
     double x_;
@@ -6065,7 +6369,7 @@ class S_GameWorld final : public ::google::protobuf::Message
     return reinterpret_cast<const S_GameWorld*>(
         &_S_GameWorld_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 24;
+  static constexpr int kIndexInFileMessages = 25;
   friend void swap(S_GameWorld& a, S_GameWorld& b) { a.Swap(&b); }
   inline void Swap(S_GameWorld* other) {
     if (other == this) return;
@@ -8779,6 +9083,305 @@ inline ::uint32_t RaidSelf::_internal_dash_buffer() const {
 inline void RaidSelf::_internal_set_dash_buffer(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.dash_buffer_ = value;
+}
+
+// .protobuf.RaidSkillState skill = 12;
+inline bool RaidSelf::has_skill() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000002u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.skill_ != nullptr);
+  return value;
+}
+inline void RaidSelf::clear_skill() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.skill_ != nullptr) _impl_.skill_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+inline const ::protobuf::RaidSkillState& RaidSelf::_internal_skill() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::protobuf::RaidSkillState* p = _impl_.skill_;
+  return p != nullptr ? *p : reinterpret_cast<const ::protobuf::RaidSkillState&>(::protobuf::_RaidSkillState_default_instance_);
+}
+inline const ::protobuf::RaidSkillState& RaidSelf::skill() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSelf.skill)
+  return _internal_skill();
+}
+inline void RaidSelf::unsafe_arena_set_allocated_skill(::protobuf::RaidSkillState* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.skill_);
+  }
+  _impl_.skill_ = reinterpret_cast<::protobuf::RaidSkillState*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000002u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000002u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:protobuf.RaidSelf.skill)
+}
+inline ::protobuf::RaidSkillState* RaidSelf::release_skill() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  _impl_._has_bits_[0] &= ~0x00000002u;
+  ::protobuf::RaidSkillState* released = _impl_.skill_;
+  _impl_.skill_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::protobuf::RaidSkillState* RaidSelf::unsafe_arena_release_skill() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:protobuf.RaidSelf.skill)
+
+  _impl_._has_bits_[0] &= ~0x00000002u;
+  ::protobuf::RaidSkillState* temp = _impl_.skill_;
+  _impl_.skill_ = nullptr;
+  return temp;
+}
+inline ::protobuf::RaidSkillState* RaidSelf::_internal_mutable_skill() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.skill_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::protobuf::RaidSkillState>(GetArena());
+    _impl_.skill_ = reinterpret_cast<::protobuf::RaidSkillState*>(p);
+  }
+  return _impl_.skill_;
+}
+inline ::protobuf::RaidSkillState* RaidSelf::mutable_skill() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  _impl_._has_bits_[0] |= 0x00000002u;
+  ::protobuf::RaidSkillState* _msg = _internal_mutable_skill();
+  // @@protoc_insertion_point(field_mutable:protobuf.RaidSelf.skill)
+  return _msg;
+}
+inline void RaidSelf::set_allocated_skill(::protobuf::RaidSkillState* value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete (_impl_.skill_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = (value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000002u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000002u;
+  }
+
+  _impl_.skill_ = reinterpret_cast<::protobuf::RaidSkillState*>(value);
+  // @@protoc_insertion_point(field_set_allocated:protobuf.RaidSelf.skill)
+}
+
+// -------------------------------------------------------------------
+
+// RaidSkillState
+
+// uint32 code = 1;
+inline void RaidSkillState::clear_code() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.code_ = 0u;
+}
+inline ::uint32_t RaidSkillState::code() const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSkillState.code)
+  return _internal_code();
+}
+inline void RaidSkillState::set_code(::uint32_t value) {
+  _internal_set_code(value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidSkillState.code)
+}
+inline ::uint32_t RaidSkillState::_internal_code() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.code_;
+}
+inline void RaidSkillState::_internal_set_code(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.code_ = value;
+}
+
+// uint32 step = 2;
+inline void RaidSkillState::clear_step() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.step_ = 0u;
+}
+inline ::uint32_t RaidSkillState::step() const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSkillState.step)
+  return _internal_step();
+}
+inline void RaidSkillState::set_step(::uint32_t value) {
+  _internal_set_step(value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidSkillState.step)
+}
+inline ::uint32_t RaidSkillState::_internal_step() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.step_;
+}
+inline void RaidSkillState::_internal_set_step(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.step_ = value;
+}
+
+// uint32 next = 3;
+inline void RaidSkillState::clear_next() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.next_ = 0u;
+}
+inline ::uint32_t RaidSkillState::next() const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSkillState.next)
+  return _internal_next();
+}
+inline void RaidSkillState::set_next(::uint32_t value) {
+  _internal_set_next(value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidSkillState.next)
+}
+inline ::uint32_t RaidSkillState::_internal_next() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.next_;
+}
+inline void RaidSkillState::_internal_set_next(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.next_ = value;
+}
+
+// double move_x = 4;
+inline void RaidSkillState::clear_move_x() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.move_x_ = 0;
+}
+inline double RaidSkillState::move_x() const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSkillState.move_x)
+  return _internal_move_x();
+}
+inline void RaidSkillState::set_move_x(double value) {
+  _internal_set_move_x(value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidSkillState.move_x)
+}
+inline double RaidSkillState::_internal_move_x() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.move_x_;
+}
+inline void RaidSkillState::_internal_set_move_x(double value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.move_x_ = value;
+}
+
+// double move_y = 5;
+inline void RaidSkillState::clear_move_y() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.move_y_ = 0;
+}
+inline double RaidSkillState::move_y() const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSkillState.move_y)
+  return _internal_move_y();
+}
+inline void RaidSkillState::set_move_y(double value) {
+  _internal_set_move_y(value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidSkillState.move_y)
+}
+inline double RaidSkillState::_internal_move_y() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.move_y_;
+}
+inline void RaidSkillState::_internal_set_move_y(double value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.move_y_ = value;
+}
+
+// uint32 move_left = 6;
+inline void RaidSkillState::clear_move_left() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.move_left_ = 0u;
+}
+inline ::uint32_t RaidSkillState::move_left() const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSkillState.move_left)
+  return _internal_move_left();
+}
+inline void RaidSkillState::set_move_left(::uint32_t value) {
+  _internal_set_move_left(value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidSkillState.move_left)
+}
+inline ::uint32_t RaidSkillState::_internal_move_left() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.move_left_;
+}
+inline void RaidSkillState::_internal_set_move_left(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.move_left_ = value;
+}
+
+// repeated uint32 cooldowns = 7;
+inline int RaidSkillState::_internal_cooldowns_size() const {
+  return _internal_cooldowns().size();
+}
+inline int RaidSkillState::cooldowns_size() const {
+  return _internal_cooldowns_size();
+}
+inline void RaidSkillState::clear_cooldowns() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cooldowns_.Clear();
+}
+inline ::uint32_t RaidSkillState::cooldowns(int index) const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSkillState.cooldowns)
+  return _internal_cooldowns().Get(index);
+}
+inline void RaidSkillState::set_cooldowns(int index, ::uint32_t value) {
+  _internal_mutable_cooldowns()->Set(index, value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidSkillState.cooldowns)
+}
+inline void RaidSkillState::add_cooldowns(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_cooldowns()->Add(value);
+  // @@protoc_insertion_point(field_add:protobuf.RaidSkillState.cooldowns)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& RaidSkillState::cooldowns() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:protobuf.RaidSkillState.cooldowns)
+  return _internal_cooldowns();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* RaidSkillState::mutable_cooldowns()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_list:protobuf.RaidSkillState.cooldowns)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_cooldowns();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+RaidSkillState::_internal_cooldowns() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.cooldowns_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* RaidSkillState::_internal_mutable_cooldowns() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.cooldowns_;
+}
+
+// double angle = 8;
+inline void RaidSkillState::clear_angle() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.angle_ = 0;
+}
+inline double RaidSkillState::angle() const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidSkillState.angle)
+  return _internal_angle();
+}
+inline void RaidSkillState::set_angle(double value) {
+  _internal_set_angle(value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidSkillState.angle)
+}
+inline double RaidSkillState::_internal_angle() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.angle_;
+}
+inline void RaidSkillState::_internal_set_angle(double value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.angle_ = value;
 }
 
 // -------------------------------------------------------------------

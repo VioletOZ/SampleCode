@@ -114,7 +114,7 @@ message S_GameSnapshot {
 // ---- 웹게임 같은 맵 플레이(계산은 서버, Raid/RaidGame.h) ----
 // 입력(GAME_INPUT): 1/30초 단위 명령을 번호 순으로. 위치는 보내지 않음(서버가 같은 규칙으로 계산)
 // 명령 비트: 0~1 = 가로(0 왼쪽, 1 정지, 2 오른쪽), 2~3 = 세로(0 위, 1 정지, 2 아래), 4 = 대쉬, 5 = 공격(누르고 있는 동안), 6 = 무기 교체,
-// 7~15 = 조준(0 = 바라보는 쪽, 1~256 = 오른쪽부터 시계 방향으로 1/256바퀴씩)
+// 7~15 = 조준(0 = 바라보는 쪽, 1~256 = 오른쪽부터 시계 방향으로 1/256바퀴씩), 16~19 = 스킬(0 없음, 1~7 직업 스킬 순서 + 1, 8 필살기)
 message C_GameInput {
 	uint32 first_seq = 1;			// commands[0]의 번호(1부터 1씩 증가)
 	repeated uint32 commands = 2;
@@ -167,6 +167,19 @@ message RaidSelf {
 	bool down = 9;
 	RaidAttack attack = 10;
 	uint32 dash_buffer = 11;		// 먼저 누른 대쉬가 남아 있는 명령 수
+	RaidSkillState skill = 12;
+}
+
+// 내 스킬 상태(예측을 서버에 맞춤). 단위는 명령(1/30초)
+message RaidSkillState {
+	uint32 code = 1;				// 0 = 쓰는 중 아님, 1~7 = 직업 스킬 순서 + 1, 8 = 필살기
+	uint32 step = 2;				// 시작 뒤 지난 명령 수
+	uint32 next = 3;				// 다음에 실행할 이벤트 순서
+	double move_x = 4;				// 스킬 이동 속도(초당 픽셀)
+	double move_y = 5;
+	uint32 move_left = 6;			// 남은 이동 명령 수
+	repeated uint32 cooldowns = 7;	// [code - 1] 남은 대기(명령 수), 8개
+	double angle = 8;				// 시작할 때 조준
 }
 
 enum RaidEnemyAction {
@@ -210,6 +223,7 @@ enum RaidEventType {
 	RAID_PLAYER_HIT = 4;			// target_id 참가자, value 피해
 	RAID_PLAYER_DOWN = 5;
 	RAID_PLAYER_REVIVED = 6;
+	RAID_SKILL = 7;					// 참가자 스킬 시작: source_id, kind = 스킬 code(1~8), angle, x·y. 피해는 RAID_ENEMY_HIT(kind 6)
 }
 
 message RaidEvent {
@@ -221,7 +235,7 @@ message RaidEvent {
 	float angle = 6;
 	float x = 7;
 	float y = 8;
-	uint32 kind = 9;				// 1~3 = 이어 때리는 순서, 4 = 대쉬 베기, 5 = 모으기
+	uint32 kind = 9;				// 1~3 = 이어 때리는 순서, 4 = 대쉬 베기, 5 = 모으기, 6 = 스킬(RAID_SKILL은 스킬 code)
 }
 
 // 협동 방: 수호석과 웨이브(바뀔 때와 full일 때만)

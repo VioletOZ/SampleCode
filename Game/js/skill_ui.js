@@ -26,7 +26,7 @@ function drawSkillBar(x, y) {
     drawSkillIcon(sk, sx, y, s, sk ? skillCd(p, sk.id) : 0);
     txt(ctx, keyLabel(code), sx + 3, y + 1, { size: 8, color: '#ffffff' });
   });
-  txt(ctx, 'O 스킬', x + slots.length * (s + 4) + 10, y + 8, { size: 9, color: '#8a90a0' });
+  if (!G.raid) txt(ctx, 'O 스킬', x + slots.length * (s + 4) + 10, y + 8, { size: 9, color: '#8a90a0' });
 }
 
 function drawSkillWindow() {

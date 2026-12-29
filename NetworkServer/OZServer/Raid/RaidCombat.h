@@ -37,6 +37,7 @@ public:
     void DamageMember(uint32_t member_id, RaidMember& member, double damage)
     {
         if (!CanBeHit(member)) return;
+        if (member.skill.guard) { member.skill.guard_hit = true; return; }   // 반격 자세: 피해 없이 다음 명령에서 반격(RaidSkill)
         const double real = std::max(1.0, std::round(damage * _state.data.enemy_damage));
         member.hp = std::max(0.0, member.hp - real);
         member.invulnerable = RAID_HIT_INVULNERABLE;
@@ -49,14 +50,35 @@ public:
         member.moving = false;
         member.dash_steps = member.dash_buffer = 0;
         member.attack = {};
+        member.skill = {};
         member.revive = 0;
         _state.AddEvent(protobuf::RAID_PLAYER_DOWN, member.x, member.y).set_target_id(member_id);
     }
 
+    // 스킬 판정 1번(RaidSkill): 피해 = 무기 1타 × 발 수 × 배율(Game/js/actions.js skillHit)
+    void StrikeEnemy(uint32_t member_id, RaidEnemy& enemy, const RaidWeaponData& weapon, const RaidSkillEvent& skill, double push_x, double push_y)
+    {
+        Strike(member_id, enemy, weapon, RAID_ATTACK_SKILL, skill.hit, skill.chill, SkillDamage(weapon, skill), push_x, push_y);
+    }
+    // 스킬 탄(발사·검기). 판정·피해 성질은 skill
+    void AddSkillShot(uint32_t member_id, const RaidMember& member, const RaidWeaponData& weapon, const RaidSkillEvent& skill, double angle, double speed, double life)
+    {
+        _state.player_shots.push_back({ member_id, &weapon, member.x + std::cos(angle) * 10, member.y + std::sin(angle) * 10,
+                                        std::cos(angle) * speed, std::sin(angle) * speed, life, RAID_ATTACK_SKILL, {}, &skill });
+    }
+    static double SkillDamage(const RaidWeaponData& weapon, const RaidSkillEvent& skill) { return weapon.damage * weapon.count * skill.hit.damage; }
+
 private:
-    static bool CanBeHit(const RaidMember& member) { return !member.down && member.invulnerable <= 0 && member.dash_steps == 0; }
-    const RaidHitData& ShotHit(const RaidPlayerShot& shot) const { return HitOf(_state.data.combat, *shot.weapon, shot.kind); }
-    double ShotDamage(const RaidPlayerShot& shot) const { return shot.weapon->damage * ShotHit(shot).damage; }
+    static bool CanBeHit(const RaidMember& member) { return !member.down && member.invulnerable <= 0 && member.dash_steps == 0 && !member.skill.Invulnerable(); }
+    const RaidHitData& ShotHit(const RaidPlayerShot& shot) const { return shot.skill ? shot.skill->hit : HitOf(_state.data.combat, *shot.weapon, shot.kind); }
+    double ShotDamage(const RaidPlayerShot& shot) const { return shot.skill ? SkillDamage(*shot.weapon, *shot.skill) : shot.weapon->damage * ShotHit(shot).damage; }
+    static double ShotExplode(const RaidPlayerShot& shot) { return shot.skill ? shot.skill->explode : shot.weapon->explode; }
+    static bool ShotFlame(const RaidPlayerShot& shot) { return shot.skill ? shot.skill->flame : shot.weapon->flame; }
+    double ShotChill(const RaidPlayerShot& shot) const { return shot.skill ? shot.skill->chill : shot.weapon->chill; }
+    void HitByShot(const RaidPlayerShot& shot, RaidEnemy& enemy, double damage, double push_x, double push_y)
+    {
+        Strike(shot.owner, enemy, *shot.weapon, shot.kind, ShotHit(shot), ShotChill(shot), damage, push_x, push_y);
+    }
     static double AngleGap(double a, double b) { return std::abs(std::remainder(a - b, 2 * std::numbers::pi)); }
     static double DistanceSquared(double ax, double ay, double bx, double by) { return (ax - bx) * (ax - bx) + (ay - by) * (ay - by); }
 
@@ -100,7 +122,11 @@ private:
 
     void DamageEnemy(uint32_t member_id, RaidEnemy& enemy, const RaidWeaponData& weapon, uint32_t kind, double damage, double push_x, double push_y)
     {
-        const RaidHitData& hit = HitOf(_state.data.combat, weapon, kind);
+        Strike(member_id, enemy, weapon, kind, HitOf(_state.data.combat, weapon, kind), weapon.chill, damage, push_x, push_y);
+    }
+
+    void Strike(uint32_t member_id, RaidEnemy& enemy, const RaidWeaponData& weapon, uint32_t kind, const RaidHitData& hit, double chill, double damage, double push_x, double push_y)
+    {
         const bool boss = enemy.data->ai == RaidAiType::Boss;
         if (boss && enemy.stun > 0) damage *= _state.data.combat.boss_stun_damage;
         const double real = std::max(1.0, std::round(damage - enemy.data->defense));
@@ -110,7 +136,7 @@ private:
             enemy.push_x += push_x / length * push;
             enemy.push_y += push_y / length * push;
         }
-        enemy.chill = std::max(enemy.chill, weapon.chill);
+        enemy.chill = std::max(enemy.chill, chill);
         AddPoise(enemy, weapon.poise * hit.poise, hit.launch);
         protobuf::RaidEvent& event = _state.AddEvent(protobuf::RAID_ENEMY_HIT, enemy.x, enemy.y);
         event.set_source_id(member_id);
@@ -144,8 +170,8 @@ private:
     void Explode(const RaidPlayerShot& shot, double x, double y)
     {
         for (RaidEnemy& enemy : _state.enemies) {
-            const double distance = std::hypot(enemy.x - x, enemy.y - y), reach = shot.weapon->explode * ShotHit(shot).size + enemy.data->radius;
-            if (enemy.hp > 0 && distance < reach) DamageEnemy(shot.owner, enemy, *shot.weapon, shot.kind, ShotDamage(shot) * (1 - 0.5 * distance / reach), enemy.x - x, enemy.y - y);
+            const double distance = std::hypot(enemy.x - x, enemy.y - y), reach = ShotExplode(shot) * ShotHit(shot).size + enemy.data->radius;
+            if (enemy.hp > 0 && distance < reach) HitByShot(shot, enemy, ShotDamage(shot) * (1 - 0.5 * distance / reach), enemy.x - x, enemy.y - y);
         }
     }
 
@@ -155,7 +181,7 @@ private:
         for (RaidPlayerShot& shot : _state.player_shots) {
             const int steps = std::max(1, static_cast<int>(std::ceil(std::hypot(shot.vx, shot.vy) * dt / 8)));
             for (int i = 0; i < steps && shot.life > 0; ++i) StepPlayerShot(shot, dt / steps);
-            if (!shot.weapon->flame) continue;
+            if (!ShotFlame(shot)) continue;
             const double slow = std::pow(0.15, dt);
             shot.vx *= slow;
             shot.vy *= slow;
@@ -175,19 +201,20 @@ private:
             shot.life = 0;
         }
         else if (RaidEnemy* enemy = FindHit(shot)) {
-            if (shot.weapon->explode > 0) shot.life = 0;
+            if (ShotExplode(shot) > 0) shot.life = 0;
             else {
-                DamageEnemy(shot.owner, *enemy, *shot.weapon, shot.kind, ShotDamage(shot), shot.vx, shot.vy);
+                HitByShot(shot, *enemy, ShotDamage(shot), shot.vx, shot.vy);
                 shot.hit.push_back(enemy->id);
-                if (!shot.weapon->pierce && !ShotHit(shot).pierce) shot.life = 0;
+                const bool pierce = ShotHit(shot).pierce || (!shot.skill && shot.weapon->pierce);
+                if (!pierce) shot.life = 0;
             }
         }
-        if (shot.life <= 0 && shot.weapon->explode > 0) Explode(shot, shot.x, shot.y);
+        if (shot.life <= 0 && ShotExplode(shot) > 0) Explode(shot, shot.x, shot.y);
     }
 
     RaidEnemy* FindHit(const RaidPlayerShot& shot)
     {
-        const double radius = std::max(2.0, (shot.weapon->flame ? 8 : 4) + (ShotHit(shot).size - 1) * 15);
+        const double radius = std::max(2.0, (ShotFlame(shot) ? 8 : 4) + (ShotHit(shot).size - 1) * 15);
         for (RaidEnemy& enemy : _state.enemies) {
             const double reach = enemy.data->radius + radius;
             if (enemy.hp <= 0 || DistanceSquared(shot.x, shot.y, enemy.x, enemy.y) >= reach * reach) continue;

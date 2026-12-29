@@ -194,6 +194,65 @@ TEST(RaidData, ReadsTheFileUsedByTheBrowser)
     EXPECT_EQ(data.enemies.at("cultist").ai, RaidAiType::Caster);
 }
 
+TEST(RaidData, ReadsTheBrowserClassSkills)
+{
+    const RaidData data = LoadRaidData("../../Game/data/raid.js");
+    EXPECT_EQ(data.job_skills[protobuf::JOB_SWORDSMAN].skills.size(), 7u);
+    EXPECT_NE(data.job_skills[protobuf::JOB_MAGE].Find(RaidJobSkills::ULTIMATE_CODE), nullptr);
+    EXPECT_EQ(data.job_skills[protobuf::JOB_ARCHER].Find(9), nullptr);
+}
+
+static RaidData SkillData()
+{
+    RaidData data = TestData();
+    ParseClassData(data, R"(// {주석}
+const CLASS_DATA = {
+  "swordsman": {"skills": [
+    {"id": "spin", "cd": 1, "time": 0.2, "cancel": 0.1, "iframe": [0, 0.2], "events": [{"at": 0, "type": "hit", "shape": "circle", "range": 60, "dmg": 2}]},
+    {"id": "guard", "cd": 1, "time": 0.5, "cancel": 0.5, "events": [{"at": 0, "type": "guard", "dur": 0.5, "counter": {"type": "hit", "shape": "circle", "range": 60, "dmg": 3}}]}
+  ]},
+  "archer": {}, "mage": {}
+};)");
+    return data;
+}
+
+TEST(RaidGame, ServerRunsSkillWithCooldownAndInvulnerability)
+{
+    const RaidData data = SkillData();
+    RaidGame game(data, protobuf::ROOM_COOP, 7);
+    game.AddPlayer(1, "a", T0);
+    RaidEnemy& enemy = PlaceEnemy(game, 1, "knight", 40);
+    enemy.speed = 0;
+    const RaidWeaponData& weapon = *game.GetState().members.at(1).weapons[0];
+    constexpr uint32_t SKILL1 = 1u << 16;
+    EXPECT_EQ(game.ApplyInput(1, Input(1, { IDLE | SKILL1 }), T0), protobuf::OK);
+    EXPECT_DOUBLE_EQ(enemy.hp, 500 - weapon.damage * weapon.count * 2);
+    EXPECT_TRUE(game.GetState().members.at(1).skill.Invulnerable());
+    EXPECT_EQ(CountEvents(World(game, 1), protobuf::RAID_SKILL), 1);
+    EXPECT_EQ(game.ApplyInput(1, Input(2, { IDLE, IDLE, IDLE, IDLE, IDLE, IDLE, IDLE | SKILL1 }), T0), protobuf::OK);   // 대기 중: 다시 안 나감
+    EXPECT_DOUBLE_EQ(enemy.hp, 500 - weapon.damage * weapon.count * 2);
+    EXPECT_FALSE(game.GetState().members.at(1).skill.Active());
+    EXPECT_EQ(game.ApplyInput(1, Input(9, { IDLE | (9u << 16) }), T0), protobuf::ERR_INVALID_ARGUMENT);   // 없는 code
+}
+
+TEST(RaidGame, GuardSkillCountersInsteadOfTakingDamage)
+{
+    const RaidData data = SkillData();
+    RaidGame game(data, protobuf::ROOM_COOP, 7);
+    game.AddPlayer(1, "a", T0);
+    RaidEnemy& enemy = PlaceEnemy(game, 1, "knight", 40);
+    enemy.speed = 0;
+    RaidMember& member = game.GetState().members.at(1);
+    const RaidWeaponData& weapon = *member.weapons[0];
+    EXPECT_EQ(game.ApplyInput(1, Input(1, { IDLE | (2u << 16) }), T0), protobuf::OK);
+    game.GetState().enemy_shots.push_back({ 99, nullptr, member.x, member.y, 0, 0, 1, 10 });
+    game.Update();
+    EXPECT_DOUBLE_EQ(member.hp, RAID_PLAYER_HP);
+    EXPECT_EQ(game.ApplyInput(1, Input(2, { IDLE }), T0), protobuf::OK);
+    EXPECT_DOUBLE_EQ(enemy.hp, 500 - weapon.damage * weapon.count * 3);
+    EXPECT_FALSE(member.skill.Active());
+}
+
 TEST(RaidData, RejectsBrokenData)
 {
     EXPECT_THROW(ParseRaidData("no json"), std::runtime_error);

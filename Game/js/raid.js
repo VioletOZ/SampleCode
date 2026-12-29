@@ -8,7 +8,9 @@
 // ============================================================
 // 서버 Raid/RaidRules.h와 같게
 const RAID_STEP = 1 / 30, RAID_SPEED = 150, RAID_DASH_SPEED = 728, RAID_DASH_STEPS = 5, RAID_DASH_COOLDOWN = 18, RAID_SCALE = 8;
-const RAID_AIM_STEPS = 256;         // 조준 방향 수(명령 7비트 위, 0 = 바라보는 쪽)
+const RAID_AIM_STEPS = 256;         // 조준 방향 수(명령 7~15비트, 0 = 바라보는 쪽)
+const RAID_SKILL_SHIFT = 16, RAID_ULT = 8;   // 명령 16~19비트 = 스킬 code(1~7 = 직업 스킬 순서 + 1, 8 = 필살기)
+const RAID_SKILL_TARGET = 230;     // 스킬 이동 dir: target이 찾는 거리(서버 RAID_SKILL_TARGET_RANGE)
 const RAID_HIT_PIN = 0.3;          // 맞힌 적을 화면에서 먼저 멈춰 두는 시간(서버의 경직이 도착할 때까지)
 const RAID_MAX_COMMANDS = 16;      // 입력 패킷 1개의 명령 수 상한
 const RAID_BATCH = 2;              // 명령을 모아 보내는 수(초당 15번)
@@ -40,12 +42,60 @@ function raidStep(s, cmd) {
   return kind;
 }
 
+// 스킬 code → 스킬(서버 RaidJobSkills::Find와 같음)
+function raidSkill(job, code) { const c = CLASS_DATA[job]; return code === RAID_ULT ? c.ultimate : c.skills[code - 1]; }
+// 명령 단위로 바꾼 값(서버 RaidData ParseSkill과 같음: 초 × 30 반올림, 이벤트는 시작 단계 순)
+const RAID_SKILL_STEPS = new WeakMap();
+function raidSkillSteps(sk) {
+  let v = RAID_SKILL_STEPS.get(sk);
+  if (!v) {
+    const st = sec => Math.round((sec || 0) / RAID_STEP);
+    v = { cd: st(sk.cd), time: Math.max(1, st(sk.time)), cancel: st(sk.cancel),
+      events: sk.events.map(e => ({ at: st(e.at), dur: st(e.dur), type: e.type, dir: e.dir, speed: e.speed })).sort((a, b) => a.at - b.at) };
+    RAID_SKILL_STEPS.set(sk, v);
+  }
+  return v;
+}
+// 스킬 명령 1개(서버 RaidSkill::Step과 같은 순서). 스킬 중이거나 이번에 시작하면 true(보통 명령은 건너뜀).
+// 위치에 영향을 주는 이동만 예측하고, 판정·반격은 서버가 정함(다르면 보정)
+function raidSkillStep(s, code, dash, aim) {
+  for (let i = 0; i < s.skillCd.length; i++) if (s.skillCd[i] > 0) s.skillCd[i]--;
+  let k = s.skill;
+  if (k.code) {
+    k.step++;
+    if (dash && k.step >= raidSkillSteps(k.def).cancel) { s.skill = { code: 0 }; return false; }
+  } else {
+    const def = code ? raidSkill(s.job, code) : null;
+    if (!def || s.skillCd[code - 1] > 0 || s.dash > 0) return false;
+    k = s.skill = { code, def, step: 0, next: 0, angle: aim, mx: 0, my: 0, move: 0 };
+    s.skillCd[code - 1] = raidSkillSteps(def).cd; s.atk = newAttack();
+  }
+  const v = raidSkillSteps(k.def);
+  for (; k.next < v.events.length && v.events[k.next].at <= k.step; k.next++) {
+    const e = v.events[k.next];
+    if (e.type !== 'move') continue;
+    let a = e.dir === 'back' ? k.angle + Math.PI : k.angle;
+    if (e.dir === 'target') { const f = raidNearest(s); if (f) a = k.angle = Math.atan2(f.y - s.y, f.x - s.x); }
+    k.mx = Math.cos(a) * e.speed; k.my = Math.sin(a) * e.speed; k.move = e.dur;
+  }
+  if (k.move > 0) { k.move--; moveEntity(s, k.mx * RAID_STEP, k.my * RAID_STEP); }
+  s.moving = false;
+  if (k.step + 1 >= v.time) s.skill = { code: 0 };
+  return true;
+}
+function raidNearest(s) {
+  let best = null, bd = RAID_SKILL_TARGET * RAID_SKILL_TARGET;
+  for (const e of Raid.enemies.values()) { const d = dist2(e.x, e.y, s.x, s.y); if (!e.dead && d < bd) { best = e; bd = d; } }
+  return best;
+}
+
 const Raid = {
   sim: null,          // 예측한 내 상태(명령 단위)
   prev: null,         // 직전 명령의 위치(그릴 때 사이를 이음)
   err: null,          // 보정으로 생긴 차이(빠르게 0으로 줄임)
   pending: [],        // 서버가 아직 처리하지 않은 명령 [번호, 명령]
   outbox: [], seq: 0, acc: 0, held: 0, myId: 0,
+  skillKey: 0,        // 눌러 둔 스킬 code(다음 명령에 실음)
   over: false, overT: 0,
   weapons: [],
   others: new Map(),  // player_id -> 다른 참가자
@@ -95,7 +145,7 @@ const Raid = {
     G.raid = true;
     this.weapons = RAID_DATA.jobs[job].map(k => createItem(k));   // 서버 RaidGame::AddPlayer와 같게(raid.js jobs)
     this.enemies = new Map(); this.later = []; this.clock = { offset: null }; this.worldT = m.tick * RAID_TICK; this.over = false; this.coop = null;
-    this.sim = { r: PLAYER.r }; this.load(m.self);
+    this.sim = { r: PLAYER.r, job }; this.load(m.self); this.skillKey = 0;
     this.prev = { x: this.sim.x, y: this.sim.y }; this.err = { x: 0, y: 0 };
     this.pending = []; this.outbox = []; this.seq = m.self.ackSeq; this.acc = 0; this.held = 0; this.myId = m.self.playerId;
     this.others = new Map();
@@ -103,14 +153,19 @@ const Raid = {
     finishSetup();
     STATE = 'play';
   },
-  load(self) { Object.assign(this.sim, { x: self.x, y: self.y, dir: self.direction, dash: self.dashSteps, dashCd: self.dashCooldown, slot: self.weaponSlot, down: self.down, dashBuf: self.dashBuffer, atk: { ...self.attack } }); },
+  load(self) {
+    const s = this.sim, k = self.skill || {}, cds = k.cooldowns || [];
+    Object.assign(s, { x: self.x, y: self.y, dir: self.direction, dash: self.dashSteps, dashCd: self.dashCooldown, slot: self.weaponSlot, down: self.down, dashBuf: self.dashBuffer, atk: { ...self.attack } });
+    s.skillCd = Array.from({ length: RAID_ULT }, (_, i) => cds[i] || 0);
+    s.skill = k.code ? { code: k.code, def: raidSkill(s.job, k.code), step: k.step || 0, next: k.next || 0, angle: k.angle || 0, mx: k.moveX || 0, my: k.moveY || 0, move: k.moveLeft || 0 } : { code: 0 };
+  },
 
   // 서버가 처리한 곳부터 남은 명령을 다시 적용. 그려지던 위치와의 차이는 err에 담아 서서히 없앰
   reconcile(self) {
     const s = this.sim, x = s.x, y = s.y;
     this.pending = this.pending.filter(([seq]) => seq > self.ackSeq);
     this.load(self);
-    for (const [, cmd] of this.pending) raidStep(s, cmd);
+    for (const [, cmd] of this.pending) this.step(cmd);
     const dx = x - s.x, dy = y - s.y;
     if (!dx && !dy) return;
     this.prev.x -= dx; this.prev.y -= dy;
@@ -126,6 +181,7 @@ const Raid = {
     if (control && kp(...KEYS.swap) && !this.sim.down) { this.held ^= 64; SFX.play('equip'); }
     const p = PLAYER;
     if (control && kp(...KEYS.attack)) p.tap = true;   // 명령 사이에 눌렀다 떼도 놓치지 않게
+    if (control) this.skillKey = this.pressedSkill() || this.skillKey;
     p.invuln -= dt; p.flash -= dt; p.muzzle -= dt; p.aimT -= dt;
     p.recoil = (p.recoil || 0) - dt; if (p.recoil <= 0) p.swing -= dt;   // 역경직은 그림만(위치는 서버)
     this.acc += dt;
@@ -134,7 +190,8 @@ const Raid = {
     const f = Math.exp(-dt * 12);
     this.err.x *= f; this.err.y *= f;
     this.show(dt);
-    for (const o of this.others.values()) this.interpolate(o, dt);
+    for (const o of this.others.values()) { this.interpolate(o, dt); updateAction(o, dt); }
+    updateAction(p, dt);   // 스킬 그림(위치는 서버·예측)
     const t = this.drawTime();
     this.later = this.later.filter(([at, run]) => { if (at > t) return true; run(); return false; });
     for (const e of this.enemies.values()) this.moveEnemy(e, t, dt);
@@ -150,15 +207,45 @@ const Raid = {
     const w = this.weapons[s.slot ^ (cmd & 64 ? 1 : 0)].w, input = control ? attackInput(p, s.atk, w, p.tap || kd(...KEYS.attack)) : { held: false, aim: 0 };
     if (input.held) cmd |= 32;
     if (input.held || s.atk.buffer > 0 || s.atk.charge > 0) cmd |= this.aimIndex(input.aim) << 7;
+    const code = this.takeSkill();
+    if (code) cmd = (cmd & ~(0x1FF << 7)) | this.aimIndex(this.skillAim()) << 7 | code << RAID_SKILL_SHIFT;
     this.held = 0; p.tap = false;
     this.prev.x = s.x; this.prev.y = s.y;
-    const before = s.atk.charge, kind = raidStep(s, cmd);
+    const wasSkill = s.skill.code, before = s.atk.charge, kind = this.step(cmd);
+    if (s.skill.code && !wasSkill) beginSkill(p, s.skill.def, s.skill.angle);   // 내 스킬은 바로 그림
+    else if (wasSkill && !s.skill.code && act(p).state === 'skill' && cmd & 16) actGo(p, 'free');   // 대쉬로 끊음
     p.equip.weapon = this.weapons[s.slot]; p.bag[0] = this.weapons[s.slot ^ 1];
     if (s.dashCd === RAID_DASH_COOLDOWN && s.dash > 0) { SFX.play('dash'); burst(s.x, s.y, 8, ['#ffffff', '#7cc4ff'], 80, 0.3, 3, 0); burst(s.x, s.y, 6, DUST, 50, 0.35, 3, 0); }
     chargeFx(p, before, s.atk.charge);
     if (kind) startAttack(p, kind, cmd >> 7 ? ((cmd >> 7) - 1) * Math.PI * 2 / RAID_AIM_STEPS : Math.atan2(RAID_DIRS[s.dir][1], RAID_DIRS[s.dir][0]), weaponOf(p));   // 서버와 같은 각도
     this.pending.push([++this.seq, cmd]);
     this.outbox.push(cmd);
+  },
+  // 명령 1개: 스킬 → (스킬이 아니면) 이동·공격. 서버 RaidGame::ApplyInput과 같은 순서
+  step(cmd) {
+    const s = this.sim, aim = cmd >> 7 & 0x1FF;
+    if (!s.down && raidSkillStep(s, cmd >> RAID_SKILL_SHIFT & 15, !!(cmd & 16), aim ? (aim - 1) * Math.PI * 2 / RAID_AIM_STEPS : Math.atan2(RAID_DIRS[s.dir][1], RAID_DIRS[s.dir][0]))) return 0;
+    return raidStep(s, cmd);
+  },
+  pressedSkill() {
+    if (!hasSkills(PLAYER)) return 0;
+    const job = jobOf(PLAYER), i = SKILL_SLOT_KEYS.findIndex(k => kp(...KEYS[k]));
+    if (i >= 0) { const at = job.skills.findIndex(sk => sk.id === skillBar()[i]); return at >= 0 ? at + 1 : 0; }
+    return kp(...KEYS.ult) && job.ultimate ? RAID_ULT : 0;
+  },
+  // 눌러 둔 스킬을 이번 명령에 실을지. 쓰는 중이면 버리고, 대기 중·대쉬 중이면 알림
+  takeSkill() {
+    const s = this.sim, code = this.skillKey;
+    if (!code || s.down) { this.skillKey = 0; return 0; }
+    if (s.skill.code) return 0;   // 스킬이 끝나면 이어서(먼저 누른 것)
+    this.skillKey = 0;
+    if (s.skillCd[code - 1] > 1 || s.dash > 0) { SFX.play('error'); return 0; }   // 대기는 이번 명령에서 1 줄어든 뒤 확인(서버와 같음)
+    return code;
+  },
+  // 가까운 적(없으면 바라보는 쪽) — 혼자 하기 castSkill과 같음
+  skillAim() {
+    const s = this.sim, f = raidNearest(s);
+    return f ? Math.atan2(f.y - s.y, f.x - s.x) : Math.atan2(RAID_DIRS[s.dir][1], RAID_DIRS[s.dir][0]);
   },
   aimIndex(a) { return (Math.round(a / (Math.PI * 2) * RAID_AIM_STEPS) % RAID_AIM_STEPS + RAID_AIM_STEPS) % RAID_AIM_STEPS + 1; },
   // 내가 맞힌 적: 서버 답을 기다리지 않고 반응을 보이고, 경직될 적은 잠깐 그 자리에 멈춰 둠
@@ -309,6 +396,7 @@ const Raid = {
     const enemy = this.enemies.get(ev.targetId), player = ev.targetId === this.myId ? PLAYER : this.others.get(ev.targetId);
     switch (ev.type) {
       case 'RAID_ATTACK': this.playAttack(ev); break;
+      case 'RAID_SKILL': { const o = this.others.get(ev.sourceId), sk = o && raidSkill(o.job || 'swordsman', ev.kind); if (sk) beginSkill(o, sk, ev.angle); break; }
       case 'RAID_ENEMY_HIT': if (enemy) this.enemyHit(enemy, ev); break;
       case 'RAID_ENEMY_DIED': if (enemy) { enemyDeathFx(enemy); this.enemies.delete(ev.targetId); } break;
       case 'RAID_PLAYER_HIT':

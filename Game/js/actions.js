@@ -41,25 +41,28 @@ const skillCd = (p, id) => act(p).cds[id] || 0;
 
 // 매 틱 입력: 스킬 칸 키·필살기 키
 function skillInput(p) {
-  if (!hasSkills(p)) return;
+  if (!hasSkills(p) || G.raid) return;   // 온라인은 Raid가 명령에 실어 보냄(raid.js)
   SKILL_SLOT_KEYS.forEach((k, i) => { if (kp(...KEYS[k])) castSkill(p, SKILL_BY_ID[skillBar()[i]]); });
   if (kp(...KEYS.ult)) castSkill(p, jobOf(p).ultimate);
 }
 // 스킬 사용. 근접 무기(직업 무기)일 때만
 function castSkill(p, s) {
   if (!s) return;
-  if (G.raid) { notify('온라인에서는 아직 스킬을 쓸 수 없습니다', '#f0d890'); return; }
   const it = p.equip.weapon;
   if (!it || !jobWeapon(p, it)) { notify('직업 무기를 들어야 스킬을 쓸 수 있습니다', '#f0d890'); SFX.play('error'); return; }
   if (skillCd(p, s.id) > 0 || p.dashT > 0) { SFX.play('error'); return; }
   const foe = nearestFoe(p, TARGET_RANGE);
-  if (foe) aimAt(p, Math.atan2(foe.y - p.y, foe.x - p.x));
+  beginSkill(p, s, foe ? Math.atan2(foe.y - p.y, foe.x - p.x) : p.aim);
+}
+// 스킬 시작(검사 없이). 온라인은 내 예측 시작·다른 참가자의 RAID_SKILL에서 그림만(판정은 서버)
+function beginSkill(p, s, ang) {
+  aimAt(p, ang);
   if (!actGo(p, 'skill', { skill: s, t: 0, next: 0, mv: null, guard: null, pull: null, raise: 0 })) return;
   act(p).cds[s.id] = s.cd;
   p.atk = newAttack(); p.swing = 0;
   const ult = s === jobOf(p).ultimate;
   addText(p.x, p.y - 40, s.name, ult ? '#ff9a3c' : '#ffe496');
-  if (ult) banner(s.name, '', '#ff9a3c');
+  if (ult && p === PLAYER) banner(s.name, '', '#ff9a3c');
 }
 
 // 매 틱(updatePlayer 앞부분). 스킬 중이면 true(이동·기본 공격을 건너뜀)
@@ -69,10 +72,10 @@ function updateAction(p, dt) {
   if (a.state !== 'skill') return false;
   const st = a.s, s = st.skill;
   st.t += dt;
-  if (kp(...KEYS.dash) && st.t >= s.cancel) { actGo(p, 'free'); return false; }   // 대쉬로 끊기(대쉬는 이어서 처리)
+  if (!G.raid && kp(...KEYS.dash) && st.t >= s.cancel) { actGo(p, 'free'); return false; }   // 대쉬로 끊기(대쉬는 이어서 처리). 온라인은 Raid가 끊음
   while (st.next < s.events.length && s.events[st.next].at <= st.t) runEvent(p, st, s.events[st.next++]);
-  if (st.mv && st.t < st.mv.until) moveEntity(p, st.mv.vx * dt, st.mv.vy * dt);
-  if (st.pull && st.t < st.pull.until) pullEnemies(p, st.pull, dt);
+  if (st.mv && st.t < st.mv.until && !G.raid) moveEntity(p, st.mv.vx * dt, st.mv.vy * dt);   // 온라인 위치는 서버·예측
+  if (st.pull && st.t < st.pull.until && !G.raid) pullEnemies(p, st.pull, dt);
   if (st.guard && st.t >= st.guard.until) st.guard = null;
   p.raised = st.t < st.raise;
   p.moving = false;
@@ -99,9 +102,9 @@ function counterHit(p, c) {
 // 스킬 피해 = 무기 1타 × 발 수 × 배율(산탄 무기도 같은 무게). elem은 이벤트 값이 무기 속성보다 우선
 function skillHit(p, ev) {
   const w = weaponOf(p);
-  const hit = skillTag(p, { own: true, kind: 2, poise: ev.poise || 1, launch: !!ev.launch, skill: true, blade: !!w.melee, chained: true });
-  if (ev.elem) { hit.elem = ev.elem; if (ev.elem === 'fire') hit.burn = hit.burn || weaponDps(p) * SKILL_BURN; }
-  return { dmg: w.dmg * (w.count || 1) * p.dmgMul * ev.dmg, hit };
+  const hit = skillTag(p, { own: p === PLAYER, kind: 2, poise: ev.poise || 1, launch: !!ev.launch, skill: true, blade: !!w.melee, chained: true });
+  if (ev.elem) { hit.elem = ev.elem; if (ev.elem === 'fire' && !G.raid) hit.burn = hit.burn || weaponDps(p) * SKILL_BURN; }
+  return { dmg: w.dmg * (w.count || 1) * (p.dmgMul || 1) * ev.dmg, hit };   // 온라인 피해는 서버가 정함(여기 값은 쓰지 않음)
 }
 const SKILL_BURN = 0.4;   // 스킬 불 속성의 지속 피해(초당 무기 피해 대비)
 // 바라보는 쪽 부채꼴로 발사. 속도·수명·그림은 이벤트 값, 없으면 든 무기 값

@@ -306,6 +306,9 @@
     <ClInclude Include="Raid\RaidCombat.h">
       <Filter>Raid</Filter>
     </ClInclude>
+    <ClInclude Include="Raid\RaidSkill.h">
+      <Filter>Raid</Filter>
+    </ClInclude>
     <ClInclude Include="Raid\RaidAttack.h">
       <Filter>Raid</Filter>
     </ClInclude>

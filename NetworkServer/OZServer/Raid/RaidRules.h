@@ -22,6 +22,9 @@ constexpr double RAID_TICK = 0.05;             // 적·탄 계산 간격(GameLoo
 
 // 전투. 적·무기 수치는 Game/data/raid.js(RaidData)
 constexpr double RAID_PLAYER_HP = 100.0;
+constexpr double RAID_SKILL_ICE_CHILL = 1.5;   // 얼음 속성 스킬에 맞은 적이 느려지는 시간(초)
+constexpr double RAID_SKILL_TARGET_RANGE = 230;   // 스킬 이동 dir: target이 찾는 거리(Game/js/actions.js TARGET_RANGE)
+constexpr double RAID_SKILL_SCREEN_X = 300, RAID_SKILL_SCREEN_Y = 220;   // center: screen의 범위(화면 절반, 640×480 기준)
 constexpr double RAID_HIT_INVULNERABLE = 0.6;  // 맞은 뒤 무적(초)
 constexpr double RAID_MELEE_LENIENCY = 10.0;   // 화면의 적이 서버보다 조금 늦게 보이는 만큼 베기 거리를 넉넉히
 constexpr double RAID_POISE_REST = 3.0;        // 이만큼 안 맞으면 쌓인 경직치가 줄기 시작(초)

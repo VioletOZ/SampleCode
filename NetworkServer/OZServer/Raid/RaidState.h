@@ -13,7 +13,23 @@
 #include "proto/GamePacket.pb.h"
 #include "proto/RoomPacket.pb.h"
 
-// 한 판의 상태. 규칙은 RaidCombat(공격·피해), RaidAi(적), RaidGame(입력·진행·전송)이 나눠 가짐
+// 쓰는 중인 스킬(RaidSkill). 단위는 명령(1/30초). 이동·잠금·대기는 브라우저 예측(raid.js raidSkillStep)과 같아야 함
+struct RaidSkillRun {
+    const RaidSkillData* skill = nullptr;
+    uint32_t code = 0, step = 0, next = 0;       // code 0 = 쓰는 중 아님
+    double angle = 0;
+    double move_x = 0, move_y = 0;               // 초당 픽셀
+    uint32_t move_left = 0;
+    const RaidSkillEvent* pull = nullptr;        // 끌어당기는 중
+    uint32_t pull_left = 0;
+    const RaidSkillEvent* guard = nullptr;       // 반격 자세(맞으면 guard_hit)
+    uint32_t guard_left = 0;
+    bool guard_hit = false;
+    bool Active() const { return code != 0; }
+    bool Invulnerable() const { return Active() && skill->iframe_from <= step && step <= skill->iframe_to; }
+};
+
+// 한 판의 상태. 규칙은 RaidCombat(공격·피해), RaidAi(적), RaidSkill(스킬), RaidGame(입력·진행·전송)이 나눠 가짐
 struct RaidMember {
     using Clock = std::chrono::steady_clock;
     RaidMember(std::string member_name, Clock::time_point now) : name(std::move(member_name)), budget(RAID_COMMAND_LIMIT, now) {}
@@ -35,6 +51,8 @@ struct RaidMember {
     RaidAttackState attack;
     uint32_t dash_buffer = 0;      // 먼저 누른 대쉬가 남아 있는 시간(명령 수)
     uint32_t kills = 0;
+    RaidSkillRun skill;
+    std::array<uint32_t, RaidJobSkills::ULTIMATE_CODE> skill_cooldowns{};   // [code - 1] 남은 명령 수
 
     bool changed = true;
     bool synced = false;           // 전체 상태를 보냈는지
@@ -74,8 +92,17 @@ struct RaidPlayerShot {
     uint32_t owner = 0;
     const RaidWeaponData* weapon = nullptr;
     double x = 0, y = 0, vx = 0, vy = 0, life = 0;
-    uint32_t kind = 1;                    // 공격 종류(RaidAttack.h)
+    uint32_t kind = 1;                    // 공격 종류(RaidAttack.h). 스킬 탄은 RAID_ATTACK_SKILL
     std::vector<uint32_t> hit;            // 관통 탄이 이미 맞힌 적
+    const RaidSkillEvent* skill = nullptr;   // 스킬 탄이면 판정·피해 성질(무기 대신)
+};
+
+// 스킬로 하늘에서 떨어지는 것(검·화살·번개·메테오): wait가 지나면 그 자리 범위 판정 1번
+struct RaidSkyStrike {
+    uint32_t owner = 0;
+    const RaidWeaponData* weapon = nullptr;
+    const RaidSkillEvent* skill = nullptr;
+    double x = 0, y = 0, wait = 0;
 };
 
 struct RaidEnemyShot {
@@ -124,6 +151,7 @@ struct RaidState {
     std::vector<RaidEnemy> enemies;
     std::vector<RaidPlayerShot> player_shots;
     std::vector<RaidEnemyShot> enemy_shots;
+    std::vector<RaidSkyStrike> sky_strikes;
     // 다음 전송에 담고 비움
     std::vector<uint32_t> removed_members, ended_shots;
     std::vector<protobuf::RaidEvent> events;

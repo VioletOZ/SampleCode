@@ -24,8 +24,8 @@ const TOUCH_BTNS = [
   { id: 'skillWin', x: 380, y: 18, r: 14, code: 'KeyO', label: '스킬', show: () => !G.raid && hasSkills(PLAYER) },
   // 스킬 칸 2개 + 필살기(공격 버튼 위). 이름 첫 글자 + 대기 시간
   ...SKILL_SLOT_KEYS.map((k, i) => ({ id: 'skill' + i, x: [600, 560][i], y: [258, 244][i], r: 17, get code() { return KEYS[k][0]; },
-    skill: () => SKILL_BY_ID[skillBar()[i]], show: () => !G.raid && hasSkills(PLAYER) && !!SKILL_BY_ID[skillBar()[i]] })),
-  { id: 'ult', x: 606, y: 214, r: 19, get code() { return KEYS.ult[0]; }, skill: () => jobOf(PLAYER).ultimate, show: () => !G.raid && hasSkills(PLAYER) },
+    skill: () => SKILL_BY_ID[skillBar()[i]], show: () => hasSkills(PLAYER) && !!SKILL_BY_ID[skillBar()[i]] })),
+  { id: 'ult', x: 606, y: 214, r: 19, get code() { return KEYS.ult[0]; }, skill: () => jobOf(PLAYER).ultimate, show: () => hasSkills(PLAYER) },
 ];
 const FULLSCREEN_BTN = { x: VIEW_W - 112, y: 54, w: 104, h: 22 };   // 프로필 칸(위 40px) 밑
 // 오른쪽 버튼은 화면 오른쪽 끝 기준(가로가 바뀌면 같이 이동)

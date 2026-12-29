@@ -3,6 +3,7 @@
 #include <cmath>
 #include <numbers>
 #include <string>
+#include "Raid/RaidSkill.h"
 #include "Raid/RaidWave.h"
 
 // 웹게임 한 판(생존/협동)의 서버 계산 — 소켓/세션을 모르는 순수 로직(단위 테스트: ServerTest/RaidGameTest.cpp).
@@ -11,8 +12,8 @@ class RaidGame {
 public:
     using Clock = RaidMember::Clock;
 
-    RaidGame(const RaidData& data, protobuf::RoomMode mode, uint32_t seed) : _state(data, mode, seed), _combat(_state), _ai(_state, _combat), _wave(_state, _ai) {}
-    RaidGame(const RaidGame&) = delete;   // _combat, _ai, _wave가 _state를 참조
+    RaidGame(const RaidData& data, protobuf::RoomMode mode, uint32_t seed) : _state(data, mode, seed), _combat(_state), _skill(_state, _combat), _ai(_state, _combat), _wave(_state, _ai) {}
+    RaidGame(const RaidGame&) = delete;   // _combat, _skill, _ai, _wave가 _state를 참조
     RaidGame& operator=(const RaidGame&) = delete;
 
     // 시작 전에 참가자마다 한 번. 가운데(협동은 수호석 아래)에 나란히 섬
@@ -46,6 +47,7 @@ public:
         for (uint32_t command : input.commands()) {
             ++member.seq;
             if (!member.budget.TryTake(now) || member.down) continue;
+            if (_skill.Step(player_id, member, (command >> SKILL_SHIFT) & SKILL_MASK, (command & COMMAND_DASH) != 0, AimOf(member, command))) continue;
             if (const uint32_t kind = Step(member, command)) _combat.Attack(player_id, member, kind, AimOf(member, command));
         }
         return protobuf::OK;
@@ -58,6 +60,7 @@ public:
         _ai.Update(RAID_TICK);
         _wave.Update(RAID_TICK);
         _combat.Update(RAID_TICK);
+        _skill.Update(RAID_TICK);
         return _state.tick % RAID_SEND_EVERY_TICKS == 0 || IsOver();
     }
 
@@ -116,12 +119,17 @@ public:
 private:
     static constexpr std::array<double, 3> START_OFFSETS{ 0.0, -40.0, 40.0 };
     static constexpr uint32_t COMMAND_DASH = 16, COMMAND_ATTACK = 32, COMMAND_SWAP = 64;
-    static constexpr uint32_t AIM_SHIFT = 7, AIM_STEPS = 256;   // 7비트 위 = 조준(0 바라보는 쪽, 1~256 오른쪽부터 시계 방향)
+    static constexpr uint32_t AIM_SHIFT = 7, AIM_MASK = 0x1FF, AIM_STEPS = 256;   // 7~15비트 = 조준(0 바라보는 쪽, 1~256 오른쪽부터 시계 방향)
+    static constexpr uint32_t SKILL_SHIFT = 16, SKILL_MASK = 0xF;                // 16~19비트 = 스킬 code(0 없음, 1~7, 8 필살기)
 
-    static bool IsValidCommand(uint32_t command) { return (command >> AIM_SHIFT) <= AIM_STEPS && (command & 3) != 3 && ((command >> 2) & 3) != 3; }
+    static bool IsValidCommand(uint32_t command)
+    {
+        return ((command >> AIM_SHIFT) & AIM_MASK) <= AIM_STEPS && ((command >> SKILL_SHIFT) & SKILL_MASK) <= RaidJobSkills::ULTIMATE_CODE
+            && (command >> (SKILL_SHIFT + 4)) == 0 && (command & 3) != 3 && ((command >> 2) & 3) != 3;
+    }
     static double AimOf(const RaidMember& member, uint32_t command)
     {
-        const uint32_t aim = command >> AIM_SHIFT;
+        const uint32_t aim = (command >> AIM_SHIFT) & AIM_MASK;
         return aim > 0 ? (aim - 1) * 2 * std::numbers::pi / AIM_STEPS : member.direction * std::numbers::pi / 4;
     }
     static int32_t ToWire(double position) { return static_cast<int32_t>(std::lround(position * RAID_POSITION_SCALE)); }
@@ -209,6 +217,16 @@ private:
         entry.set_dash_left(attack.dash_left);
         entry.set_strong(attack.strong);
         entry.set_held(attack.held);
+        const RaidSkillRun& run = member.skill;
+        protobuf::RaidSkillState& skill = *out.mutable_skill();
+        skill.set_code(run.code);
+        skill.set_step(run.step);
+        skill.set_next(run.next);
+        skill.set_move_x(run.move_x);
+        skill.set_move_y(run.move_y);
+        skill.set_move_left(run.move_left);
+        skill.set_angle(run.angle);
+        for (uint32_t cooldown : member.skill_cooldowns) skill.add_cooldowns(cooldown);
     }
 
     void FillCoop(protobuf::RaidCoop& out) const
@@ -293,6 +311,7 @@ private:
 
     RaidState _state;
     RaidCombat _combat;
+    RaidSkill _skill;
     RaidAi _ai;
     RaidWave _wave;
 };
