@@ -6,10 +6,10 @@ const SkillUI = { pick: null };   // 창에서 고른 스킬 id(다음에 누른
 const ULT_COLOR = '#ff9a3c';
 
 function drawSkillIcon(s, x, y, size, cd) {
-  const ult = s && s === PLAYER_CLASS.ultimate;
+  const ult = s && s === jobOf(PLAYER).ultimate;
   panel(x, y, size, size, 'rgba(28,20,16,0.88)');
   if (!s) return;
-  const n = PLAYER_CLASS.skills.indexOf(s), hue = (n * 37) % 360;
+  const n = jobOf(PLAYER).skills.indexOf(s), hue = (n * 37) % 360;
   ctx.fillStyle = ult ? '#7a3a18' : `hsl(${hue}, 45%, 38%)`; ctx.fillRect(x + 3, y + 3, size - 6, size - 6);
   if (ult) { ctx.strokeStyle = ULT_COLOR; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, size - 2, size - 2); }
   txt(ctx, T(s.name).slice(0, 1), x + size / 2, y + size / 2 - 6, { size: Math.round(size * 0.42), align: 'center', color: ult ? '#ffd8a0' : '#ffe496' });
@@ -20,7 +20,7 @@ function drawSkillIcon(s, x, y, size, cd) {
 }
 // HUD: 무기 칸 위. 스킬 칸 2개 + 필살기
 function drawSkillBar(x, y) {
-  const p = PLAYER, s = 26, slots = [...skillBar().map((id, i) => [SKILL_BY_ID[id], KEYS[SKILL_SLOT_KEYS[i]][0]]), [PLAYER_CLASS.ultimate, KEYS.ult[0]]];
+  const p = PLAYER, s = 26, slots = [...skillBar().map((id, i) => [SKILL_BY_ID[id], KEYS[SKILL_SLOT_KEYS[i]][0]]), [jobOf(PLAYER).ultimate, KEYS.ult[0]]];
   slots.forEach(([sk, code], i) => {
     const sx = x + i * (s + 4) + (i === slots.length - 1 ? 6 : 0);
     drawSkillIcon(sk, sx, y, s, sk ? skillCd(p, sk.id) : 0);
@@ -32,7 +32,7 @@ function drawSkillBar(x, y) {
 function drawSkillWindow() {
   const x = 40, y = 30, w = UI_W - 80, h = VIEW_H - 60, rowH = 46;
   panel(x, y, w, h, 'rgba(32,23,18,0.96)');
-  txt(ctx, T('스킬 · {0}', T(PLAYER_CLASS.name)), x + 14, y + 10, { size: 16, color: '#f0d890' });
+  txt(ctx, T('스킬 · {0}', T(jobOf(PLAYER).name)), x + 14, y + 10, { size: 16, color: '#f0d890' });
   txt(ctx, SkillUI.pick ? '놓을 칸을 누르세요' : '스킬을 누른 뒤 아래 칸을 누르면 그 칸에 놓입니다', x + w - 14, y + 14, { size: 10, align: 'right', color: '#b8a894' });
   const card = (s, sx, sy, bw, pickable) => {
     const hover = inRect(sx, sy, bw, rowH - 4), sel = SkillUI.pick === s.id;
@@ -44,10 +44,10 @@ function drawSkillWindow() {
     if (pickable && hover && Input.mouse.clicked) { Input.mouse.clicked = false; SFX.play('click'); SkillUI.pick = sel ? null : s.id; }
   };
   const colW = w / 2 - 7, bw = colW - 14;
-  PLAYER_CLASS.skills.forEach((s, i) => card(s, x + 14 + (i % 2) * colW, y + 36 + Math.floor(i / 2) * rowH, bw, true));
-  const uy = y + 36 + Math.ceil(PLAYER_CLASS.skills.length / 2) * rowH + 4;
+  jobOf(PLAYER).skills.forEach((s, i) => card(s, x + 14 + (i % 2) * colW, y + 36 + Math.floor(i / 2) * rowH, bw, true));
+  const uy = y + 36 + Math.ceil(jobOf(PLAYER).skills.length / 2) * rowH + 4;
   txt(ctx, T('필살기 ({0})', keyLabel(KEYS.ult[0])), x + 14, uy, { size: 11, color: ULT_COLOR });
-  card(PLAYER_CLASS.ultimate, x + 14, uy + 16, w - 28, false);
+  card(jobOf(PLAYER).ultimate, x + 14, uy + 16, w - 28, false);
   const bar = skillBar(), bs = 36, by = y + h - 50, bx = x + 14;
   txt(ctx, '스킬 칸', bx, by - 16, { size: 11, color: '#f0d890' });
   bar.forEach((id, i) => {
