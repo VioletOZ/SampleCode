@@ -10,6 +10,7 @@
 const RAID_STEP = 1 / 30, RAID_SPEED = 150, RAID_DASH_SPEED = 728, RAID_DASH_STEPS = 5, RAID_DASH_COOLDOWN = 18, RAID_SCALE = 8;
 const RAID_AIM_STEPS = 256;         // 조준 방향 수(명령 7~15비트, 0 = 바라보는 쪽)
 const RAID_SKILL_SHIFT = 16, RAID_ULT = 8;   // 명령 16~19비트 = 스킬 code(1~7 = 직업 스킬 순서 + 1, 8 = 필살기)
+const RAID_KIND_SKILL = 6;         // 스킬 피해의 events.kind(서버 RAID_ATTACK_SKILL)
 const RAID_SKILL_TARGET = 230;     // 스킬 이동 dir: target이 찾는 거리(서버 RAID_SKILL_TARGET_RANGE)
 const RAID_HIT_PIN = 0.3;          // 맞힌 적을 화면에서 먼저 멈춰 두는 시간(서버의 경직이 도착할 때까지)
 const RAID_MAX_COMMANDS = 16;      // 입력 패킷 1개의 명령 수 상한
@@ -409,7 +410,8 @@ const Raid = {
     }
   },
   enemyHit(e, ev) {
-    const w = ITEM_BASES[ev.weapon].w, own = ev.sourceId === this.myId, hit = { own, kind: ev.kind, launch: !!hitOf(w, ev.kind).launch, rapid: !!w.rapid, blade: !!w.melee };
+    const w = ITEM_BASES[ev.weapon].w, own = ev.sourceId === this.myId, skill = ev.kind === RAID_KIND_SKILL;   // 스킬은 혼자 하기 스킬 피해(kind 2)처럼 보임
+    const hit = { own, kind: skill ? 2 : ev.kind, launch: !skill && !!hitOf(w, ev.kind).launch, rapid: !skill && !!w.rapid, blade: !!w.melee, skill };
     if (!own || UI.t - (e.reactAt ?? -9) > 0.5) hitReact(e, hit);   // 내가 맞힌 반응은 이미 보여 줬음
     const src = this.others.get(ev.sourceId);
     if (!own && src) hitFx(e, e.x - src.x, { ...hit, other: true, wkey: ev.weapon, elem: w.elem });

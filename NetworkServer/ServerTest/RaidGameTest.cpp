@@ -253,6 +253,27 @@ TEST(RaidGame, GuardSkillCountersInsteadOfTakingDamage)
     EXPECT_FALSE(member.skill.Active());
 }
 
+// 폭발하는 스킬 탄(마법사 화염구)이 서버에서 피해를 줌
+TEST(RaidGame, ExplodingSkillShotDamagesOnServer)
+{
+    const RaidData data = LoadRaidData("../../Game/data/raid.js");
+    RaidGame game(data, protobuf::ROOM_COOP, 7);
+    game.AddPlayer(1, "a", T0, protobuf::JOB_MAGE);
+    const RaidMember& member = game.GetState().members.at(1);
+    const uint32_t id = game.GetAi().AddEnemy(data.enemies.at("goblin"), member.x - 94, member.y).id;
+    EXPECT_EQ(game.ApplyInput(1, Input(1, { IDLE | (129u << 7) | (1u << 16) }), T0), protobuf::OK);   // 화염구, 왼쪽
+    int hits = 0;
+    for (uint32_t seq = 2; seq < 20; ++seq) {
+        EXPECT_EQ(game.ApplyInput(1, Input(seq, { IDLE }), T0 + std::chrono::milliseconds(seq * 34)), protobuf::OK);
+        game.Update();
+        const protobuf::S_GameWorld world = World(game, 1);
+        hits += static_cast<int>(std::count_if(world.events().begin(), world.events().end(), [id](const auto& event) {
+            return event.type() == protobuf::RAID_ENEMY_HIT && event.target_id() == id && event.kind() == RAID_ATTACK_SKILL;
+        }));
+    }
+    EXPECT_GT(hits, 0);
+}
+
 TEST(RaidData, RejectsBrokenData)
 {
     EXPECT_THROW(ParseRaidData("no json"), std::runtime_error);
