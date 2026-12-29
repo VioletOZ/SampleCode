@@ -40,7 +40,7 @@ function drawSkillWindow() {
     drawSkillIcon(s, sx + 4, sy + 3, 36, skillCd(PLAYER, s.id));
     txt(ctx, s.name, sx + 46, sy + 4, { size: 12, color: pickable ? '#ffffff' : '#ffd8a0' });
     txt(ctx, T('대기 {0}초', s.cd), sx + bw - 8, sy + 5, { size: 10, align: 'right', color: '#95877a' });
-    txt(ctx, s.desc, sx + 46, sy + 22, { size: 10, color: '#b8a894' });
+    wrapText(ctx, s.desc, bw - 54, 9).slice(0, 2).forEach((l, k) => txt(ctx, l, sx + 46, sy + 19 + k * 10, { size: 9, color: '#b8a894' }));
     if (pickable && hover && Input.mouse.clicked) { Input.mouse.clicked = false; SFX.play('click'); SkillUI.pick = sel ? null : s.id; }
   };
   const colW = w / 2 - 7, bw = colW - 14;

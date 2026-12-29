@@ -638,7 +638,7 @@ function drawInventory() {
   statBlock(130, 76);
   txt(ctx, '숫자키 1~0: 가방 칸 장착/사용', 40, 190, { size: 10, color: '#95877a' });
   txt(ctx, 'Q: 가방의 다음 무기로 교체', 40, 206, { size: 10, color: '#95877a' });
-  txt(ctx, 'V: 체력 물약 빠른 사용', 40, 222, { size: 10, color: '#95877a' });
+  txt(ctx, T('{0}: 체력 물약 빠른 사용', keyLabel(KEYS.potion[0])), 40, 222, { size: 10, color: '#95877a' });
   txt(ctx, `처치 수: ${G.kills}`, 40, 250, { size: 11, color: '#d8ccb8' });
   drawGear(330, 56, 'inv');
   drawDetail(24, 304, VIEW_W - 48, 118, 'inv');
@@ -1009,7 +1009,7 @@ const KEYBOARD_ROWS = [
 function howtoGroups() {
   return [
     ['이동', '#4a8ad8', ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']],
-    ['공격 (길게 눌렀다 떼면 강공격)', '#d8504a', KEYS.attack],
+    ['공격 (길게 누르면 강공격)', '#d8504a', KEYS.attack],
     ['대쉬 (짧은 무적)', '#3ab8c8', KEYS.dash],
     ['무기 교체', '#8a6ad8', KEYS.swap],
     ['스킬 1 · 2 (근접 무기)', '#d8b040', [...KEYS.skill1, ...KEYS.skill2]],
@@ -1048,12 +1048,14 @@ function drawHowto() {
   const ax = x0 + rowsW + 24, ay = y0 + 3 * (kh + gap + 2);   // 방향키
   drawKeyCap('ArrowUp', ax + u, ay, u - gap, kh, colorOf.ArrowUp);
   ['ArrowLeft', 'ArrowDown', 'ArrowRight'].forEach((c, i) => drawKeyCap(c, ax + i * u, ay + kh + gap + 2, u - gap, kh, colorOf[c]));
-  const ly = y0 + 5 * (kh + gap + 2) + 10, colW = (VIEW_W - 120) / 3;
+  // 설명: 2열(색 · 키 · 이름). 키 칸 너비를 고정해 이름이 옆 열과 겹치지 않게
+  const ly = y0 + 5 * (kh + gap + 2) + 8, colW = (VIEW_W - 120) / 2, rows = Math.ceil(groups.length / 2);
   groups.forEach(([name, c, codes], i) => {
-    const x = 60 + (i % 3) * colW, y = ly + Math.floor(i / 3) * 18;
+    const x = 60 + Math.floor(i / rows) * colW, y = ly + (i % rows) * 16;
     ctx.fillStyle = c; ctx.fillRect(x, y + 2, 10, 10);
-    const keys = codes.length > 4 ? keyLabel(codes[0]) + '~' + keyLabel(codes[codes.length - 1]) : codes.map(keyLabel).join(' ');
-    txt(ctx, `${keys}  ${T(name)}`, x + 15, y, { size: 10, color: '#e8dcc8' });
+    const keys = codes.length > 4 ? keyLabel(codes[0]) + '~' + keyLabel(codes[codes.length - 1]) : [...new Set(codes.map(keyLabel))].join(' ');
+    txt(ctx, keys, x + 15, y, { size: 10, color: '#f0d890' });
+    txt(ctx, T(name), x + 92, y, { size: 10, color: '#e8dcc8' });
   });
   const tips = [
     '· 미션(주 목표)을 모두 완료하면 시작 지점의 출구 포탈이 열립니다.',
@@ -1061,7 +1063,7 @@ function drawHowto() {
     '· 스테이지 클리어 후 상점에서 장비를 구매·판매하세요.',
     '· 빨간 통은 폭발합니다! 근접 무기는 적 탄환을 튕겨냅니다.',
   ];
-  tips.forEach((s, i) => txt(ctx, s, 60, ly + 98 + i * 15, { size: 10, color: '#b8a894' }));
+  tips.forEach((s, i) => txt(ctx, s, 60, ly + rows * 16 + 6 + i * 14, { size: 10, color: '#b8a894' }));
   if (button(VIEW_W / 2 - 80, VIEW_H - 58, 160, 26, '돌아가기')) Title.howto = false;
 }
 

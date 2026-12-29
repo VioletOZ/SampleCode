@@ -252,7 +252,7 @@ function drawMemberCard(u, i, x, y, w) {
   txt(ctx, u.name, cx, y + 112, { size: 12, align: 'center', color: me ? '#7cf09a' : '#ffffff' });
   txt(ctx, me ? T('나 · {0}', T(c.name)) : c.name, cx, y + 130, { size: 10, align: 'center', color: me ? '#7cf09a' : '#d8ccb8' });
   // 내 칸: 직업 바꾸기(판이 진행 중이 아닐 때. 서버가 방 전원에게 알림)
-  if (me && !u.playing) {
+  if (me && !Net.members.some(m => m.playing)) {
     const n = JOB_KEYS.length, k = JOB_KEYS.indexOf(job), pickJob = d => { Net.notice = ''; Net.setJob(JOB_KEYS[(k + d + n) % n]); };
     if (button(px - 28, py + 30, 22, 28, '◀', { size: 11 })) pickJob(-1);
     if (button(px + s + 6, py + 30, 22, 28, '▶', { size: 11 })) pickJob(1);
