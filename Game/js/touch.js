@@ -14,7 +14,6 @@ const DIR_CODES = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'];
 const TOUCH_BTNS = [
   { id: 'attack', x: 580, y: 318, r: 34, code: 'KeyJ', label: '공격' },
   { id: 'dash', x: 512, y: 344, r: 22, code: 'KeyK', label: '대쉬' },
-  { id: 'skill', x: 584, y: 248, r: 21, code: 'KeyF', label: '스킬' },
   { id: 'swap', x: 518, y: 280, r: 18, code: 'KeyL', label: '교체' },
   { id: 'potion', x: 456, y: 352, r: 18, code: 'KeyR', label: '물약' },
   { id: 'talk', x: 512, y: 218, r: 20, code: 'KeyE', label: '상점', show: () => typeof nearStall === 'function' && !!nearStall() },
@@ -22,6 +21,10 @@ const TOUCH_BTNS = [
   { id: 'inv', x: 272, y: 18, r: 14, code: 'KeyI', label: '가방', show: () => !G.raid },
   { id: 'units', x: 308, y: 18, r: 14, code: 'KeyU', label: '유닛', show: () => G.mode !== 'stage' && !G.raid },
   { id: 'hold', x: 344, y: 18, r: 14, code: 'KeyC', label: '용병', show: () => G.mode !== 'stage' && !G.raid },
+  { id: 'skillWin', x: 380, y: 18, r: 14, code: 'KeyO', label: '스킬', show: () => !G.raid },
+  // 스킬 칸 6개(공격 버튼 위 두 줄). 이름 첫 글자 + 대기 시간
+  ...[[604, 262], [566, 250], [604, 224], [566, 212], [604, 186], [566, 174]].map(([x, y], i) => ({
+    id: 'skill' + i, x, y, r: 16, code: SKILL_KEYS[i], slot: i, show: () => !G.raid && !!SKILL_BY_ID[skillBar()[i]] })),
 ];
 const FULLSCREEN_BTN = { x: VIEW_W - 112, y: 54, w: 104, h: 22 };   // 프로필 칸(위 40px) 밑
 // 오른쪽 버튼은 화면 오른쪽 끝 기준(가로가 바뀌면 같이 이동)
@@ -124,11 +127,12 @@ function drawTouch() {
     ctx.fillStyle = down ? 'rgba(240,216,144,0.45)' : 'rgba(20,14,12,0.45)';
     ctx.strokeStyle = 'rgba(240,216,144,0.7)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (b.id === 'skill' && PLAYER.skillCd > 0) {   // 스킬 대기 시간
+    const sk = b.slot !== undefined && SKILL_BY_ID[skillBar()[b.slot]], cd = sk ? skillCd(PLAYER, sk.id) : 0;
+    if (cd > 0) {   // 스킬 대기 시간
       ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
-      ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * PLAYER.skillCd / PLAYER.skillMax); ctx.fill();
+      ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cd / sk.cd); ctx.fill();
     }
-    txt(ctx, b.label, b.x, b.y - (b.r > 16 ? 6 : 5), { size: b.r > 16 ? 11 : 9, align: 'center' });
+    txt(ctx, sk ? sk.name.slice(0, 1) : b.label, b.x, b.y - (b.r > 16 ? 6 : 5), { size: b.r > 16 ? 11 : 9, align: 'center' });
   }
 }
 function touchRect(b, s) {

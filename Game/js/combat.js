@@ -79,6 +79,7 @@ function startAttack(p, kind, ang, w) {
   const h = hitOf(w, kind), hit = skillTag(p, { own: true, kind, poise: (w.poise || 1) * h.poise, launch: !!h.launch, rapid: !!w.rapid, chill: w.chill || 0 }), dmg = w.dmg * p.dmgMul * h.dmg;
   aimAt(p, ang);
   if (w.melee) {
+    hit.blade = true;   // 칼에 맞는 소리(bladehit)
     const range = (w.range + (p.rangeBonus || 0) * 0.2) * h.range;
     slashFx(p, p.x, p.y, ang, w, kind);
     meleeHit(p.x, p.y, ang, range, w.arc * h.arc, dmg, hit);
@@ -151,7 +152,8 @@ function hitReact(e, hit) {
   burst(cx, cy, hit.launch ? 10 : 4, [e.d.blood, PAL.K], hit.launch ? 170 : 90, 0.35, 3, 300);          // 잉크 튀김
   burst(cx, cy, hit.launch ? 8 : 3, ['#ffffff', '#fff3b0'], hit.launch ? 300 : 200, 0.15, hit.launch ? 3 : 2, 0);   // 맞은 자리 불꽃
   G.sparks.push({ x: cx + rand(-4, 4), y: cy + rand(-4, 4), a: rand(0, Math.PI), r: hit.launch ? 26 : 15, t: 0 });
-  if (!(feelOn() && feelHitSound(hit))) SFX.play(hit.launch ? 'hit3' : hit.kind >= 2 && !hit.rapid ? 'hit2' : 'hit');
+  if (hit.blade && SFX.sample('bladehit', jitter(0.06) * (hit.launch || hit.kind >= 2 ? 0.85 : 1), 0.45)) { /* 칼 타격음 */ }
+  else if (!(feelOn() && feelHitSound(hit))) SFX.play(hit.launch ? 'hit3' : hit.kind >= 2 && !hit.rapid ? 'hit2' : 'hit');
   if (!hit.own || hit.rapid) return;   // 연타 무기·동료·폭발은 멈춤 없음
   hitStop(e, hit);
   if (hit.launch) G.shake = Math.max(G.shake, 7);

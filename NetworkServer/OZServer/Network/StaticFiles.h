@@ -33,11 +33,12 @@ inline StaticFileTarget ResolveStaticFile(std::string_view method, std::string_v
         if (!allowed) return {};
     }
 
-    static constexpr std::array<std::pair<std::string_view, std::string_view>, 8> MIME_TYPES{ {
+    static constexpr std::array<std::pair<std::string_view, std::string_view>, 9> MIME_TYPES{ {
         { ".html", "text/html; charset=utf-8" }, { ".js", "text/javascript; charset=utf-8" },
         { ".css", "text/css; charset=utf-8" },   { ".json", "application/json" },
         { ".png", "image/png" },                 { ".ico", "image/x-icon" },
         { ".svg", "image/svg+xml" },           { ".ogg", "audio/ogg" },
+        { ".mp3", "audio/mpeg" },
     } };
     const size_t dot = target.rfind('.');
     if (dot == std::string_view::npos || target.find('/', dot) != std::string_view::npos) return {};

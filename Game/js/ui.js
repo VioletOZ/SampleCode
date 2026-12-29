@@ -242,9 +242,10 @@ function drawPlayer() {
   if (p.invuln > 0 && Math.floor(G.time * 16) % 2) return;
   const o = lungeOffset(p);   // 공격 내딛기·반동(그림만)
   ctx.save(); ctx.translate(o.x, o.y);
-  if (p.up) drawHandWeapon(p);
-  drawCharSprite(getChar('player'), p.x, p.y, { moving: p.moving, anim: p.anim, flip: p.flip, face: p.face, white: p.flash > 0, pose: playerPose(p) });
-  if (!p.up) drawHandWeapon(p);
+  const pose = playerPose(p);   // 몸과 무기가 같은 자세를 씀
+  if (p.up) drawHandWeapon(p, pose);
+  drawCharSprite(getChar('player'), p.x, p.y, { moving: p.moving, anim: p.anim, flip: p.flip, face: p.face, white: p.flash > 0, pose });
+  if (!p.up) drawHandWeapon(p, pose);
   ctx.restore();
   drawMuzzle(p);
   drawCharge(p, p.atk);
@@ -307,6 +308,7 @@ function drawWorld() {
   drawSlashes();
   drawFx();
   drawSkills();
+  drawWaves();
   for (const b of G.booms) {
     const k = b.t / 0.35;
     ctx.globalAlpha = 1 - k;
@@ -446,7 +448,7 @@ function drawHUD() {
   const nW = p.bag.filter(it => it && it.slot === 'weapon').length;
   const nP = p.bag.reduce((a, it) => a + (it && it.slot === 'use' ? it.qty : 0), 0);
   txt(ctx, `Q 교체(${nW})  V 물약(${nP})`, 62, wy + 23, { size: 10, color: '#d8ccb8' });
-  if (!G.raid) drawSkillSlot(8, wy - 30);
+  if (!G.raid) drawSkillBar(8, wy - 30);
   if (G.mode !== 'stage' && G.allies.some(a => a.recruited)) { const h = isHolding(); txt(ctx, h ? 'C 용병: 지키는 중' : 'C 용병: 따라오는 중', 206, wy - 23, { size: 10, color: h ? '#7cc4ff' : '#b8a894' }); }
   txt(ctx, G.raid ? 'ESC 메뉴' : G.mode === 'stage' ? 'I 인벤토리  ESC 메뉴' : 'I 인벤  U 유닛  ESC 메뉴', 62, wy + 37, { size: 10, color: '#8a90a0' });
 
@@ -696,6 +698,27 @@ function drawShop() {
   else txt(ctx, `체력 ${Math.ceil(p.hp)}/${p.maxHp}   공격 ${Math.round(w.dmg * p.dmgMul)}   방어 ${p.def}   속도 ${p.speed}`, 24, 446, { size: 11, color: '#d8ccb8' });
   if (UI.shopFrom === 'wave') { if (button(VIEW_W - 206, 436, 192, 32, `웨이브 ${G.cp.wave + 1} 시작 ▶`, { color: '#2f7a3a', size: 13 })) startNextWave(); }
   else if (button(VIEW_W - 206, 436, 192, 32, `STAGE ${next + 1} 출발 ▶`, { color: '#2f7a3a', size: 13 })) startStage(next);
+  drawShopStats(p, w);
+}
+// 상점 왼쪽 여백(넓은 화면)에 캐릭터 스탯. 여백이 좁으면 아래 줄 요약만
+function drawShopStats(p, w) {
+  const room = UiFrame.ox - 16;
+  if (room < 130) return;
+  const pw = Math.min(190, room), x = -pw - 8, y = 54;
+  const rows = [
+    ['체력', `${Math.ceil(p.hp)} / ${p.maxHp}`],
+    ['공격력', String(Math.round(w.dmg * p.dmgMul))],
+    ['공격 속도', `${Math.round(100 / p.rateMul)}%`],
+    ['방어력', String(p.def)],
+    ['이동 속도', String(p.speed)],
+    ['대쉬 대기', `${p.dashMax.toFixed(2)}초`],
+  ];
+  panel(x, y, pw, 30 + rows.length * 22, '#2a1f1a');
+  txt(ctx, '캐릭터 능력치', x + 10, y + 8, { size: 12, color: '#f0d890' });
+  rows.forEach(([k, v], i) => {
+    txt(ctx, k, x + 10, y + 32 + i * 22, { size: 11, color: '#b8a894' });
+    txt(ctx, v, x + pw - 10, y + 32 + i * 22, { size: 11, align: 'right', color: '#ffffff' });
+  });
 }
 
 // ---------------- 화면: 타이틀 ----------------
@@ -976,7 +999,7 @@ function drawHowto() {
     ['Z / Space', '공격 (이어 누르면 연속 베기, 길게 눌렀다 떼면 강공격)'],
     ['X / Shift', '대쉬 (짧은 무적, 공격 도중에도 가능 · 직후 공격 = 대쉬 베기)'],
     ['Q / L', '무기 교체 (가방 속 다음 무기)'],
-    ['F', '장비 스킬 (무기마다 다름)'],
+    ['F G H T Y B', '스킬 (근접 무기, O: 스킬 창에서 칸 바꾸기)'],
     ['C', '용병: 자리 지키기 / 따라오기'],
     ['E', '상인 노점 열기 (생존 모드)'],
     ['V / R', '체력 물약 사용'],
@@ -1128,10 +1151,12 @@ function update(dt) {
       if (kp(...KEYS.pause)) STATE = 'pause';
       else if (G.raid) break;
       else if (kp(...KEYS.inv)) { STATE = 'inventory'; UI.sel = null; }
+      else if (kp(...KEYS.skillWin)) openSkillWindow();
       else if (kp('KeyU') && G.mode !== 'stage') openUnits('play');
       else { const fdt = feelDt(dt); if (fdt > 0) updateGame(fdt); }   // 처치 순간 화면 멈춤·느린 화면(스토리)
       break;
     case 'inventory': if (kp(...KEYS.inv, 'Escape')) STATE = 'play'; break;
+    case 'skills': if (kp(...KEYS.skillWin, 'Escape')) closeSkillWindow(); break;
     case 'pause':
       if (settingsOpen()) updateSettings();
       else if (UI.leaveAsk) { if (kp(...KEYS.pause)) UI.leaveAsk = false; }   // 확인 창은 ESC로 취소(메뉴는 그대로)
@@ -1169,6 +1194,7 @@ function draw() {
     case 'intro': world(true); drawIntro(); break;
     case 'play': drawWorld(); drawHUD(); drawHitChain(); if (G.raid) { drawRaidNotice(); drawGameChat(); } break;
     case 'inventory': world(false); drawInventory(); break;
+    case 'skills': world(false); drawSkillWindow(); break;
     case 'pause': world(true); drawPause(); break;
     case 'raidwait': overlay(1); txt(ctx, '맵을 받는 중...', VIEW_W / 2, VIEW_H / 2 - 8, { size: 14, align: 'center', color: '#d8ccb8' }); break;
     case 'gameover': world(false); drawGameOver(); break;

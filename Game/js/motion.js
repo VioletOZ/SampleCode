@@ -38,7 +38,7 @@ function slashFx(p, x, y, ang, w, kind) {
   G.slashes.push({ x, y, ang, t: 0, max: m.t + 0.06, range, arc, dir: p.swingDir, name, power, color, wide: m.wide * (0.75 + w.range / 300) * (kind === KIND_CHARGE ? 1.3 : 1) });
   if (name === 'slam') slamFx(x + Math.cos(ang) * range * 0.7, y + Math.sin(ang) * range * 0.7, range);
   else if (power >= 3) { burst(p.x + Math.cos(ang) * 8, p.y, 10, DUST, 90, 0.4, 3, 150); G.shake = Math.max(G.shake, 2); }   // 마무리 타: 발밑 흙먼지
-  const sampled = feelOn() && feelSwingSound(power);   // 스토리: 실제 휘두르는 소리(세게 칠 때는 합성음도 겹침)
+  const sampled = SFX.sample('blade', jitter(0.06) * (power >= 3 ? 0.85 : 1), 0.4);   // 칼 휘두르는 소리(세게 칠 때는 합성음도 겹침)
   if (!sampled || power >= 3) SFX.play(power >= 3 ? 'strong' : power === 2 ? 'slash2' : 'slash');
 }
 function allySlash(a, ang, arc, name) { G.slashes.push({ x: a.x, y: a.y, ang, t: 0, max: MOVES[name].t, range: a.d.range, arc, dir: 1, name, power: 1, color: '226,232,242', wide: MOVES[name].wide }); }
@@ -81,18 +81,40 @@ function castPose(p, u) {
 }
 
 // ---------------- 손에 든 무기 ----------------
+// 무기는 몸과 함께 움직임: 몸 자세(흔들림·비틀기)를 같이 받고, 손은 어깨를 중심으로 무기 각도를 따라 돎.
+// 근접 무기는 쉴 때 앞으로 비스듬히 세워 들고, 휘두르기 시작·끝은 그 자세에서 부드럽게 이어짐. 바꿔 들면 잠깐 커졌다 돌아옴
 const TRAIL = [0.05, 0.025];   // 휘두르기 잔상: 이만큼 이전(초) 자세를 옅게
-function drawHandWeapon(p) {
-  const it = p.equip.weapon, w = weaponOf(p), pose = handPose(p), glow = gearGlow(it);
+const HOLD = { shoulderX: 3, shoulderY: 15, reachX: 7, reachY: 4, restLift: 0.9, ease: 16, equipPop: 0.18 };
+function angleLerp(a, b, k) { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; }
+// 쉬는 자세 각도: 바라보는 쪽 앞으로 비스듬히 위
+function restRot(p) { const side = Math.cos(p.aim) < 0 ? -1 : 1; return angleLerp(p.aim, -Math.PI / 2, HOLD.restLift * 0.55) + side * 0.1; }
+function heldPose(p, w) {
+  const now = UI.t, dt = Math.min(0.05, now - (p.holdAt ?? now)); p.holdAt = now;
+  const pose = handPose(p);
+  if (!w.melee || p.swing > 0) { p.holdRot = pose.rot; return pose; }
+  p.holdRot = angleLerp(p.holdRot ?? restRot(p), restRot(p), 1 - Math.exp(-HOLD.ease * dt));
+  return { rot: p.holdRot, out: 0 };
+}
+function drawHandWeapon(p, body = { bob: 0, rot: 0 }) {
+  const it = p.equip.weapon, w = weaponOf(p), pose = heldPose(p, w), glow = gearGlow(it);
+  if ((it && it.uid) !== p.holdUid) { p.holdUid = it && it.uid; p.equipAt = UI.t; }
+  ctx.save();   // 몸과 같은 기준점(발밑)으로 흔들림·비틀기
+  ctx.translate(p.x, p.y + FOOT_Y + body.bob); ctx.rotate(body.rot); ctx.translate(-p.x, -p.y - FOOT_Y);
   if (w.melee && it && p.swing > 0) TRAIL.forEach((d, i) => { if (p.swing + d < p.swingMax) drawHeld(p, it, w, handPose(p, p.swing + d), glow, 0.18 + 0.14 * i); });
   drawHeld(p, it, w, pose, glow, 1);
+  ctx.restore();
   if (glow && Math.random() < 0.15) addParticle(p.x + Math.cos(pose.rot) * rand(12, 30), p.y - 14 + Math.sin(pose.rot) * rand(12, 30), rand(-8, 8), -rand(10, 30), glow, 0.4, 2);
 }
 function drawHeld(p, it, w, pose, glow, alpha) {
-  const a = p.aim;
+  const a = p.aim, side = Math.cos(a) < 0 ? -1 : 1;
+  const pop = 1 + 0.35 * Math.max(0, 1 - (UI.t - (p.equipAt ?? -9)) / HOLD.equipPop);
+  // 손 = 어깨 + 무기 각도 방향으로 팔 길이 (+ 찌르기는 겨눈 쪽으로 더 뻗음)
+  const hx = p.x + side * HOLD.shoulderX + Math.cos(pose.rot) * HOLD.reachX + Math.cos(a) * pose.out;
+  const hy = p.y - HOLD.shoulderY + Math.sin(pose.rot) * HOLD.reachY + Math.sin(a) * pose.out * 0.6;
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.translate(Math.round(p.x + Math.cos(a) * (8 + pose.out)), Math.round(p.y - 14 + Math.sin(a) * (5 + pose.out)));
+  ctx.translate(Math.round(hx), Math.round(hy));
   ctx.rotate(pose.rot);
+  if (pop > 1) ctx.scale(pop, pop);
   if (w.melee) drawBlade(it, glow);
   else { if (Math.cos(a) < 0) ctx.scale(1, -1); drawLauncher(it, w, glow, p.swing > 0 && p.move === 'cast' ? p.swing / p.swingMax : 0); }
   ctx.restore();

@@ -95,10 +95,14 @@ function createItem(key, rarity = 0) {
     }
   }
   if (b.heal) { it.heal = b.heal; it.qty = 1; }
-  it.price = Math.round(b.price * RARITY_PRICE[rarity]);
+  it.price = b.slot === 'use' ? b.price : Math.round(GEAR_PRICE_BASE * gearPriceFactor(b.price) * RARITY_PRICE[rarity]);
   return it;
 }
-function sellPrice(it) { return Math.max(1, Math.floor(it.price * 0.4)); }
+// 장비 기본 price를 가장 싼 것~비싼 것 사이에서 0.8~1.2로
+const GEAR_PRICES = Object.values(ITEM_BASES).filter(b => b.slot !== 'use').map(b => b.price);
+const GEAR_PRICE_MIN = Math.min(...GEAR_PRICES), GEAR_PRICE_MAX = Math.max(...GEAR_PRICES);
+function gearPriceFactor(price) { return 1 - GEAR_PRICE_SPREAD + 2 * GEAR_PRICE_SPREAD * (price - GEAR_PRICE_MIN) / (GEAR_PRICE_MAX - GEAR_PRICE_MIN); }
+function sellPrice(it) { return Math.max(1, Math.floor(it.price * SELL_RATE)); }
 function randomEquipment(level, minRarity = 0) {
   const keys = Object.keys(ITEM_BASES).filter(k => ITEM_BASES[k].slot !== 'use' && ITEM_BASES[k].slot !== 'relic' && ITEM_BASES[k].tier <= level);
   const rar = Math.max(minRarity, weighted(RARITY_WEIGHTS[Math.min(level, RARITY_WEIGHTS.length - 1)]));
@@ -138,13 +142,13 @@ const SFX = {
       this.loadSamples();
     } catch (e) { this.ctx = null; }
   },
-  // 녹음 효과음(assets/sfx, Kenney CC0): 이름별 여러 개 중 무작위. 못 받거나 못 푸는 브라우저면 합성음 그대로
-  samples: {}, SAMPLE_COUNTS: { hit: 5, heavy: 5, kill: 5, wall: 5, swing: 3 },
+  // 녹음 효과음(assets/sfx, Kenney CC0 + Pixabay blade*): 이름별 여러 개 중 무작위. 못 받거나 못 푸는 브라우저면 합성음 그대로
+  samples: {}, SAMPLE_COUNTS: { hit: 5, heavy: 5, kill: 5, wall: 5, blade: 1, bladehit: 1 }, SAMPLE_EXT: { blade: 'mp3', bladehit: 'mp3' },
   loadSamples() {
     for (const [name, n] of Object.entries(this.SAMPLE_COUNTS)) {
       this.samples[name] = [];
       for (let i = 0; i < n; i++) {
-        fetch(`assets/sfx/${name}${i}.ogg`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+        fetch(`assets/sfx/${name}${i}.${this.SAMPLE_EXT[name] || 'ogg'}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
           .then(b => this.ctx.decodeAudioData(b)).then(buf => this.samples[name].push(buf)).catch(() => { /* 합성음으로 */ });
       }
     }
@@ -234,7 +238,7 @@ const kp = (...c) => c.some(k => Input.pressed[k]);
 const KEYS = {
   up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'], left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
   attack: ['KeyZ', 'Space', 'KeyJ'], dash: ['KeyX', 'ShiftLeft', 'ShiftRight', 'KeyK'], swap: ['KeyQ', 'KeyL'], hold: ['KeyC'],
-  potion: ['KeyV', 'KeyR'], skill: ['KeyF'], talk: ['KeyE'], inv: ['KeyI', 'Tab'], pause: ['Escape', 'KeyP'], ok: ['Enter', 'KeyZ', 'Space', 'NumpadEnter'],
+  potion: ['KeyV', 'KeyR'], skillWin: ['KeyO'], talk: ['KeyE'], inv: ['KeyI', 'Tab'], pause: ['Escape', 'KeyP'], ok: ['Enter', 'KeyZ', 'Space', 'NumpadEnter'],
 };
 
 // ---------------- 텍스트 ----------------

@@ -1,7 +1,7 @@
 'use strict';
 // ============================================================
 //  장비 스킬(혼자 하기 전용, 온라인은 3-3에서 서버에)과 속성 효과(화상·출혈·냉기·빙결)
-//  무기 = 누르는 스킬(F) + 고유 능력, 방어구 = 지속 스킬. 스킬 레벨 = 장비 등급 + 1. 수치는 data/raid.js의 skills
+//  무기 = 고유 능력(누르는 스킬은 직업 스킬 — actions.js), 방어구 = 지속 스킬. 스킬 레벨 = 장비 등급 + 1. 수치는 data/raid.js의 skills
 // ============================================================
 const SK = RAID_DATA.skills, ST = SK.status;
 const ARMOR_SLOTS = ['helmet', 'armor', 'gloves', 'boots'];
@@ -51,8 +51,7 @@ function weaponKey(p) { const it = p.equip.weapon; return it ? it.key : null; }
 function passiveVal(p) { const it = p.equip.weapon; return it ? scaled(SK.passive[it.key], skillLv(it)) : 0; }
 
 // ---------------- 설명(툴팁) ----------------
-function skillValue(key, L, active) {
-  if (active) return Math.round(SK.active[key].k * lvMul(L) * 10) / 10;
+function skillValue(key, L) {
   const t = SK.passive[key] || SK.armor[key], v = scaled(t, L);
   if (key === 'flame' || key === 'bomb' || key === 'dagger') return Math.round(scaled(t, L) * 100) + '%';
   if (key === 'knives') return Math.floor(v);
@@ -63,9 +62,8 @@ function skillLines(it) {
   if (it.slot === 'relic') { const f = RELIC_FX[it.key], k = it.rarity >= MAX_RARITY ? 1.2 : 1; return [`[${T('보물')}] ` + T(f.desc, Math.round(f.v * k * 10) / 10, f.time)]; }
   if (it.slot === 'use' || !SKILL_NAME[it.key]) return [];
   const L = skillLv(it), n = SKILL_NAME[it.key];
-  if (it.w) return [`[F] ${T(n[0])} Lv${L} · ${SK.active[it.key].cd}s`, T(SKILL_DESC[it.key][0], skillValue(it.key, L, true)),
-    `[${T('고유')}] ${T(n[1])}`, T(SKILL_DESC[it.key][1], skillValue(it.key, L, false))];
-  return [`[${T('스킬')}] ${T(n)} Lv${L}`, T(SKILL_DESC[it.key], skillValue(it.key, L, false))];
+  if (it.w) return [`[${T('고유')}] ${T(n[1])} Lv${L}`, T(SKILL_DESC[it.key][1], skillValue(it.key, L))];
+  return [`[${T('스킬')}] ${T(n)} Lv${L}`, T(SKILL_DESC[it.key], skillValue(it.key, L))];
 }
 
 // ---------------- 공격에 붙는 정보 ----------------
@@ -232,7 +230,7 @@ function reflectShot(b) {
     proj: 'bolt', pierce: false, explode: 0, hit: [], ang: a, size: 1, how: { own: true, kind: 1, poise: 1, launch: false, chained: true, skill: true } });
 }
 
-// ---------------- 누르는 스킬(F) ----------------
+// ---------------- 범위 판정·대상 찾기 ----------------
 function areaHit(x, y, r, dmg, hit) {
   let n = 0;
   for (const e of G.enemies) if (!e.dead && dist2(e.x, e.y, x, y) < (r + e.r) ** 2) { damageEnemy(e, dmg, e.x - x, e.y - y, hit); n++; }
@@ -258,116 +256,10 @@ function nearestFoe(p, range) { return nearestOther(p, range, []); }
 function boltFx(points) { (G.skillFx ||= []).push({ type: 'bolt', pts: points.map(e => ({ x: e.x, y: e.y - 12 })), t: 0.25 }); SFX.play('spark'); }
 function ringFx(x, y, r, color) { (G.skillFx ||= []).push({ type: 'ring', x, y, r, color, t: 0.35, max: 0.35 }); }
 
-function useSkill(p) {
-  if (G.raid) { notify('온라인에서는 아직 스킬을 쓸 수 없습니다', '#f0d890'); return; }
-  const it = p.equip.weapon;
-  if (!it) { notify('무기가 없으면 스킬을 쓸 수 없습니다', '#f0d890'); SFX.play('error'); return; }
-  if ((p.skillCd || 0) > 0) { SFX.play('error'); return; }
-  const k = it.key, L = skillLv(it), S = SK.active[k], w = weaponOf(p);
-  const dmg = weaponDps(p) * S.k * lvMul(L);
-  const hit = { own: true, kind: 2, poise: 2, launch: false, chained: true, skill: true, wkey: k, lv: L, elem: ELEM[k] || null };
-  if (hit.elem === 'fire') hit.burn = weaponDps(p) * scaled(SK.passive[k], L);
-  const foe = nearestFoe(p, 300), ang = foe ? Math.atan2(foe.y - p.y, foe.x - p.x) : p.aim;
-  aimAt(p, ang);
-  p.skillMax = p.skillCd = S.cd * (1 - armorVal(p, 'robe'));
-  G.shake = Math.max(G.shake, 5);
-  if (castSkill(p, k, S, w, dmg, hit, ang, foe) === false) { p.skillCd = 0; notify('가까이에 적이 없습니다', '#f0d890'); SFX.play('error'); return; }
-  addText(p.x, p.y - 40, SKILL_NAME[k][0], ELEM_COLOR[hit.elem] || '#ffe496');
-}
-function castSkill(p, k, S, w, dmg, hit, ang, foe) {
-  const fx = (G.skillFx ||= []), cx = Math.cos(ang), cy = Math.sin(ang);
-  const ahead = r => ({ x: p.x + cx * r, y: p.y + cy * r });
-  switch (k) {
-    case 'sword':
-      G.slashes.push({ x: p.x, y: p.y, ang, t: 0, max: MOVES.spin.t + 0.1, range: S.radius, arc: Math.PI * 2, dir: 1, name: 'spin', power: 3, color: '255,214,120', wide: MOVES.spin.wide * 1.4 });
-      areaHit(p.x, p.y, S.radius, dmg, hit); SFX.play('strong'); break;
-    case 'greatsword':
-      for (let i = 1; i <= 4; i++) { const a = ahead(S.length * i / 4); setTimeoutGame(i * 0.05, () => slamFx(a.x, a.y, 40)); }
-      lineHit(p.x, p.y, ang, S.length, S.width, dmg, { ...hit, launch: true }); SFX.play('explode'); break;
-    case 'dagger': {
-      const e = nearestFoe(p, S.range);
-      if (!e) return false;
-      burst(p.x, p.y - 10, 14, ['#3a2a4a', '#7a5a9a', '#ffffff'], 100, 0.4, 3, 0);
-      const a = Math.atan2(e.y - p.y, e.x - p.x), bx = e.x + Math.cos(a) * (e.r + 14), by = e.y + Math.sin(a) * (e.r + 14);
-      if (!blockedAt(bx, by, p.r)) { p.x = bx; p.y = by; }
-      aimAt(p, a + Math.PI);
-      damageEnemy(e, dmg, Math.cos(a), Math.sin(a), { ...hit, launch: true });
-      G.slashes.push({ x: e.x, y: e.y, ang: a + Math.PI, t: 0, max: 0.2, range: 40, arc: 2, dir: 1, name: 'slash', power: 3, color: '200,160,255', wide: 1 });
-      SFX.play('strong'); break;
-    }
-    case 'spear':
-      lineHit(p.x, p.y, ang, S.dist + w.range * 0.5, S.width, dmg, { ...hit, launch: true });
-      cancelByDash(p.atk, 5); p.dashT = 0.18; p.ghostT = 0; p.dashV = { x: cx * S.dist / 0.18, y: cy * S.dist / 0.18 }; p.invuln = Math.max(p.invuln, 0.3);
-      G.slashes.push({ x: p.x, y: p.y, ang, t: 0, max: 0.25, range: S.dist + w.range * 0.5, arc: 0.3, dir: 1, name: 'stab', power: 3, color: '255,214,120', wide: 1 });
-      SFX.play('dash'); break;
-    case 'axe':
-      fx.push({ type: 'axe', x: p.x, y: p.y, ang, d: 0, back: false, hit: [], dmg, how: hit, range: S.range, spin: 0 }); SFX.play('slash2'); break;
-    case 'crossbow': case 'longbow': {
-      const b = spawnBullet(p.x, p.y, ang, w, dmg, hit, k === 'longbow' ? 2 : 1.5, ELEM_COLOR.shock);
-      b.pierce = true; b.size = k === 'longbow' ? 2.2 : 1.8; b.explode = 0; SFX.play('strong'); break;
-    }
-    case 'knives':
-      for (let i = 0; i < S.count; i++) spawnBullet(p.x, p.y, ang + i * Math.PI * 2 / S.count, w, dmg, hit);
-      SFX.play('slash2'); break;
-    case 'repeater': {
-      const c = foe || ahead(160);
-      fx.push({ type: 'rain', x: c.x, y: c.y, r: S.radius, n: S.arrows, gap: S.time / S.arrows, acc: 0, dmg, how: hit, t: S.time + 0.3 }); break;
-    }
-    case 'scatter':
-      ringFx(p.x, p.y - 8, S.radius, '124,196,255');
-      for (const e of G.enemies) if (!e.dead && dist2(e.x, e.y, p.x, p.y) < (S.radius + e.r) ** 2) { const l = Math.hypot(e.x - p.x, e.y - p.y) || 1; if (!e.boss) { e.kx += (e.x - p.x) / l * S.push; e.ky += (e.y - p.y) / l * S.push; } }
-      areaHit(p.x, p.y, S.radius, dmg, hit); SFX.play('magic'); break;
-    case 'flame': {
-      const c = foe || ahead(110);
-      fx.push({ type: 'field', x: c.x, y: c.y, r: S.radius, t: S.time, max: S.time, acc: 0, tick: S.tick, dmg, how: hit }); SFX.play('flame'); break;
-    }
-    case 'bomb': {
-      const c = foe || ahead(140);
-      fx.push({ type: 'meteor', x: c.x, y: c.y, r: S.radius, t: S.delay, max: S.delay, dmg, how: hit }); SFX.play('bomb'); break;
-    }
-    case 'lightning': {
-      if (!foe) return false;
-      const chain = [foe];
-      while (chain.length < S.jumps) { const o = nearestOther(chain[chain.length - 1], S.range, chain); if (!o) break; chain.push(o); }
-      boltFx([p, ...chain]);
-      for (const e of chain) damageEnemy(e, dmg, e.x - p.x, e.y - p.y, hit);
-      break;
-    }
-    case 'frost':
-      ringFx(p.x, p.y - 8, S.radius, '168,232,255');
-      burst(p.x, p.y - 10, 30, ['#ffffff', '#a8e8ff', '#5ab4e0'], S.radius * 2.2, 0.5, 3, 0);
-      areaHit(p.x, p.y, S.radius, dmg, { ...hit, freeze: true }); SFX.play('spark'); break;
-  }
-}
-// 시간이 걸리는 스킬(도끼·화살비·장판·유성)과 번개·고리 그림
+// 번개·고리 그림(고유 효과)
 function updateSkills(dt) {
-  const p = PLAYER;
-  p.skillCd = Math.max(0, (p.skillCd || 0) - dt);
   if (!G.skillFx) return;
-  for (const f of G.skillFx) {
-    f.t -= dt;
-    if (f.type === 'axe') {
-      f.spin += dt * 20;
-      const sp = 430 * dt;
-      if (!f.back) { f.d += sp; f.x += Math.cos(f.ang) * sp; f.y += Math.sin(f.ang) * sp; if (f.d >= f.range || blockedAt(f.x, f.y, 4)) { f.back = true; f.hit = []; } }
-      else { const dx = p.x - f.x, dy = p.y - f.y, l = Math.hypot(dx, dy) || 1; f.x += dx / l * sp; f.y += dy / l * sp; if (l < 14) f.t = -1; else f.t = 1; }
-      for (const e of G.enemies) if (!e.dead && !f.hit.includes(e) && dist2(e.x, e.y, f.x, f.y) < (e.r + 14) ** 2) { f.hit.push(e); damageEnemy(e, f.dmg, e.x - f.x, e.y - f.y, f.how); }
-      if (!f.back) f.t = 1;
-    } else if (f.type === 'rain') {
-      f.acc += dt;
-      while (f.n > 0 && f.acc >= f.gap) {
-        f.acc -= f.gap; f.n--;
-        const a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * f.r, x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;
-        G.skillFx.push({ type: 'drop', x, y, t: 0.12 });
-        burst(x, y - 4, 4, ['#f0d890', '#c8b898'], 60, 0.25, 2, 0);
-        areaHit(x, y, 18, f.dmg, f.how);
-      }
-    } else if (f.type === 'field') {
-      f.acc += dt;
-      if (Math.random() < dt * 30) addParticle(f.x + rand(-f.r, f.r) * 0.8, f.y + rand(-f.r, f.r) * 0.4, rand(-10, 10), -rand(40, 80), pick(['#ffd060', '#ff8a30', '#e8403c']), 0.5, 3);
-      while (f.acc >= f.tick) { f.acc -= f.tick; areaHit(f.x, f.y, f.r, f.dmg, f.how); }
-    } else if (f.type === 'meteor' && f.t <= 0) explode(f.x, f.y, f.r, f.dmg, false, f.how);
-  }
+  for (const f of G.skillFx) f.t -= dt;
   G.skillFx = G.skillFx.filter(f => f.t > 0);
 }
 function drawSkills() {
@@ -381,31 +273,6 @@ function drawSkills() {
       const k = 1 - f.t / f.max;
       ctx.strokeStyle = `rgba(${f.color},${1 - k})`; ctx.lineWidth = 4 * (1 - k) + 1;
       ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * k, f.r * k * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
-    } else if (f.type === 'field') {
-      ctx.fillStyle = `rgba(255,${110 + Math.floor(Math.random() * 40)},40,${0.22 * Math.min(1, f.t)})`;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-    } else if (f.type === 'meteor') {
-      const k = 1 - f.t / f.max;
-      ctx.fillStyle = `rgba(255,80,40,${0.15 + 0.25 * k})`; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * k, f.r * k * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-      const h = (1 - k) * 220;
-      ctx.fillStyle = '#ffd060'; ctx.beginPath(); ctx.arc(f.x + h * 0.4, f.y - 12 - h, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,140,40,0.7)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(f.x + h * 0.4, f.y - 12 - h); ctx.lineTo(f.x + h * 0.4 + 18, f.y - 12 - h - 40); ctx.stroke();
-    } else if (f.type === 'drop') {
-      ctx.strokeStyle = '#f0d890'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x - 4, f.y - 4 - f.t * 300); ctx.lineTo(f.x, f.y - 4); ctx.stroke();
-    } else if (f.type === 'axe') {
-      const img = itemIcon({ key: 'axe' }, 1.4), [w, h] = artSize(img);
-      ctx.save(); ctx.translate(Math.round(f.x), Math.round(f.y - 12)); ctx.rotate(f.spin); drawArt(img, -w / 2, -h / 2); ctx.restore();
     }
   }
-}
-// HUD: 무기 칸 위의 스킬 칸
-function drawSkillSlot(x, y) {
-  const p = PLAYER, it = p.equip.weapon, s = 26;
-  panel(x, y, s, s, 'rgba(28,20,16,0.88)');
-  if (!it) return;
-  const el = ELEM[it.key];
-  ctx.fillStyle = ELEM_COLOR[el] || '#ffe496'; ctx.globalAlpha = 0.35; ctx.fillRect(x + 3, y + 3, s - 6, s - 6); ctx.globalAlpha = 1;
-  if (p.skillCd > 0) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x + 3, y + 3, s - 6, Math.round((s - 6) * p.skillCd / p.skillMax)); }
-  txt(ctx, p.skillCd > 0 ? String(Math.ceil(p.skillCd)) : 'F', x + s / 2, y + 7, { size: 11, align: 'center', color: p.skillCd > 0 ? '#b8a894' : '#ffffff' });
-  txt(ctx, SKILL_NAME[it.key][0], x + s + 6, y + 7, { size: 10, color: p.skillCd > 0 ? '#8a90a0' : '#ffe496' });
 }

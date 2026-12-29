@@ -29,7 +29,7 @@ function newPlayer() {
 }
 function resetPlayerRuntime(p) {
   Object.assign(p, { dir: { x: 0, y: 1 }, aim: Math.PI / 2, atk: newAttack(), atkAcc: 0, tap: false, aimT: 0, dashCd: 0, dashBuf: 0, dashT: 0, muzzle: 0, lean: 0, dashV: { x: 0, y: 0 },
-    invuln: 0, flash: 0, anim: 0, moving: false, up: false, flip: false, face: 0, lastSwap: -1, swing: 0, recoil: 0, skillCd: 0, skillMax: 1 });
+    invuln: 0, flash: 0, anim: 0, moving: false, up: false, flip: false, face: 0, lastSwap: -1, swing: 0, recoil: 0, act: null });
 }
 function recalc(p) {
   const st = { def: 0, hp: 0, spd: 0, dash: 0, dmg: 0, rate: 0 };
@@ -207,11 +207,12 @@ function populate() {
 }
 
 // ---------------- 적 ----------------
+const STAGE_HP_BOOST = 1.5;   // 스테이지 모드 일반·보스 몬스터 체력(사용자 결정 2026-12-30, 오브젝트는 그대로)
 function makeEnemy(key, x, y) {
   let d = ENEMY_DEFS[key];
   const hm = G.def.hpMul;
   if (G.def.dmgMul && G.def.dmgMul !== 1) d = Object.assign({}, d, { dmg: d.dmg * G.def.dmgMul }); // 생존 모드 일차별 공격력
-  const hp = Math.round(d.hp * (d.boss ? 1 : hm) * DIFF.enemyHp);
+  const hp = Math.round(d.hp * (d.boss ? 1 : hm) * DIFF.enemyHp * (G.mode === 'stage' ? STAGE_HP_BOOST : 1));
   return {
     key, d, x, y, r: d.r, hp, maxHp: hp, speed: d.speed * (d.boss ? 1 : rand(0.9, 1.1)), alert: false,
     cd: rand(0.6, d.fire || 1.5), atkCd: 0, flash: 0, kx: 0, ky: 0, wander: { x: 0, y: 0, t: 0 }, anim: rand(0, 4),
@@ -420,6 +421,7 @@ function updatePlayer(dt) {
   const p = PLAYER;
   p.aimT -= dt; p.dashCd -= dt; p.invuln -= dt; p.flash -= dt; p.muzzle -= dt;
   p.recoil -= dt; if (p.recoil <= 0) p.swing -= dt;   // 역경직 동안 공격 동작 정지
+  if (updateAction(p, dt)) return;   // 스킬 중: 스킬이 몸을 움직임(actions.js FSM)
   let mx = (kd(...KEYS.right) ? 1 : 0) - (kd(...KEYS.left) ? 1 : 0);
   let my = (kd(...KEYS.down) ? 1 : 0) - (kd(...KEYS.up) ? 1 : 0);
   if (mx || my) {
@@ -453,7 +455,7 @@ function updatePlayer(dt) {
   updateAttack(p, dt);
   if (kp(...KEYS.swap)) swapWeapon(p);
   if (kp(...KEYS.potion)) quickPotion(p);
-  if (kp(...KEYS.skill)) useSkill(p);
+  SKILL_KEYS.forEach((k, i) => { if (kp(k)) useSkillSlot(p, i); });
   if (kp(...KEYS.hold) && G.mode !== 'stage') toggleHold();
   if (kp(...KEYS.talk)) openStall();
   for (let i = 0; i < 10; i++) if (kp('Digit' + ((i + 1) % 10))) { const it = p.bag[i]; if (it) { if (it.slot === 'use') useItem(p, i); else { equipFromBag(p, i); addText(p.x, p.y - 36, it.name, RARITY_COLOR[it.rarity]); } } }
@@ -526,6 +528,7 @@ function playerHitFx(p, real) {
 function damagePlayer(dmg) {
   const p = PLAYER;
   if (G.raid || p.invuln > 0 || p.dashT > 0 || G.dying > 0 || STATE !== 'play') return;
+  if (actionBlocksHit(p)) return;   // 스킬 무적·반격 자세
   const real = defendHit(p, Math.max(1, Math.round(dmg * DIFF.enemyDmg * 20 / (20 + p.def))));
   p.hp -= real; p.invuln = 0.6; onHurt(p);
   G.shake = Math.max(G.shake, 6);
@@ -760,6 +763,7 @@ function updateGame(dt) {
 
   updateBullets(dt);
   updateSkills(dt);
+  updateWaves(dt);
   updateObjects(dt);
   updatePickups(dt);
 

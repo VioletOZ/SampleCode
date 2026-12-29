@@ -129,7 +129,10 @@ const RARITY_NAME = ['일반', '고급', '희귀', '영웅', '전설', '유물']
 const RARITY_PREFIX = ['', '고급 ', '희귀 ', '영웅 ', '전설 ', '유물 '];
 const RARITY_COLOR = ['#d8d8e0', '#62dc62', '#4aa8ff', '#c86cff', '#ffb030', '#ff4060'];
 const RARITY_MUL = [1, 1.25, 1.55, 2.0, 2.6, 3.4];
-const RARITY_PRICE = [1, 1.7, 2.6, 4.0, 6.0, 9.0];
+// 장비 가격 = 기준가 × 3^등급 × 아이템별 0.8~1.2(기본 price 순서) → 등급이 높을수록 항상 비쌈, 유물 약 1.2~1.8만(사용자 결정 2026-12-30)
+const RARITY_PRICE = [1, 3, 9, 27, 81, 243];
+const GEAR_PRICE_BASE = 62, GEAR_PRICE_SPREAD = 0.2;
+const SELL_RATE = 0.3;   // 판매가 = 구매가 30%
 const MAX_RARITY = RARITY_NAME.length - 1;
 
 const SLOT_NAME = { weapon: '무기', helmet: '투구', armor: '갑옷', gloves: '장갑', boots: '신발', relic: '보물', use: '소모품' };   // 보물 = 보스 전용 칸(등급 '유물'과 구분)

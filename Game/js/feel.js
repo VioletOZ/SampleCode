@@ -66,9 +66,6 @@ function feelHitSound(hit) {
   const rate = jitter(FEEL.pitchVar) * (1 + Math.min(FEEL.chainPitchMax, G.chain.n * FEEL.chainPitch));
   return SFX.sample(heavy ? 'heavy' : 'hit', rate, heavy ? 0.5 : 0.38);
 }
-function feelSwingSound(power) {
-  return SFX.sample('swing', jitter(FEEL.pitchVar) * (power >= 3 ? 0.85 : 1), 0.3);
-}
 
 // 처치: 화면 멈춤(연속 처치는 간격을 두고), 보스는 길게 + 느린 화면. 적은 맞은 방향으로 날아가다 터짐, 핏자국은 잠깐 남음
 function feelKill(e) {

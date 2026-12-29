@@ -220,7 +220,7 @@ const Raid = {
   addSample(p) {
     let o = this.others.get(p.playerId);
     if (!o) {
-      o = { id: p.playerId, name: p.name, r: 9, x: 0, y: 0, anim: 0, swing: 0, flash: 0, aimT: 0, samples: [], offset: null, equip: { weapon: createItem('crossbow') } };
+      o = { id: p.playerId, name: p.name, r: 9, x: 0, y: 0, anim: 0, swing: 0, flash: 0, aim: 0, aimT: 0, samples: [], offset: null, equip: { weapon: createItem('crossbow') } };
       this.others.set(p.playerId, o);
     }
     this.addTo(o.samples, { t: p.seq * RAID_STEP, x: p.x / RAID_SCALE, y: p.y / RAID_SCALE, dir: p.direction, moving: p.moving, dashing: p.dashing });
@@ -318,7 +318,7 @@ const Raid = {
     }
   },
   enemyHit(e, ev) {
-    const w = ITEM_BASES[ev.weapon].w, own = ev.sourceId === this.myId, hit = { own, kind: ev.kind, launch: !!hitOf(w, ev.kind).launch, rapid: !!w.rapid };
+    const w = ITEM_BASES[ev.weapon].w, own = ev.sourceId === this.myId, hit = { own, kind: ev.kind, launch: !!hitOf(w, ev.kind).launch, rapid: !!w.rapid, blade: !!w.melee };
     if (!own || UI.t - (e.reactAt ?? -9) > 0.5) hitReact(e, hit);   // 내가 맞힌 반응은 이미 보여 줬음
     const src = this.others.get(ev.sourceId);
     if (!own && src) hitFx(e, e.x - src.x, { ...hit, other: true, wkey: ev.weapon, elem: w.elem });
