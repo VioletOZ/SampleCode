@@ -7,7 +7,7 @@ void Room::Join(SessionPtr session)
 {
     const uint32_t player_id = ++_next_player_id;
     _members.emplace(session, player_id);
-    if (IsWebMatch()) _match.AddPlayer(player_id);
+    if (IsWebMatch()) _match.AddPlayer(player_id, session->GetJob());
     else _game.AddPlayer(player_id, session->GetUserName());
     session->SetCurrentRoomId(_id);
     session->SetState(SessionState::InRoom);

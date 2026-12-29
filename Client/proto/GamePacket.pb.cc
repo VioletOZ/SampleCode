@@ -205,6 +205,7 @@ inline constexpr RaidPlayer::Impl_::Impl_(
         max_hp_{0u},
         revive_percent_{0u},
         job_{0u},
+        weapon_slot_{0u},
         _cached_size_{0} {}
 
 template <typename>
@@ -989,6 +990,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::protobuf::RaidPlayer, _impl_.down_),
         PROTOBUF_FIELD_OFFSET(::protobuf::RaidPlayer, _impl_.revive_percent_),
         PROTOBUF_FIELD_OFFSET(::protobuf::RaidPlayer, _impl_.job_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::RaidPlayer, _impl_.weapon_slot_),
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::protobuf::RaidAttack, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -1165,13 +1167,13 @@ static const ::_pbi::MigrationSchema
         {175, -1, -1, sizeof(::protobuf::C_GameInput)},
         {185, -1, -1, sizeof(::protobuf::S_GameInput)},
         {194, -1, -1, sizeof(::protobuf::RaidPlayer)},
-        {215, -1, -1, sizeof(::protobuf::RaidAttack)},
-        {232, 251, -1, sizeof(::protobuf::RaidSelf)},
-        {262, -1, -1, sizeof(::protobuf::RaidEnemy)},
-        {281, -1, -1, sizeof(::protobuf::RaidShot)},
-        {296, -1, -1, sizeof(::protobuf::RaidEvent)},
-        {313, -1, -1, sizeof(::protobuf::RaidCoop)},
-        {331, 354, -1, sizeof(::protobuf::S_GameWorld)},
+        {216, -1, -1, sizeof(::protobuf::RaidAttack)},
+        {233, 252, -1, sizeof(::protobuf::RaidSelf)},
+        {263, -1, -1, sizeof(::protobuf::RaidEnemy)},
+        {282, -1, -1, sizeof(::protobuf::RaidShot)},
+        {297, -1, -1, sizeof(::protobuf::RaidEvent)},
+        {314, -1, -1, sizeof(::protobuf::RaidCoop)},
+        {332, 355, -1, sizeof(::protobuf::S_GameWorld)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::protobuf::_C_GameReady_default_instance_._instance,
@@ -1236,58 +1238,59 @@ const char descriptor_table_protodef_GamePacket_2eproto[] ABSL_ATTRIBUTE_SECTION
     "p\030\t \001(\0132\021.protobuf.MapData\"2\n\013C_GameInpu"
     "t\022\021\n\tfirst_seq\030\001 \001(\r\022\020\n\010commands\030\002 \003(\r\"8"
     "\n\013S_GameInput\022)\n\013status_code\030\001 \001(\0162\024.pro"
-    "tobuf.StatusCode\"\323\001\n\nRaidPlayer\022\021\n\tplaye"
+    "tobuf.StatusCode\"\350\001\n\nRaidPlayer\022\021\n\tplaye"
     "r_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\t\n\001x\030\003 \001(\021\022\t\n\001y"
     "\030\004 \001(\021\022\021\n\tdirection\030\005 \001(\r\022\016\n\006moving\030\006 \001("
     "\010\022\017\n\007dashing\030\007 \001(\010\022\013\n\003seq\030\010 \001(\r\022\n\n\002hp\030\t "
     "\001(\r\022\016\n\006max_hp\030\n \001(\r\022\014\n\004down\030\013 \001(\010\022\026\n\016rev"
-    "ive_percent\030\014 \001(\r\022\013\n\003job\030\r \001(\r\"\234\001\n\nRaidA"
-    "ttack\022\014\n\004wait\030\001 \001(\001\022\014\n\004slow\030\002 \001(\r\022\r\n\005com"
-    "bo\030\003 \001(\r\022\022\n\ncombo_left\030\004 \001(\r\022\016\n\006charge\030\005"
-    " \001(\r\022\016\n\006buffer\030\006 \001(\r\022\021\n\tdash_left\030\007 \001(\r\022"
-    "\016\n\006strong\030\010 \001(\010\022\014\n\004held\030\t \001(\010\"\340\001\n\010RaidSe"
-    "lf\022\021\n\tplayer_id\030\001 \001(\r\022\017\n\007ack_seq\030\002 \001(\r\022\t"
-    "\n\001x\030\003 \001(\001\022\t\n\001y\030\004 \001(\001\022\021\n\tdirection\030\005 \001(\r\022"
-    "\022\n\ndash_steps\030\006 \001(\r\022\025\n\rdash_cooldown\030\007 \001"
-    "(\r\022\023\n\013weapon_slot\030\010 \001(\r\022\014\n\004down\030\t \001(\010\022$\n"
-    "\006attack\030\n \001(\0132\024.protobuf.RaidAttack\022\023\n\013d"
-    "ash_buffer\030\013 \001(\r\"\315\001\n\tRaidEnemy\022\n\n\002id\030\001 \001"
-    "(\r\022\014\n\004kind\030\002 \001(\t\022\016\n\006max_hp\030\003 \001(\r\022\t\n\001x\030\004 "
-    "\001(\021\022\t\n\001y\030\005 \001(\021\022\n\n\002hp\030\006 \001(\r\022\016\n\006moving\030\007 \001"
-    "(\010\022\021\n\ttarget_id\030\010 \001(\r\022)\n\006action\030\t \001(\0162\031."
-    "protobuf.RaidEnemyAction\022\025\n\rpoise_percen"
-    "t\030\n \001(\r\022\017\n\007chilled\030\013 \001(\010\"`\n\010RaidShot\022\n\n\002"
-    "id\030\001 \001(\r\022\014\n\004proj\030\002 \001(\t\022\t\n\001x\030\003 \001(\002\022\t\n\001y\030\004"
-    " \001(\002\022\n\n\002vx\030\005 \001(\002\022\n\n\002vy\030\006 \001(\002\022\014\n\004life\030\007 \001"
-    "(\002\"\252\001\n\tRaidEvent\022%\n\004type\030\001 \001(\0162\027.protobu"
-    "f.RaidEventType\022\021\n\tsource_id\030\002 \001(\r\022\021\n\tta"
-    "rget_id\030\003 \001(\r\022\r\n\005value\030\004 \001(\r\022\016\n\006weapon\030\005"
-    " \001(\t\022\r\n\005angle\030\006 \001(\002\022\t\n\001x\030\007 \001(\002\022\t\n\001y\030\010 \001("
-    "\002\022\014\n\004kind\030\t \001(\r\"\255\001\n\010RaidCoop\022\014\n\004wave\030\001 \001"
-    "(\r\022\r\n\005total\030\002 \001(\r\022\014\n\004left\030\003 \001(\r\022\014\n\004boss\030"
-    "\004 \001(\010\022\022\n\ncrystal_hp\030\005 \001(\r\022\023\n\013crystal_max"
-    "\030\006 \001(\r\022\021\n\tcrystal_x\030\007 \001(\002\022\021\n\tcrystal_y\030\010"
-    " \001(\002\022\014\n\004rest\030\t \001(\002\022\013\n\003won\030\n \001(\010\"\261\003\n\013S_Ga"
-    "meWorld\022)\n\013status_code\030\001 \001(\0162\024.protobuf."
-    "StatusCode\022\014\n\004full\030\002 \001(\010\022 \n\004self\030\003 \001(\0132\022"
-    ".protobuf.RaidSelf\022%\n\007players\030\004 \003(\0132\024.pr"
-    "otobuf.RaidPlayer\022\027\n\017removed_players\030\005 \003"
-    "(\r\022\036\n\003map\030\006 \001(\0132\021.protobuf.MapData\022\014\n\004ti"
-    "ck\030\007 \001(\r\022$\n\007enemies\030\010 \003(\0132\023.protobuf.Rai"
-    "dEnemy\022\027\n\017removed_enemies\030\t \003(\r\022!\n\005shots"
-    "\030\n \003(\0132\022.protobuf.RaidShot\022\023\n\013ended_shot"
-    "s\030\013 \003(\r\022#\n\006events\030\014 \003(\0132\023.protobuf.RaidE"
-    "vent\022\014\n\004over\030\r \001(\010\022\r\n\005kills\030\016 \001(\r\022 \n\004coo"
-    "p\030\017 \001(\0132\022.protobuf.RaidCoop*T\n\tGamePhase"
-    "\022\020\n\014GAME_WAITING\020\000\022\022\n\016GAME_COUNTDOWN\020\001\022\020"
-    "\n\014GAME_PLAYING\020\002\022\017\n\013GAME_RESULT\020\003*p\n\017Rai"
-    "dEnemyAction\022\025\n\021RAID_ENEMY_NORMAL\020\000\022\025\n\021R"
-    "AID_ENEMY_WINDUP\020\001\022\026\n\022RAID_ENEMY_STUNNED"
-    "\020\002\022\027\n\023RAID_ENEMY_LAUNCHED\020\003*\242\001\n\rRaidEven"
-    "tType\022\023\n\017RAID_EVENT_NONE\020\000\022\017\n\013RAID_ATTAC"
-    "K\020\001\022\022\n\016RAID_ENEMY_HIT\020\002\022\023\n\017RAID_ENEMY_DI"
-    "ED\020\003\022\023\n\017RAID_PLAYER_HIT\020\004\022\024\n\020RAID_PLAYER"
-    "_DOWN\020\005\022\027\n\023RAID_PLAYER_REVIVED\020\006b\006proto3"
+    "ive_percent\030\014 \001(\r\022\013\n\003job\030\r \001(\r\022\023\n\013weapon"
+    "_slot\030\016 \001(\r\"\234\001\n\nRaidAttack\022\014\n\004wait\030\001 \001(\001"
+    "\022\014\n\004slow\030\002 \001(\r\022\r\n\005combo\030\003 \001(\r\022\022\n\ncombo_l"
+    "eft\030\004 \001(\r\022\016\n\006charge\030\005 \001(\r\022\016\n\006buffer\030\006 \001("
+    "\r\022\021\n\tdash_left\030\007 \001(\r\022\016\n\006strong\030\010 \001(\010\022\014\n\004"
+    "held\030\t \001(\010\"\340\001\n\010RaidSelf\022\021\n\tplayer_id\030\001 \001"
+    "(\r\022\017\n\007ack_seq\030\002 \001(\r\022\t\n\001x\030\003 \001(\001\022\t\n\001y\030\004 \001("
+    "\001\022\021\n\tdirection\030\005 \001(\r\022\022\n\ndash_steps\030\006 \001(\r"
+    "\022\025\n\rdash_cooldown\030\007 \001(\r\022\023\n\013weapon_slot\030\010"
+    " \001(\r\022\014\n\004down\030\t \001(\010\022$\n\006attack\030\n \001(\0132\024.pro"
+    "tobuf.RaidAttack\022\023\n\013dash_buffer\030\013 \001(\r\"\315\001"
+    "\n\tRaidEnemy\022\n\n\002id\030\001 \001(\r\022\014\n\004kind\030\002 \001(\t\022\016\n"
+    "\006max_hp\030\003 \001(\r\022\t\n\001x\030\004 \001(\021\022\t\n\001y\030\005 \001(\021\022\n\n\002h"
+    "p\030\006 \001(\r\022\016\n\006moving\030\007 \001(\010\022\021\n\ttarget_id\030\010 \001"
+    "(\r\022)\n\006action\030\t \001(\0162\031.protobuf.RaidEnemyA"
+    "ction\022\025\n\rpoise_percent\030\n \001(\r\022\017\n\007chilled\030"
+    "\013 \001(\010\"`\n\010RaidShot\022\n\n\002id\030\001 \001(\r\022\014\n\004proj\030\002 "
+    "\001(\t\022\t\n\001x\030\003 \001(\002\022\t\n\001y\030\004 \001(\002\022\n\n\002vx\030\005 \001(\002\022\n\n"
+    "\002vy\030\006 \001(\002\022\014\n\004life\030\007 \001(\002\"\252\001\n\tRaidEvent\022%\n"
+    "\004type\030\001 \001(\0162\027.protobuf.RaidEventType\022\021\n\t"
+    "source_id\030\002 \001(\r\022\021\n\ttarget_id\030\003 \001(\r\022\r\n\005va"
+    "lue\030\004 \001(\r\022\016\n\006weapon\030\005 \001(\t\022\r\n\005angle\030\006 \001(\002"
+    "\022\t\n\001x\030\007 \001(\002\022\t\n\001y\030\010 \001(\002\022\014\n\004kind\030\t \001(\r\"\255\001\n"
+    "\010RaidCoop\022\014\n\004wave\030\001 \001(\r\022\r\n\005total\030\002 \001(\r\022\014"
+    "\n\004left\030\003 \001(\r\022\014\n\004boss\030\004 \001(\010\022\022\n\ncrystal_hp"
+    "\030\005 \001(\r\022\023\n\013crystal_max\030\006 \001(\r\022\021\n\tcrystal_x"
+    "\030\007 \001(\002\022\021\n\tcrystal_y\030\010 \001(\002\022\014\n\004rest\030\t \001(\002\022"
+    "\013\n\003won\030\n \001(\010\"\261\003\n\013S_GameWorld\022)\n\013status_c"
+    "ode\030\001 \001(\0162\024.protobuf.StatusCode\022\014\n\004full\030"
+    "\002 \001(\010\022 \n\004self\030\003 \001(\0132\022.protobuf.RaidSelf\022"
+    "%\n\007players\030\004 \003(\0132\024.protobuf.RaidPlayer\022\027"
+    "\n\017removed_players\030\005 \003(\r\022\036\n\003map\030\006 \001(\0132\021.p"
+    "rotobuf.MapData\022\014\n\004tick\030\007 \001(\r\022$\n\007enemies"
+    "\030\010 \003(\0132\023.protobuf.RaidEnemy\022\027\n\017removed_e"
+    "nemies\030\t \003(\r\022!\n\005shots\030\n \003(\0132\022.protobuf.R"
+    "aidShot\022\023\n\013ended_shots\030\013 \003(\r\022#\n\006events\030\014"
+    " \003(\0132\023.protobuf.RaidEvent\022\014\n\004over\030\r \001(\010\022"
+    "\r\n\005kills\030\016 \001(\r\022 \n\004coop\030\017 \001(\0132\022.protobuf."
+    "RaidCoop*T\n\tGamePhase\022\020\n\014GAME_WAITING\020\000\022"
+    "\022\n\016GAME_COUNTDOWN\020\001\022\020\n\014GAME_PLAYING\020\002\022\017\n"
+    "\013GAME_RESULT\020\003*p\n\017RaidEnemyAction\022\025\n\021RAI"
+    "D_ENEMY_NORMAL\020\000\022\025\n\021RAID_ENEMY_WINDUP\020\001\022"
+    "\026\n\022RAID_ENEMY_STUNNED\020\002\022\027\n\023RAID_ENEMY_LA"
+    "UNCHED\020\003*\242\001\n\rRaidEventType\022\023\n\017RAID_EVENT"
+    "_NONE\020\000\022\017\n\013RAID_ATTACK\020\001\022\022\n\016RAID_ENEMY_H"
+    "IT\020\002\022\023\n\017RAID_ENEMY_DIED\020\003\022\023\n\017RAID_PLAYER"
+    "_HIT\020\004\022\024\n\020RAID_PLAYER_DOWN\020\005\022\027\n\023RAID_PLA"
+    "YER_REVIVED\020\006b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_GamePacket_2eproto_deps[1] =
     {
@@ -1297,7 +1300,7 @@ static ::absl::once_flag descriptor_table_GamePacket_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_GamePacket_2eproto = {
     false,
     false,
-    3440,
+    3461,
     descriptor_table_protodef_GamePacket_2eproto,
     "GamePacket.proto",
     &descriptor_table_GamePacket_2eproto_once,
@@ -5825,9 +5828,9 @@ RaidPlayer::RaidPlayer(
                offsetof(Impl_, player_id_),
            reinterpret_cast<const char *>(&from._impl_) +
                offsetof(Impl_, player_id_),
-           offsetof(Impl_, job_) -
+           offsetof(Impl_, weapon_slot_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::job_));
+               sizeof(Impl_::weapon_slot_));
 
   // @@protoc_insertion_point(copy_constructor:protobuf.RaidPlayer)
 }
@@ -5842,9 +5845,9 @@ inline void RaidPlayer::SharedCtor(::_pb::Arena* arena) {
   ::memset(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, player_id_),
            0,
-           offsetof(Impl_, job_) -
+           offsetof(Impl_, weapon_slot_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::job_));
+               sizeof(Impl_::weapon_slot_));
 }
 RaidPlayer::~RaidPlayer() {
   // @@protoc_insertion_point(destructor:protobuf.RaidPlayer)
@@ -5894,15 +5897,15 @@ const ::google::protobuf::internal::ClassData* RaidPlayer::GetClassData() const 
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<4, 13, 0, 40, 2> RaidPlayer::_table_ = {
+const ::_pbi::TcParseTable<4, 14, 0, 40, 2> RaidPlayer::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    13, 120,  // max_field_number, fast_idx_mask
+    14, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294959104,  // skipmap
+    4294950912,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    13,  // num_field_entries
+    14,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -5952,7 +5955,9 @@ const ::_pbi::TcParseTable<4, 13, 0, 40, 2> RaidPlayer::_table_ = {
     // uint32 job = 13;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RaidPlayer, _impl_.job_), 63>(),
      {104, 63, 0, PROTOBUF_FIELD_OFFSET(RaidPlayer, _impl_.job_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // uint32 weapon_slot = 14;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RaidPlayer, _impl_.weapon_slot_), 63>(),
+     {112, 63, 0, PROTOBUF_FIELD_OFFSET(RaidPlayer, _impl_.weapon_slot_)}},
     {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
@@ -5996,6 +6001,9 @@ const ::_pbi::TcParseTable<4, 13, 0, 40, 2> RaidPlayer::_table_ = {
     // uint32 job = 13;
     {PROTOBUF_FIELD_OFFSET(RaidPlayer, _impl_.job_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // uint32 weapon_slot = 14;
+    {PROTOBUF_FIELD_OFFSET(RaidPlayer, _impl_.weapon_slot_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
   }},
   // no aux_entries
   {{
@@ -6014,8 +6022,8 @@ PROTOBUF_NOINLINE void RaidPlayer::Clear() {
 
   _impl_.name_.ClearToEmpty();
   ::memset(&_impl_.player_id_, 0, static_cast<::size_t>(
-      reinterpret_cast<char*>(&_impl_.job_) -
-      reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.job_));
+      reinterpret_cast<char*>(&_impl_.weapon_slot_) -
+      reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.weapon_slot_));
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -6126,6 +6134,13 @@ PROTOBUF_NOINLINE void RaidPlayer::Clear() {
                 13, this_._internal_job(), target);
           }
 
+          // uint32 weapon_slot = 14;
+          if (this_._internal_weapon_slot() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                14, this_._internal_weapon_slot(), target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -6213,6 +6228,11 @@ PROTOBUF_NOINLINE void RaidPlayer::Clear() {
               total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
                   this_._internal_job());
             }
+            // uint32 weapon_slot = 14;
+            if (this_._internal_weapon_slot() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_weapon_slot());
+            }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
                                                      &this_._impl_._cached_size_);
@@ -6265,6 +6285,9 @@ void RaidPlayer::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::goog
   if (from._internal_job() != 0) {
     _this->_impl_.job_ = from._impl_.job_;
   }
+  if (from._internal_weapon_slot() != 0) {
+    _this->_impl_.weapon_slot_ = from._impl_.weapon_slot_;
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -6283,8 +6306,8 @@ void RaidPlayer::InternalSwap(RaidPlayer* PROTOBUF_RESTRICT other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(RaidPlayer, _impl_.job_)
-      + sizeof(RaidPlayer::_impl_.job_)
+      PROTOBUF_FIELD_OFFSET(RaidPlayer, _impl_.weapon_slot_)
+      + sizeof(RaidPlayer::_impl_.weapon_slot_)
       - PROTOBUF_FIELD_OFFSET(RaidPlayer, _impl_.player_id_)>(
           reinterpret_cast<char*>(&_impl_.player_id_),
           reinterpret_cast<char*>(&other->_impl_.player_id_));

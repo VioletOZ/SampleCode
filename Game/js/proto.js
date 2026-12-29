@@ -910,6 +910,10 @@ window.PROTO_JSON =
             "job": {
               "type": "uint32",
               "id": 13
+            },
+            "weaponSlot": {
+              "type": "uint32",
+              "id": 14
             }
           }
         },

@@ -220,6 +220,18 @@ function drawLobby() {
     ['새로고침', () => { Online.listAt = UI.t; Net.requestRooms(list ? list.page : 1); }],
     ['돌아가기 (ESC)', () => { Online.open = false; }],
   ]);
+  drawLobbyJob(VIEW_W - 196, 182, 156);
+}
+// 로비 오른쪽(버튼 열과 페이지 버튼 y 286 사이): 방에 들어갈 때 쓸 직업(그림 + ◀ ▶)
+function drawLobbyJob(x, y, w) {
+  const c = CLASS_DATA[Net.job], n = JOB_KEYS.length, k = JOB_KEYS.indexOf(Net.job), s = getChar(c.spr, 3);
+  panel(x, y, w, 96, '#1a1311');
+  txt(ctx, '내 직업', x + w / 2, y + 5, { size: 11, align: 'center', color: '#b8a894' });
+  drawArt(s.down[Math.floor(UI.t * 4) % 4], Math.round(x + w / 2 - s.w / 2), y + 70 - s.h);
+  txt(ctx, c.name, x + w / 2, y + 76, { size: 12, align: 'center', color: '#f0d890' });
+  const pick = d => { Net.notice = ''; Net.setJob(JOB_KEYS[(k + d + n) % n]); };
+  if (button(x + 8, y + 32, 24, 28, '◀', { size: 11 })) pick(-1);
+  if (button(x + w - 32, y + 32, 24, 28, '▶', { size: 11 })) pick(1);
 }
 
 function drawWaitingRoom() {

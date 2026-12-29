@@ -15,7 +15,7 @@ public:
         protobuf::RoomJob job = protobuf::JOB_SWORDSMAN;
     };
 
-    void AddPlayer(uint32_t player_id) { _members.try_emplace(player_id); }
+    void AddPlayer(uint32_t player_id, protobuf::RoomJob job = protobuf::JOB_SWORDSMAN) { _members.try_emplace(player_id, Member{ .job = job }); }
 
     void RemovePlayer(uint32_t player_id)
     {

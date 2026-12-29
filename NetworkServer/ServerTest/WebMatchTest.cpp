@@ -66,4 +66,6 @@ TEST(WebMatch, JobChangesOnlyWhileWaiting)
     EXPECT_EQ(match.SetJob(2, protobuf::JOB_ARCHER), protobuf::ERR_INVALID_STATE);
     match.Start(1);
     EXPECT_EQ(match.SetJob(1, protobuf::JOB_ARCHER), protobuf::ERR_INVALID_STATE);
+    match.AddPlayer(3, protobuf::JOB_ARCHER);   // 로비에서 정한 직업으로 들어옴
+    EXPECT_EQ(match.GetMembers().at(3).job, protobuf::JOB_ARCHER);
 }

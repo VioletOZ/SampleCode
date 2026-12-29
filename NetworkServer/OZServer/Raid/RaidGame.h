@@ -145,6 +145,7 @@ private:
         if (command & COMMAND_SWAP) {
             member.weapon_slot ^= 1;
             member.attack = {};
+            member.changed = true;   // 다른 참가자 화면의 손 무기
         }
         if (member.dash_cooldown > 0) --member.dash_cooldown;
         if (moving && member.dash_steps == 0) member.direction = direction;   // 대쉬 중에는 방향을 바꾸지 않음
@@ -172,6 +173,7 @@ private:
     {
         out.set_player_id(id);
         if (full) { out.set_name(member.name); out.set_job(member.job); }
+        out.set_weapon_slot(member.weapon_slot);
         out.set_x(ToWire(member.x));
         out.set_y(ToWire(member.y));
         out.set_direction(member.direction);

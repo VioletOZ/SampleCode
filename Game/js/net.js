@@ -165,7 +165,7 @@ const Net = {
       if (m.userInfo.id !== '0') { if (m.resumeToken) this.setResume(m.resumeToken); this.remember(this.method); }
       this.state = 'online'; this.queue = 0; this.notice = 'net.online';
       this.user = { name: m.userInfo.name, google: m.google, id: m.userInfo.id, avatar: m.userInfo.avatar };
-      this.channel = m.channel; if (m.channel) this.requestRooms(1);
+      this.channel = m.channel; if (m.channel) { this.requestRooms(1); if (this.job !== 'swordsman') this.setJob(this.job); }
       this.nickRequired = m.nicknameRequired; this.nickBusy = false;
       return;
     }
@@ -189,7 +189,8 @@ const Net = {
     if (type === 'GAME_INPUT' || type === 'GAME_FINISH') return;   // 끝난 직후 도착한 요청의 거부 — 알릴 것 없음
     if (type === 'GAME_WORLD') { Raid.onWorld(m); return; }
     if (m.statusCode !== 'OK') { this.notice = 'status.' + m.statusCode; return; }   // 방 요청 거부(가득 참 등)
-    if (type === 'ROOM_LIST') this.rooms = m;
+    if (type === 'ROOM_JOB_SET') this.onJob(jobKey(m.job));
+    else if (type === 'ROOM_LIST') this.rooms = m;
     else if (type === 'ROOM_CREATE' || type === 'ROOM_JOIN') {
       this.room = { id: m.roomInfo.roomId, name: m.roomInfo.roomName, mode: m.roomInfo.mode }; this.chat = []; this.members = [];
       this.requestMembers();
@@ -232,6 +233,9 @@ const Net = {
   me() { return this.members.find(u => u.name === this.user.name); },
   setReady(ready) { this.send('GAME_READY', 'C_GameReady', { ready }); },
   setJob(job) { this.send('ROOM_JOB_SET', 'C_RoomJob', { job: JOB_WIRE[JOB_KEYS.indexOf(job)] }); },
+  // 온라인 직업: 로비에서 정해 두면 방에 들어갈 때 그 직업(서버 세션에 저장). 브라우저에도 남겨 다음 접속 때 다시 보냄
+  job: (() => { try { const j = localStorage.getItem('pixelraiders_online_job'); return CLASS_DATA[j] ? j : 'swordsman'; } catch (e) { return 'swordsman'; } })(),
+  onJob(job) { this.job = job; try { localStorage.setItem('pixelraiders_online_job', job); } catch (e) { /* 무시 */ } },
   startGame() { this.send('GAME_START', 'C_GameStart', {}); },
   finishGame() { this.playing = false; if (!Raid.over) this.send('GAME_FINISH', 'C_GameFinish', {}); },   // 전원이 쓰러져 끝났으면 서버가 이미 대기로 되돌림
   // 보냈으면 true. 빈 글·상한 초과는 보내지 않음

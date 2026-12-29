@@ -66,7 +66,7 @@ const EN = {
   '캐릭터 능력치': 'Character Stats',
   '스킬 · {0}': 'Skills · {0}', '놓을 칸을 누르세요': 'Click a slot to place it',
   '스킬을 누른 뒤 아래 칸을 누르면 그 칸에 놓입니다': 'Pick a skill, then click a slot below', '대기 {0}초': 'Cooldown {0}s', '닫기 (O / ESC)': 'Close (O / ESC)',
-  'O 스킬': 'O Skills', '직업 선택': 'Choose Class', '{0}은(는) 쓸 수 없는 무기입니다': 'A {0} cannot use this weapon', '{0} 무기': '{0} weapon',
+  'O 스킬': 'O Skills', '내 직업': 'My class', '직업 선택': 'Choose Class', '{0}은(는) 쓸 수 없는 무기입니다': 'A {0} cannot use this weapon', '{0} 무기': '{0} weapon',
   '근접 무기(검·대검·단검·창·도끼)': 'Melee (sword, greatsword, dagger, spear, axe)', '스킬 7개 + 필살기': '7 skills + ultimate',
   '활 계열(석궁·연발 석궁·장궁·투척 단검)': 'Bows (crossbow, repeater, longbow, throwing knives)', '멀리서 빠르게 쏘기': 'Fast shots from range',
   '지팡이 계열(마법봉·화염·오브·번개·얼음)': 'Staves (wand, flame, orb, lightning, frost)', '범위 마법': 'Area magic', '키 설정': 'Key Settings', '스킬 1': 'Skill 1', '스킬 2': 'Skill 2', '필살기': 'Ultimate', '용병 지시': 'Ally order',

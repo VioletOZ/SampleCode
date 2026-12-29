@@ -109,7 +109,7 @@ private:
         // 방 게임: 준비는 방 안(대기·카운트다운 — 단계 확인은 RoomGame), 이동은 진행 중(InGame)에만
         _dispatcher.Register<C_GameReady, S_GameReady>(GAME_READY, { InRoom },
             [this](SessionPtr s, const C_GameReady& p) { _room_manager.HandleGameReady(s, p); });
-        _dispatcher.Register<C_RoomJob, S_RoomJob>(ROOM_JOB_SET, { InRoom },   // 웹게임 방 대기 중 직업
+        _dispatcher.Register<C_RoomJob, S_RoomJob>(ROOM_JOB_SET, { Lobby, InRoom },   // 웹게임 직업: 로비에서 정해 두기 / 방 대기 중 바꾸기
             [this](SessionPtr s, const C_RoomJob& p) { _room_manager.HandleRoomJob(s, p); });
         _dispatcher.Register<C_GameMove, S_GameMove>(GAME_MOVE, { InGame },
             [this](SessionPtr s, const C_GameMove& p) { _room_manager.HandleGameMove(s, p); }, RequestLimit::Move);

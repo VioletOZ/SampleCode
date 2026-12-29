@@ -138,6 +138,7 @@ message RaidPlayer {
 	bool down = 11;					// 쓰러져 누워 있음
 	uint32 revive_percent = 12;		// 다른 참가자가 일으키는 중인 정도(0~100)
 	uint32 job = 13;				// full일 때만. RoomJob 값(외형)
+	uint32 weapon_slot = 14;		// 든 무기 칸(0·1, 직업마다 무기 2개)
 }
 
 // 공격 상태(단위는 명령 수). 뜻은 Raid/RaidAttack.h

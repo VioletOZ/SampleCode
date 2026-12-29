@@ -463,6 +463,7 @@ void UserManager::HandleLogout(SessionPtr session, const protobuf::C_Logout& req
     session->SetUserId("");
     session->SetUserName("");
     session->SetDbUserId(0);
+    session->SetJob(protobuf::JOB_SWORDSMAN);
     session->SetState(SessionState::Unauthenticated);
 
     SendStatus<protobuf::S_Logout>(session, protobuf::USER_LOGOUT, protobuf::OK);

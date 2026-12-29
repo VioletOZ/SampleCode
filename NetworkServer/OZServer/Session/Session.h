@@ -73,6 +73,9 @@ public:
     // DB user.id(GameLoop 스레드 전용, 로그인 완료 때 설정, 로그인 전·로그아웃 후 0)
     int64_t GetDbUserId() const { return _db_user_id; }
     void SetDbUserId(int64_t id) { _db_user_id = id; }
+    // 웹게임 직업(GameLoop 스레드 전용): 로비에서 정해 두면 방에 들어갈 때 그 직업. 로그아웃하면 검사
+    protobuf::RoomJob GetJob() const { return _job; }
+    void SetJob(protobuf::RoomJob job) { _job = job; }
 
     bool IsDisconnected() const { return _disconnected.load(); }
 
@@ -263,6 +266,7 @@ private:
     std::string _user_id;
     std::string _user_name;
     int64_t     _db_user_id = 0;
+    protobuf::RoomJob _job = protobuf::JOB_SWORDSMAN;
     std::atomic<SessionState> _state{ SessionState::Unauthenticated };
     std::atomic<bool> _disconnected{false};
     bool        _close_after_write = false;  // strand 전용

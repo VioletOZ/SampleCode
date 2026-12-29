@@ -225,6 +225,7 @@ const Raid = {
       o = { id: p.playerId, name: p.name, job, r: 9, x: 0, y: 0, anim: 0, swing: 0, flash: 0, aim: 0, aimT: 0, samples: [], offset: null, equip: { weapon: createItem(RAID_DATA.jobs[job][0]) } };
       this.others.set(p.playerId, o);
     }
+    if (o.slot !== p.weaponSlot) { o.slot = p.weaponSlot; o.equip.weapon = createItem(RAID_DATA.jobs[o.job][p.weaponSlot & 1]); }
     this.addTo(o.samples, { t: p.seq * RAID_STEP, x: p.x / RAID_SCALE, y: p.y / RAID_SCALE, dir: p.direction, moving: p.moving, dashing: p.dashing });
     this.sync(o, p.seq * RAID_STEP, (o.samples[o.samples.length - 2] || o.samples[0]).t);
   },
