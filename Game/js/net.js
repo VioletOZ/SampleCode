@@ -7,7 +7,8 @@ const NET_HEADER = 6;
 const HEARTBEAT_MS = 30000;          // 서버는 60초 무응답이면 끊음
 const GUEST_KEY = 'pixelraiders_guest_id';
 const LOGIN_KEY = 'pixelraiders_login';
-const RESUME_KEY = 'pixelraiders_resume';   // 구글 로그인 때 서버가 준 로그인 유지 토큰 — 다음 접속은 구글 없이 이것으로   // 마지막으로 로그인한 방법('guest' | 'google') — 다음에 온라인 화면을 열면 같은 방법으로 자동 로그인
+const RESUME_KEY = 'pixelraiders_resume';   // 구글 로그인 때 서버가 준 로그인 유지 토큰 — 다음 접속은 구글 없이 이것으로
+// LOGIN_KEY: 마지막으로 로그인한 방법('guest' | 'google') — 다음에 게임을 열면 같은 방법으로 자동 로그인. 계정이 생긴 뒤(닉네임 저장)에만 기억
 // 구글 OAuth 웹 클라이언트 ID(공개값). 서버 server.conf의 google_client_id와 같게
 const GOOGLE_CLIENT_ID = '190912478522-relelomkrv2gvnvld9suq05anhaa0ird.apps.googleusercontent.com';
 const RECORD_MODES = { survivalDays: 'RECORD_SURVIVAL_DAYS', coopWave: 'RECORD_COOP_WAVE' };
@@ -18,7 +19,7 @@ function nicknameWidth(s) { return [...s].reduce((w, c) => w + (c.charCodeAt(0) 
 // 받는 패킷 타입 -> 메시지
 const NET_INBOUND = {
   USER_LOGIN: 'S_Login', LOGIN_QUEUE: 'S_LoginQueue', USER_LOGOUT: 'S_Logout', PROTOCOL_ERROR: 'S_ProtocolError',
-  USER_INFO_UPDATE: 'S_UserInfoUpdate',
+  USER_INFO_UPDATE: 'S_UserInfoUpdate', USER_AVATAR_SET: 'S_AvatarSet', ACCOUNT_LINK: 'S_AccountLink',
   RECORD_SUBMIT: 'S_RecordSubmit', RECORD_RANKING: 'S_RecordRanking',
   ROOM_LIST: 'S_RoomList', ROOM_CREATE: 'S_RoomCreate', ROOM_JOIN: 'S_RoomJoin', ROOM_LEAVE: 'S_RoomLeave', ROOM_USER_LIST: 'S_RoomInfo',
   GAME_READY: 'S_GameReady', GAME_START: 'S_GameStart', GAME_FINISH: 'S_GameFinish', GAME_INPUT: 'S_GameInput', GAME_WORLD: 'S_GameWorld',
@@ -30,7 +31,7 @@ const CHAT_MAX_BYTES = 150;    // 서버 채팅 상한(한글 50자)
 
 const Net = {
   state: 'offline',      // offline | connecting | online
-  user: null,            // { name }
+  user: null,            // { name, google, id, avatar }
   notice: '',            // 화면에 보일 마지막 안내(번역 키)
   queue: 0,              // 로그인 대기 순번
   rankings: {},          // 모드 -> S_RecordRanking
@@ -57,16 +58,21 @@ const Net = {
     if (location.protocol === 'https:') return `wss://${location.host}`;   // 보안 페이지는 ws:// 를 막음
     return location.protocol === 'http:' ? `ws://${location.host}` : 'ws://localhost:12346';
   },
-  guestId() {   // 저장소가 막힌 브라우저면 이번 접속 동안만 쓰는 ID
-    let id = this.tempId;
-    try { id = localStorage.getItem(GUEST_KEY) || id; } catch (e) { /* 무시 */ }
-    if (!id) {   // 'g_' + 16자리 16진수 = 18자(서버 ID 상한 20자)
+  // 게스트 ID는 로그인 비밀값: 화면에 보이지 않음. 새로 만든 것은 가입(닉네임 저장)이 끝난 뒤에만 저장(remember)
+  guestId() {
+    if (!this.tempId) { try { this.tempId = localStorage.getItem(GUEST_KEY); } catch (e) { /* 무시 */ } }
+    if (!this.tempId) {   // 'g_' + 16자리 16진수 = 18자(서버 ID 상한 20자)
       const r = crypto.getRandomValues(new Uint8Array(8));
-      id = 'g_' + Array.from(r, b => b.toString(16).padStart(2, '0')).join('');
-      try { localStorage.setItem(GUEST_KEY, id); } catch (e) { /* 무시 */ }
+      this.tempId = 'g_' + Array.from(r, b => b.toString(16).padStart(2, '0')).join('');
     }
-    this.tempId = id;
-    return id;
+    return this.tempId;
+  },
+  remember(method) {
+    try {
+      localStorage.setItem(LOGIN_KEY, method);
+      if (method === 'guest') localStorage.setItem(GUEST_KEY, this.tempId);
+      else localStorage.removeItem(GUEST_KEY);   // 구글로 연동한 게스트 ID는 더 이상 쓸 수 없음
+    } catch (e) { /* 무시 */ }
   },
 
   // 로그인 없이 연결해 순위만 봄(메인 메뉴). 이미 접속 중이면 그 연결을 씀
@@ -114,7 +120,7 @@ const Net = {
     this.state = 'offline'; this.user = null; this.queue = 0; this.buf = new Uint8Array(0);
     this.channel = 0; this.room = null; this.rooms = null; this.members = []; this.chat = [];
     if (!this.guestView) this.rankings = {};   // 로그인 없이 보던 순위는 서버가 끊어도(로그인 전 30초) 화면에 남김
-    this.nickRequired = this.nickChange = false; this.nickBusy = false; this.playing = false; this.guestView = false;
+    this.nickRequired = this.nickChange = false; this.nickBusy = this.linkBusy = false; this.playing = false; this.guestView = false;
     this.notice = notice;
   },
 
@@ -152,11 +158,20 @@ const Net = {
         if (this.resuming && m.statusCode === 'ERR_AUTH_FAILED') { this.setResume(null); Online.autoTried = false; }
         this.closed('status.' + m.statusCode); return;
       }
-      if (m.resumeToken) this.setResume(m.resumeToken);
-      try { localStorage.setItem(LOGIN_KEY, this.method); } catch (e) { /* 무시 */ }
-      this.state = 'online'; this.queue = 0; this.user = { name: m.userInfo.name, google: m.google, id: m.userInfo.id }; this.notice = 'net.online';
-      this.channel = m.channel; this.requestRooms(1);
-      this.nickRequired = m.nicknameRequired;
+      // 가입 대기(계정 없음, id 0)면 아무것도 기억하지 않음 — 닉네임을 저장하면 서버가 S_Login을 다시 보냄
+      if (m.userInfo.id !== '0') { if (m.resumeToken) this.setResume(m.resumeToken); this.remember(this.method); }
+      this.state = 'online'; this.queue = 0; this.notice = 'net.online';
+      this.user = { name: m.userInfo.name, google: m.google, id: m.userInfo.id, avatar: m.userInfo.avatar };
+      this.channel = m.channel; if (m.channel) this.requestRooms(1);
+      this.nickRequired = m.nicknameRequired; this.nickBusy = false;
+      return;
+    }
+    if (type === 'USER_AVATAR_SET') { if (m.statusCode === 'OK') this.user.avatar = m.avatar; else this.notice = 'status.' + m.statusCode; return; }
+    if (type === 'ACCOUNT_LINK') {
+      this.linkBusy = false;
+      if (m.statusCode !== 'OK') { this.notice = 'status.' + m.statusCode; return; }
+      this.setResume(m.resumeToken); this.remember('google'); this.tempId = null;
+      this.user.google = true; this.notice = 'net.linked';
       return;
     }
     if (type === 'USER_INFO_UPDATE') {
@@ -199,6 +214,12 @@ const Net = {
     this.nickBusy = true; this.notice = '';
     this.send('USER_INFO_UPDATE', 'C_UserInfoUpdate', { nickname: name });
     return true;
+  },
+  setAvatar(avatar) { if (this.state === 'online') this.send('USER_AVATAR_SET', 'C_AvatarSet', { avatar }); },
+  linkGoogle(token) {
+    if (this.state !== 'online' || this.user.google || this.linkBusy) return;
+    this.linkBusy = true; this.notice = '';
+    this.send('ACCOUNT_LINK', 'C_AccountLink', { googleToken: token });
   },
   requestRooms(page) { this.send('ROOM_LIST', 'C_RoomList', { page }); },
   createRoom(mode) { this.send('ROOM_CREATE', 'C_RoomCreate', { roomType: 'ROOM_PUBLIC', mode }); },

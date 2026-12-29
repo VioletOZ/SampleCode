@@ -13,6 +13,8 @@ enum PacketType {
     USER_INFO_UPDATE   = 102;
     USER_LIST          = 103;
     LOGIN_QUEUE        = 104;   // 서버→클라 전용: 로그인 대기 순번 알림(S_LoginQueue)
+    USER_AVATAR_SET    = 105;   // 프로필 사진 변경
+    ACCOUNT_LINK       = 106;   // 게스트 계정에 구글 연동
 
     ROOM_CREATE        = 200;
     ROOM_JOIN          = 201;
@@ -54,6 +56,7 @@ enum StatusCode {
     ERR_SERVER_BUSY       = 101;  // 로그인 대기열이 가득 참(잠시 후 재시도)
     ERR_NICKNAME_TAKEN    = 102;  // 이미 다른 유저가 쓰는 닉네임
     ERR_AUTH_FAILED       = 103;  // 외부 계정(구글) 토큰 검증 실패 또는 서버에서 꺼짐
+    ERR_GOOGLE_IN_USE     = 104;  // 연동하려는 구글 계정이 이미 다른 게임 계정에 쓰임
 
     // 200~299 방
     ERR_ALREADY_IN_ROOM   = 200;  // 이미 방에 참가 중인데 생성/참가 시도

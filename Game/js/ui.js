@@ -699,12 +699,14 @@ function drawShop() {
 }
 
 // ---------------- 화면: 타이틀 ----------------
-const Title = { sel: 0, bg: null, howto: false, codex: false, tab: 0, csel: null };
+const Title = { sel: 0, bg: null, howto: false, codex: false, tab: 0, csel: null, offline: false, offlineSeen: false };
+// 로그인 화면이 타이틀을 가림: 오프라인을 고르지 않았고 로그인 전이거나 닉네임(가입)을 정하는 중
+const loginGate = () => !Title.offline && (Net.state !== 'online' || (Net.nickRequired && !Net.nickChange));
 function titleItems() { return ['싱글 플레이', '온라인', '순위표', '도감', '설정']; }
 function titleAction(i) {
   SFX.init();
   if (i === 0) { Title.modeSel = true; Title.msel = 0; }
-  else if (i === 1) openOnline();
+  else if (i === 1) { if (Net.state === 'online') openOnline(); else Title.offline = false; }   // 오프라인이면 로그인 화면으로
   else if (i === 2) openTitleRanking();
   else if (i === 3) { Title.codex = true; Title.csel = null; }
   else openSettings();
@@ -922,6 +924,11 @@ function drawHero(x, y) {
 }
 function updateTitle() {
   if (Net.playing) returnToRoom();
+  if (loginGate()) {
+    Online.open = Profile.open = false;
+    if (kp('Escape', 'Backspace') && Title.offlineSeen && Net.state === 'offline') playOffline();
+    return;
+  }
   if (Title.modeSel) { updateModeSel(); return; }
   if (Title.codex) { updateCodex(); return; }
   if (Online.ranking) { if (kp('Escape', 'Backspace')) closeRanking(); return; }
@@ -937,6 +944,11 @@ function updateTitle() {
   if (kp('KeyL')) setLang(I18N.lang === 'ko' ? 'en' : 'ko');
 }
 function drawTitle() {
+  if (loginGate()) {
+    placeTextInput(Net.state === 'online' ? 'nick' : null);
+    if (Net.state === 'online') drawNickname(); else drawLogin();
+    return;
+  }
   if (!Online.open) placeTextInput(null);
   if (Title.howto) { drawHowto(); return; }
   if (settingsOpen()) { drawSettings(); return; }

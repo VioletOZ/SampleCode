@@ -5,31 +5,42 @@
 
 std::optional<UserRow> UserTable::FindByUuid(const std::string& uuid)
 {
-    auto found = _session.sql("SELECT id, nickname FROM `user` WHERE uuid = ?").bind(uuid).execute();
+    auto found = _session.sql("SELECT id, nickname, avatar FROM `user` WHERE uuid = ?").bind(uuid).execute();
     mysqlx::Row row = found.fetchOne();
     if (!row) return std::nullopt;
-    return UserRow{ row[0].get<int64_t>(), row[1].get<std::string>() };   // 위 SELECT 컬럼 순서와 같게 유지(X DevAPI는 이름으로 못 꺼냄)
+    return UserRow{ row[0].get<int64_t>(), row[1].get<std::string>(), row[2].get<uint32_t>() };   // 위 SELECT 컬럼 순서와 같게 유지(X DevAPI는 이름으로 못 꺼냄)
 }
 
 std::optional<std::pair<UserRow, std::string>> UserTable::FindById(int64_t id)
 {
-    auto found = _session.sql("SELECT nickname, uuid FROM `user` WHERE id = ?").bind(id).execute();
+    auto found = _session.sql("SELECT nickname, uuid, avatar FROM `user` WHERE id = ?").bind(id).execute();
     mysqlx::Row row = found.fetchOne();
     if (!row) return std::nullopt;
-    return std::pair{ UserRow{ id, row[0].get<std::string>() }, row[1].get<std::string>() };
+    return std::pair{ UserRow{ id, row[0].get<std::string>(), row[2].get<uint32_t>() }, row[1].get<std::string>() };
 }
 
-bool UserTable::NicknameExists(const std::string& nickname)
+// IGNORE: 키 충돌은 경고만. 무시됐는지는 다시 읽어 확인(UpdateNickname과 같은 이유)
+std::optional<UserRow> UserTable::InsertIfFree(const std::string& uuid, const std::string& nickname)
 {
-    auto taken = _session.sql("SELECT 1 FROM `user` WHERE nickname = ?").bind(nickname).execute();
-    return static_cast<bool>(taken.fetchOne());
+    _session.sql("INSERT IGNORE INTO `user` (uuid, nickname, login_date) VALUES (?, ?, NOW())").bind(uuid, nickname).execute();
+    std::optional<UserRow> row = FindByUuid(uuid);
+    if (!row || row->nickname != nickname) return std::nullopt;   // 같은 ID가 이미 있던 경우(다른 닉네임)
+    return row;
 }
 
-UserRow UserTable::Insert(const std::string& uuid, std::string nickname)
+void UserTable::UpdateAvatar(int64_t id, uint32_t avatar)
 {
-    auto created = _session.sql("INSERT INTO `user` (uuid, nickname, login_date) VALUES (?, ?, NOW())")
-                       .bind(uuid, nickname).execute();
-    return UserRow{ static_cast<int64_t>(created.getAutoIncrementValue()), std::move(nickname) };
+    _session.sql("UPDATE `user` SET avatar = ? WHERE id = ?").bind(avatar, id).execute();
+}
+
+void UserTable::Delete(int64_t id)
+{
+    _session.sql("DELETE FROM `user` WHERE id = ?").bind(id).execute();
+}
+
+void UserTable::UpdateUuid(int64_t id, const std::string& uuid)
+{
+    _session.sql("UPDATE `user` SET uuid = ? WHERE id = ?").bind(uuid, id).execute();
 }
 
 // IGNORE: 중복 키 오류 대신 경고만. X 프로토콜의 영향 행 수는 조건에 맞은 행 수라(중복이어도 1)

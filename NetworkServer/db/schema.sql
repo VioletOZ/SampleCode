@@ -13,7 +13,8 @@ USE `account`;
 CREATE TABLE IF NOT EXISTS `user` (
   `id`           int          NOT NULL AUTO_INCREMENT,
   `uuid`         varchar(20)  NOT NULL,                           -- 로그인 ID (UserManager::MAX_UUID_LENGTH)
-  `nickname`     varchar(20)  NOT NULL,                           -- 중복 불가, 충돌 시 서버가 재생성
+  `nickname`     varchar(20)  NOT NULL,                           -- 중복 불가(가입 때 유저가 정함)
+  `avatar`       tinyint unsigned NOT NULL DEFAULT 0,             -- 프로필 사진 번호(UserManager::AVATAR_COUNT)
   `created_date` datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `login_date`   datetime     DEFAULT NULL,
   PRIMARY KEY (`id`),

@@ -1,6 +1,7 @@
 'use strict';
 // ============================================================
-//  타이틀 > 온라인: 로그인(게스트 / 구글 — 구글은 버튼만) → (처음이면 닉네임) → 로비(방 목록·채팅) ↔ 대기방(준비·시작·방 채팅)
+//  게임 시작 = 로그인 화면(게스트 / 구글 / 오프라인) → (처음이면 닉네임 = 가입) → 타이틀
+//  타이틀 > 온라인: 로비(방 목록·채팅) ↔ 대기방(준비·시작·방 채팅)
 //  타이틀 > 순위표: 로그인 없이 조회
 // ============================================================
 const Online = { open: false, ranking: false, modeSel: false, tab: 'survivalDays', notice: '', listAt: 0 };
@@ -129,9 +130,8 @@ function updateOnline() {
 }
 
 function drawOnline() {
-  const lobby = Net.state === 'online';
-  placeTextInput(!lobby || Online.modeSel ? null : Net.nickRequired ? 'nick' : 'chat');
-  if (!lobby) { drawLogin(); return; }
+  if (Net.state !== 'online') { Online.open = false; return; }   // 끊기면 로그인 화면(타이틀이 그림)
+  placeTextInput(Online.modeSel ? null : Net.nickRequired ? 'nick' : 'chat');
   if (Net.nickRequired) { drawNickname(); return; }
   if (Online.modeSel) { drawRoomModeSel(); return; }
   panel(20, 16, VIEW_W - 40, VIEW_H - 32, 'rgba(32,23,18,0.96)');
@@ -141,27 +141,27 @@ function drawOnline() {
   drawChat();
 }
 
+// 게임 시작 화면(로그인 전). 자동 로그인 중이 아니면 두 방법 모두 누를 수 있음(자동 로그인이 실패해도 막히지 않게)
 function drawLogin() {
   panel(110, 60, VIEW_W - 220, VIEW_H - 120, 'rgba(32,23,18,0.96)');
-  txt(ctx, '온라인', VIEW_W / 2, 74, { size: 20, align: 'center', color: '#f0d890' });
-  const status = Net.state === 'connecting' ? (Net.queue ? T('로그인 대기 {0}번째', Net.queue) : '서버에 연결하는 중...') : '오프라인';
-  txt(ctx, status, VIEW_W / 2, 108, { size: 13, align: 'center', color: '#d8ccb8' });
+  txt(ctx, '로그인', VIEW_W / 2, 74, { size: 20, align: 'center', color: '#f0d890' });
+  const status = Net.state === 'connecting' ? (Net.queue ? T('로그인 대기 {0}번째', Net.queue) : '서버에 연결하는 중...') : '';
+  if (status) txt(ctx, status, VIEW_W / 2, 108, { size: 13, align: 'center', color: '#d8ccb8' });
   const notice = Online.notice || Net.notice;
-  if (notice) txt(ctx, T(notice), VIEW_W / 2, 128, { size: 11, align: 'center', color: '#ffb86c' });
-  // 로그인한 적이 있으면 그 방법만(바꾸려면 로그인 뒤 로그아웃)
-  const x = VIEW_W / 2 - 110, w = 220, idle = Net.state === 'offline', saved = Net.savedLogin();
-  const guestOk = idle && saved !== 'google', googleOk = idle && saved !== 'guest';
-  if (button(x, 170, w, 30, '게스트로 시작', { color: '#2e6a64', size: 14, enabled: guestOk })) { Online.notice = ''; Net.loginGuest(); }
-  // 자동 로그인이 안 될 때(구글이 토큰을 안 줌 등) 막히지 않게: 여기서 로그아웃하면 기억만 지움
-  if (saved && button(VIEW_W / 2 - 80, VIEW_H - 136, 160, 28, '로그아웃', { enabled: idle, color: '#7a2a3a' })) { Net.logout(); Online.notice = ''; }
-  if (googleOk && googleReady()) placeGoogleButton(x, 212, w, 30);
-  else if (googleButton(x, 212, w, 30, googleOk)) Online.notice = 'net.googleUnavailable';   // 구글 스크립트를 못 받음
+  if (notice && notice !== 'net.connecting') txt(ctx, T(notice), VIEW_W / 2, 128, { size: 11, align: 'center', color: '#ffb86c' });
+  const x = VIEW_W / 2 - 110, w = 220, idle = Net.state === 'offline';
+  if (button(x, 160, w, 30, '게스트로 시작', { color: '#2e6a64', size: 14, enabled: idle })) { Online.notice = ''; Net.loginGuest(); }
+  if (idle && googleReady()) placeGoogleButton(x, 202, w, 30);
+  else if (googleButton(x, 202, w, 30, idle)) Online.notice = 'net.googleUnavailable';   // 구글 스크립트를 못 받음
   wrapText(ctx, T('게스트 계정은 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 다시 찾을 수 없습니다.'), w + 60, 11)
-    .forEach((line, i) => txt(ctx, line, VIEW_W / 2, 258 + i * 15, { size: 11, align: 'center', color: '#b8a894' }));
-  if (button(VIEW_W / 2 - 80, VIEW_H - 100, 160, 28, '돌아가기 (ESC)')) Online.open = false;
+    .forEach((line, i) => txt(ctx, line, VIEW_W / 2, 248 + i * 15, { size: 11, align: 'center', color: '#b8a894' }));
+  // 처음엔 '오프라인으로 하기', 오프라인 타이틀에서 '온라인'으로 왔으면 '뒤로가기'(동작은 같음)
+  if (button(VIEW_W / 2 - 80, VIEW_H - 112, 160, 28, Title.offlineSeen ? '뒤로가기' : '오프라인으로 하기', { enabled: idle })) playOffline();
+  txt(ctx, '오프라인은 싱글 플레이만 (기록·순위는 올라가지 않음)', VIEW_W / 2, VIEW_H - 78, { size: 10, align: 'center', color: '#95877a' });
 }
+function playOffline() { Title.offline = Title.offlineSeen = true; Online.notice = ''; Net.notice = ''; }
 
-// 닉네임 정하기(처음 접속 — 저장 또는 로그아웃)
+// 닉네임 정하기(처음 접속 = 가입 — 저장하면 계정이 생기고, 뒤로가기는 로그아웃(남는 것 없음))
 function drawNickname() {
   panel(110, 60, VIEW_W - 220, VIEW_H - 120, 'rgba(32,23,18,0.96)');
   txt(ctx, '닉네임 정하기', VIEW_W / 2, 74, { size: 20, align: 'center', color: '#f0d890' });
@@ -172,7 +172,7 @@ function drawNickname() {
   wrapText(ctx, T('net.nickRule'), 280, 11)
     .forEach((line, i) => txt(ctx, line, VIEW_W / 2, 230 + i * 15, { size: 11, align: 'center', color: '#b8a894' }));
   if (button(VIEW_W / 2 - 80, VIEW_H - 130, 160, 28, '저장', { color: '#2e6a64', enabled: !Net.nickBusy })) submitInput();
-  if (button(VIEW_W / 2 - 80, VIEW_H - 96, 160, 24, '로그아웃', { size: 11 })) Net.logout();
+  if (button(VIEW_W / 2 - 80, VIEW_H - 96, 160, 24, '뒤로가기', { size: 11, enabled: !Net.nickBusy })) Net.logout();
 }
 
 // 방 만들기: 모드 선택
@@ -220,7 +220,6 @@ function drawLobby() {
     ['방 만들기', () => { Net.notice = ''; Online.modeSel = true; }, '#2e6a64'],
     ['새로고침', () => { Online.listAt = UI.t; Net.requestRooms(list ? list.page : 1); }],
     ['돌아가기 (ESC)', () => { Online.open = false; }],
-    ['로그아웃', () => Net.logout(), '#7a2a3a'],
   ]);
 }
 
@@ -281,20 +280,22 @@ function googleReady() {
   if (GoogleBtn.ready) return true;
   if (!window.google || !google.accounts || !google.accounts.id) return false;
   google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, auto_select: true, callback: r => {
+    // 로그인 뒤에는 프로필 창의 연동 버튼으로 온 것만 연동(늦게 도착한 로그인용 토큰으로 다른 구글 계정이 연동되지 않게)
+    if (Net.state === 'online') { if (Profile.open && String(r.select_by || '').startsWith('btn')) Net.linkGoogle(r.credential); return; }
     // 자동 로그인 창에서 온 토큰은 구글이 아직 기억된 방법일 때만(그사이 로그아웃했으면 버림). 버튼으로 온 것(select_by 'btn…')은 항상
     if (!String(r.select_by || '').startsWith('btn') && Net.savedLogin() !== 'google') return;
     Online.notice = ''; Net.loginGoogle(r.credential);
   } });
   return (GoogleBtn.ready = true);
 }
-function placeGoogleButton(x, y, w, h) {
+function placeGoogleButton(x, y, w, h, text = 'signin_with') {
   const r = canvas.getBoundingClientRect(), k = r.width * RES / canvas.width;
   const width = Math.round(Math.min(400, w * k)), px = h * k;
-  const size = px >= 40 ? 'large' : px >= 32 ? 'medium' : 'small', key = `${width}|${size}|${I18N.lang}`;
+  const size = px >= 40 ? 'large' : px >= 32 ? 'medium' : 'small', key = `${width}|${size}|${I18N.lang}|${text}`;
   if (key !== GoogleBtn.key) {   // 크기·언어가 바뀔 때만 다시 그림
     GoogleBtn.key = key;
     googleBox.replaceChildren();
-    google.accounts.id.renderButton(googleBox, { type: 'standard', theme: 'outline', text: 'signin_with', size, width, locale: I18N.lang });
+    google.accounts.id.renderButton(googleBox, { type: 'standard', theme: 'outline', text, size, width, locale: I18N.lang });
   }
   Object.assign(googleBox.style, { display: 'flex', left: r.left + (x + UiFrame.ox) * k + 'px', top: r.top + y * k + 'px', width: w * k + 'px', height: px + 'px' });
   GoogleBtn.placed = true;

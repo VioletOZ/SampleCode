@@ -68,15 +68,19 @@ private:
         using enum SessionState;
         _dispatcher.Register<C_Login, S_Login>(USER_LOGIN, { Unauthenticated },
             [this](SessionPtr s, const C_Login& p) { _user_manager.HandleLogin(s, p); });
-        _dispatcher.Register<C_Logout, S_Logout>(USER_LOGOUT, { Lobby, InRoom, InGame },
+        _dispatcher.Register<C_Logout, S_Logout>(USER_LOGOUT, { SigningUp, Lobby, InRoom, InGame },
             [this](SessionPtr s, const C_Logout& p) {
                 _room_manager.LeaveCurrentRoom(s);  // 방에 있었다면 먼저 퇴장
                 _user_manager.HandleLogout(s, p);
             });
         _dispatcher.Register<C_UserList, S_UserList>(USER_LIST, { Lobby, InRoom, InGame },
             [this](SessionPtr s, const C_UserList& p) { _user_manager.HandleOnlineList(s, p); });
-        _dispatcher.Register<C_UserInfoUpdate, S_UserInfoUpdate>(USER_INFO_UPDATE, { Lobby },   // 방 참가자 목록과 어긋나지 않게 로비에서만
+        _dispatcher.Register<C_UserInfoUpdate, S_UserInfoUpdate>(USER_INFO_UPDATE, { SigningUp, Lobby },   // 방 참가자 목록과 어긋나지 않게 로비에서만(가입 대기는 가입)
             [this](SessionPtr s, const C_UserInfoUpdate& p) { _user_manager.HandleNicknameChange(s, p); }, RequestLimit::UserInfo);
+        _dispatcher.Register<C_AvatarSet, S_AvatarSet>(USER_AVATAR_SET, { Lobby, InRoom },
+            [this](SessionPtr s, const C_AvatarSet& p) { _user_manager.HandleAvatarSet(s, p); }, RequestLimit::UserInfo);
+        _dispatcher.Register<C_AccountLink, S_AccountLink>(ACCOUNT_LINK, { Lobby },
+            [this](SessionPtr s, const C_AccountLink& p) { _user_manager.HandleAccountLink(s, p); }, RequestLimit::UserInfo);
 
         _dispatcher.Register<C_RoomCreate, S_RoomCreate>(ROOM_CREATE, { Lobby },
             [this](SessionPtr s, const C_RoomCreate& p) { _room_manager.HandleCreateRoom(s, p); });
@@ -120,7 +124,7 @@ private:
         // 웹게임 기록(DB + Redis 순위). 순위표는 로그인 전에도(메인 메뉴 — 내 순위는 비움)
         _dispatcher.Register<C_RecordSubmit, S_RecordSubmit>(RECORD_SUBMIT, { Lobby, InRoom, InGame },
             [this](SessionPtr s, const C_RecordSubmit& p) { _record_manager.HandleSubmit(s, p); }, RequestLimit::Record);
-        _dispatcher.Register<C_RecordRanking, S_RecordRanking>(RECORD_RANKING, { Unauthenticated, Lobby, InRoom, InGame },
+        _dispatcher.Register<C_RecordRanking, S_RecordRanking>(RECORD_RANKING, { Unauthenticated, SigningUp, Lobby, InRoom, InGame },
             [this](SessionPtr s, const C_RecordRanking& p) { _record_manager.HandleRanking(s, p); }, RequestLimit::Record);
     }
 

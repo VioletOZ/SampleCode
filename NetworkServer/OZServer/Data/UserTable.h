@@ -9,6 +9,7 @@
 struct UserRow {
     int64_t     id = 0;
     std::string nickname;
+    uint32_t    avatar = 0;   // 프로필 사진 번호
 };
 
 // user 테이블 쿼리와 행 -> 구조체 매핑을 모은 곳(DAO). 게임 로직은 SQL을 직접 쓰지 않는다.
@@ -21,9 +22,11 @@ public:
     std::optional<UserRow> FindByUuid(const std::string& uuid);
     // 외부 계정 로그인: 연결된 유저의 정보와 로그인 ID(uuid)
     std::optional<std::pair<UserRow, std::string>> FindById(int64_t id);
-    bool NicknameExists(const std::string& nickname);
-    // login_date = NOW() 포함. id는 자동 증가값
-    UserRow Insert(const std::string& uuid, std::string nickname);
+    // 가입(login_date = NOW() 포함). 닉네임·로그인 ID가 이미 쓰이면(UNIQUE 충돌) 만들지 않고 nullopt
+    std::optional<UserRow> InsertIfFree(const std::string& uuid, const std::string& nickname);
+    void UpdateAvatar(int64_t id, uint32_t avatar);
+    void UpdateUuid(int64_t id, const std::string& uuid);   // 구글 연동 때 로그인 ID 교체
+    void Delete(int64_t id);   // 가입을 취소한 계정(연결된 user_auth·토큰·기록은 FK로 함께 삭제)
     // 다른 유저가 쓰는 이름이면(UNIQUE 충돌) 바꾸지 않고 false. 동시에 같은 이름을 골라도 한 명만 성공
     bool UpdateNickname(int64_t id, const std::string& nickname);
     // 지연 쓰기 묶음 1건(키 = user.id): login_date = NOW() — 시각은 내보낼 때 기준(오차 <= 주기)

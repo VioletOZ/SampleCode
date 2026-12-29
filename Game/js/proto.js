@@ -14,6 +14,8 @@ window.PROTO_JSON =
             "USER_INFO_UPDATE": 102,
             "USER_LIST": 103,
             "LOGIN_QUEUE": 104,
+            "USER_AVATAR_SET": 105,
+            "ACCOUNT_LINK": 106,
             "ROOM_CREATE": 200,
             "ROOM_JOIN": 201,
             "ROOM_LEAVE": 202,
@@ -47,6 +49,7 @@ window.PROTO_JSON =
             "ERR_SERVER_BUSY": 101,
             "ERR_NICKNAME_TAKEN": 102,
             "ERR_AUTH_FAILED": 103,
+            "ERR_GOOGLE_IN_USE": 104,
             "ERR_ALREADY_IN_ROOM": 200,
             "ERR_ROOM_NOT_FOUND": 201,
             "ERR_NOT_IN_ROOM": 202,
@@ -81,6 +84,10 @@ window.PROTO_JSON =
             "name": {
               "type": "string",
               "id": 2
+            },
+            "avatar": {
+              "type": "uint32",
+              "id": 3
             }
           }
         },
@@ -154,6 +161,46 @@ window.PROTO_JSON =
             },
             "userInfo": {
               "type": "UserInfo",
+              "id": 2
+            }
+          }
+        },
+        "C_AvatarSet": {
+          "fields": {
+            "avatar": {
+              "type": "uint32",
+              "id": 1
+            }
+          }
+        },
+        "S_AvatarSet": {
+          "fields": {
+            "statusCode": {
+              "type": "StatusCode",
+              "id": 1
+            },
+            "avatar": {
+              "type": "uint32",
+              "id": 2
+            }
+          }
+        },
+        "C_AccountLink": {
+          "fields": {
+            "googleToken": {
+              "type": "string",
+              "id": 1
+            }
+          }
+        },
+        "S_AccountLink": {
+          "fields": {
+            "statusCode": {
+              "type": "StatusCode",
+              "id": 1
+            },
+            "resumeToken": {
+              "type": "string",
               "id": 2
             }
           }

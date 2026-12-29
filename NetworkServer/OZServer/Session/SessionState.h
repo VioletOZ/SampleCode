@@ -8,4 +8,5 @@ enum class SessionState : uint8_t {
     Lobby,           // 로그인 완료, 어떤 방에도 속하지 않음
     InRoom,          // 방에 참가한 상태(게임 대기/카운트다운/결과 포함)
     InGame,          // 방 게임 진행 중(이동 허용). 진행이 끝나면 InRoom — Room::UpdateGame이 바꿈
+    SigningUp,       // 처음 로그인(DB에 계정 없음): 닉네임 저장 때 계정 생성. 그 전에는 닉네임 저장·로그아웃·순위 조회만
 };

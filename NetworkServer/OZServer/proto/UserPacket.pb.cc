@@ -34,6 +34,7 @@ inline constexpr UserInfo::Impl_::Impl_(
         name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
+        avatar_{0u},
         _cached_size_{0} {}
 
 template <typename>
@@ -134,6 +135,60 @@ struct S_LoginQueueDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 S_LoginQueueDefaultTypeInternal _S_LoginQueue_default_instance_;
+
+inline constexpr S_AvatarSet::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : status_code_{static_cast< ::protobuf::StatusCode >(0)},
+        avatar_{0u},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR S_AvatarSet::S_AvatarSet(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct S_AvatarSetDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR S_AvatarSetDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~S_AvatarSetDefaultTypeInternal() {}
+  union {
+    S_AvatarSet _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 S_AvatarSetDefaultTypeInternal _S_AvatarSet_default_instance_;
+
+inline constexpr S_AccountLink::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : resume_token_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        status_code_{static_cast< ::protobuf::StatusCode >(0)},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR S_AccountLink::S_AccountLink(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct S_AccountLinkDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR S_AccountLinkDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~S_AccountLinkDefaultTypeInternal() {}
+  union {
+    S_AccountLink _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 S_AccountLinkDefaultTypeInternal _S_AccountLink_default_instance_;
               template <typename>
 PROTOBUF_CONSTEXPR C_UserList::C_UserList(::_pbi::ConstantInitialized)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
@@ -258,6 +313,58 @@ struct C_HeartbeatDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 C_HeartbeatDefaultTypeInternal _C_Heartbeat_default_instance_;
 
+inline constexpr C_AvatarSet::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : avatar_{0u},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR C_AvatarSet::C_AvatarSet(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct C_AvatarSetDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR C_AvatarSetDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~C_AvatarSetDefaultTypeInternal() {}
+  union {
+    C_AvatarSet _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 C_AvatarSetDefaultTypeInternal _C_AvatarSet_default_instance_;
+
+inline constexpr C_AccountLink::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : google_token_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR C_AccountLink::C_AccountLink(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct C_AccountLinkDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR C_AccountLinkDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~C_AccountLinkDefaultTypeInternal() {}
+  union {
+    C_AccountLink _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 C_AccountLinkDefaultTypeInternal _C_AccountLink_default_instance_;
+
 inline constexpr S_UserInfoUpdate::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
@@ -333,6 +440,7 @@ const ::uint32_t
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::protobuf::UserInfo, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::protobuf::UserInfo, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::UserInfo, _impl_.avatar_),
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::protobuf::C_Login, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -385,6 +493,44 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::protobuf::S_UserInfoUpdate, _impl_.user_info_),
         ~0u,
         0,
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::protobuf::C_AvatarSet, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::protobuf::C_AvatarSet, _impl_.avatar_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_AvatarSet, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_AvatarSet, _impl_.status_code_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_AvatarSet, _impl_.avatar_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::protobuf::C_AccountLink, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::protobuf::C_AccountLink, _impl_.google_token_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_AccountLink, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_AccountLink, _impl_.status_code_),
+        PROTOBUF_FIELD_OFFSET(::protobuf::S_AccountLink, _impl_.resume_token_),
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::protobuf::S_LoginQueue, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -446,16 +592,20 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, -1, -1, sizeof(::protobuf::UserInfo)},
-        {10, -1, -1, sizeof(::protobuf::C_Login)},
-        {21, 35, -1, sizeof(::protobuf::S_Login)},
-        {41, -1, -1, sizeof(::protobuf::C_UserInfoUpdate)},
-        {50, 60, -1, sizeof(::protobuf::S_UserInfoUpdate)},
-        {62, -1, -1, sizeof(::protobuf::S_LoginQueue)},
-        {72, -1, -1, sizeof(::protobuf::C_Heartbeat)},
-        {80, -1, -1, sizeof(::protobuf::C_Logout)},
-        {89, -1, -1, sizeof(::protobuf::S_Logout)},
-        {98, -1, -1, sizeof(::protobuf::C_UserList)},
-        {106, -1, -1, sizeof(::protobuf::S_UserList)},
+        {11, -1, -1, sizeof(::protobuf::C_Login)},
+        {22, 36, -1, sizeof(::protobuf::S_Login)},
+        {42, -1, -1, sizeof(::protobuf::C_UserInfoUpdate)},
+        {51, 61, -1, sizeof(::protobuf::S_UserInfoUpdate)},
+        {63, -1, -1, sizeof(::protobuf::C_AvatarSet)},
+        {72, -1, -1, sizeof(::protobuf::S_AvatarSet)},
+        {82, -1, -1, sizeof(::protobuf::C_AccountLink)},
+        {91, -1, -1, sizeof(::protobuf::S_AccountLink)},
+        {101, -1, -1, sizeof(::protobuf::S_LoginQueue)},
+        {111, -1, -1, sizeof(::protobuf::C_Heartbeat)},
+        {119, -1, -1, sizeof(::protobuf::C_Logout)},
+        {128, -1, -1, sizeof(::protobuf::S_Logout)},
+        {137, -1, -1, sizeof(::protobuf::C_UserList)},
+        {145, -1, -1, sizeof(::protobuf::S_UserList)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::protobuf::_UserInfo_default_instance_._instance,
@@ -463,6 +613,10 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::protobuf::_S_Login_default_instance_._instance,
     &::protobuf::_C_UserInfoUpdate_default_instance_._instance,
     &::protobuf::_S_UserInfoUpdate_default_instance_._instance,
+    &::protobuf::_C_AvatarSet_default_instance_._instance,
+    &::protobuf::_S_AvatarSet_default_instance_._instance,
+    &::protobuf::_C_AccountLink_default_instance_._instance,
+    &::protobuf::_S_AccountLink_default_instance_._instance,
     &::protobuf::_S_LoginQueue_default_instance_._instance,
     &::protobuf::_C_Heartbeat_default_instance_._instance,
     &::protobuf::_C_Logout_default_instance_._instance,
@@ -473,25 +627,31 @@ static const ::_pb::Message* const file_default_instances[] = {
 const char descriptor_table_protodef_UserPacket_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n\020UserPacket.proto\022\010protobuf\032\014Common.pro"
-    "to\"$\n\010UserInfo\022\n\n\002id\030\001 \001(\t\022\014\n\004name\030\002 \001(\t"
-    "\"C\n\007C_Login\022\014\n\004uuid\030\001 \001(\t\022\024\n\014google_toke"
-    "n\030\002 \001(\t\022\024\n\014resume_token\030\003 \001(\t\"\271\001\n\007S_Logi"
-    "n\022)\n\013status_code\030\001 \001(\0162\024.protobuf.Status"
-    "Code\022%\n\tuser_info\030\002 \001(\0132\022.protobuf.UserI"
-    "nfo\022\017\n\007channel\030\003 \001(\r\022\031\n\021nickname_require"
-    "d\030\006 \001(\010\022\016\n\006google\030\007 \001(\010\022\024\n\014resume_token\030"
-    "\010 \001(\tJ\004\010\004\020\005J\004\010\005\020\006\"$\n\020C_UserInfoUpdate\022\020\n"
-    "\010nickname\030\001 \001(\t\"d\n\020S_UserInfoUpdate\022)\n\013s"
-    "tatus_code\030\001 \001(\0162\024.protobuf.StatusCode\022%"
-    "\n\tuser_info\030\002 \001(\0132\022.protobuf.UserInfo\"1\n"
-    "\014S_LoginQueue\022\020\n\010position\030\001 \001(\r\022\017\n\007waiti"
-    "ng\030\002 \001(\r\"\r\n\013C_Heartbeat\" \n\010C_Logout\022\024\n\014r"
-    "esume_token\030\001 \001(\t\"5\n\010S_Logout\022)\n\013status_"
-    "code\030\001 \001(\0162\024.protobuf.StatusCode\"\014\n\nC_Us"
-    "erList\"l\n\nS_UserList\022)\n\013status_code\030\001 \001("
-    "\0162\024.protobuf.StatusCode\022\r\n\005total\030\003 \001(\r\022\r"
-    "\n\005lobby\030\004 \001(\r\022\017\n\007in_room\030\005 \001(\rJ\004\010\002\020\003b\006pr"
-    "oto3"
+    "to\"4\n\010UserInfo\022\n\n\002id\030\001 \001(\t\022\014\n\004name\030\002 \001(\t"
+    "\022\016\n\006avatar\030\003 \001(\r\"C\n\007C_Login\022\014\n\004uuid\030\001 \001("
+    "\t\022\024\n\014google_token\030\002 \001(\t\022\024\n\014resume_token\030"
+    "\003 \001(\t\"\271\001\n\007S_Login\022)\n\013status_code\030\001 \001(\0162\024"
+    ".protobuf.StatusCode\022%\n\tuser_info\030\002 \001(\0132"
+    "\022.protobuf.UserInfo\022\017\n\007channel\030\003 \001(\r\022\031\n\021"
+    "nickname_required\030\006 \001(\010\022\016\n\006google\030\007 \001(\010\022"
+    "\024\n\014resume_token\030\010 \001(\tJ\004\010\004\020\005J\004\010\005\020\006\"$\n\020C_U"
+    "serInfoUpdate\022\020\n\010nickname\030\001 \001(\t\"d\n\020S_Use"
+    "rInfoUpdate\022)\n\013status_code\030\001 \001(\0162\024.proto"
+    "buf.StatusCode\022%\n\tuser_info\030\002 \001(\0132\022.prot"
+    "obuf.UserInfo\"\035\n\013C_AvatarSet\022\016\n\006avatar\030\001"
+    " \001(\r\"H\n\013S_AvatarSet\022)\n\013status_code\030\001 \001(\016"
+    "2\024.protobuf.StatusCode\022\016\n\006avatar\030\002 \001(\r\"%"
+    "\n\rC_AccountLink\022\024\n\014google_token\030\001 \001(\t\"P\n"
+    "\rS_AccountLink\022)\n\013status_code\030\001 \001(\0162\024.pr"
+    "otobuf.StatusCode\022\024\n\014resume_token\030\002 \001(\t\""
+    "1\n\014S_LoginQueue\022\020\n\010position\030\001 \001(\r\022\017\n\007wai"
+    "ting\030\002 \001(\r\"\r\n\013C_Heartbeat\" \n\010C_Logout\022\024\n"
+    "\014resume_token\030\001 \001(\t\"5\n\010S_Logout\022)\n\013statu"
+    "s_code\030\001 \001(\0162\024.protobuf.StatusCode\"\014\n\nC_"
+    "UserList\"l\n\nS_UserList\022)\n\013status_code\030\001 "
+    "\001(\0162\024.protobuf.StatusCode\022\r\n\005total\030\003 \001(\r"
+    "\022\r\n\005lobby\030\004 \001(\r\022\017\n\007in_room\030\005 \001(\rJ\004\010\002\020\003b\006"
+    "proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_UserPacket_2eproto_deps[1] =
     {
@@ -501,13 +661,13 @@ static ::absl::once_flag descriptor_table_UserPacket_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_UserPacket_2eproto = {
     false,
     false,
-    764,
+    1006,
     descriptor_table_protodef_UserPacket_2eproto,
     "UserPacket.proto",
     &descriptor_table_UserPacket_2eproto_once,
     descriptor_table_UserPacket_2eproto_deps,
     1,
-    11,
+    15,
     schemas,
     file_default_instances,
     TableStruct_UserPacket_2eproto::offsets,
@@ -550,6 +710,7 @@ UserInfo::UserInfo(
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.avatar_ = from._impl_.avatar_;
 
   // @@protoc_insertion_point(copy_constructor:protobuf.UserInfo)
 }
@@ -562,6 +723,7 @@ inline PROTOBUF_NDEBUG_INLINE UserInfo::Impl_::Impl_(
 
 inline void UserInfo::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.avatar_ = {};
 }
 UserInfo::~UserInfo() {
   // @@protoc_insertion_point(destructor:protobuf.UserInfo)
@@ -612,15 +774,15 @@ const ::google::protobuf::internal::ClassData* UserInfo::GetClassData() const {
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<1, 2, 0, 32, 2> UserInfo::_table_ = {
+const ::_pbi::TcParseTable<2, 3, 0, 32, 2> UserInfo::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    2, 8,  // max_field_number, fast_idx_mask
+    3, 24,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967292,  // skipmap
+    4294967288,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    2,  // num_field_entries
+    3,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -630,12 +792,16 @@ const ::_pbi::TcParseTable<1, 2, 0, 32, 2> UserInfo::_table_ = {
     ::_pbi::TcParser::GetTable<::protobuf::UserInfo>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
-    // string name = 2;
-    {::_pbi::TcParser::FastUS1,
-     {18, 63, 0, PROTOBUF_FIELD_OFFSET(UserInfo, _impl_.name_)}},
+    {::_pbi::TcParser::MiniParse, {}},
     // string id = 1;
     {::_pbi::TcParser::FastUS1,
      {10, 63, 0, PROTOBUF_FIELD_OFFSET(UserInfo, _impl_.id_)}},
+    // string name = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(UserInfo, _impl_.name_)}},
+    // uint32 avatar = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(UserInfo, _impl_.avatar_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(UserInfo, _impl_.avatar_)}},
   }}, {{
     65535, 65535
   }}, {{
@@ -645,6 +811,9 @@ const ::_pbi::TcParseTable<1, 2, 0, 32, 2> UserInfo::_table_ = {
     // string name = 2;
     {PROTOBUF_FIELD_OFFSET(UserInfo, _impl_.name_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // uint32 avatar = 3;
+    {PROTOBUF_FIELD_OFFSET(UserInfo, _impl_.avatar_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
   }},
   // no aux_entries
   {{
@@ -664,6 +833,7 @@ PROTOBUF_NOINLINE void UserInfo::Clear() {
 
   _impl_.id_.ClearToEmpty();
   _impl_.name_.ClearToEmpty();
+  _impl_.avatar_ = 0u;
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -696,6 +866,13 @@ PROTOBUF_NOINLINE void UserInfo::Clear() {
             ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
                 _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "protobuf.UserInfo.name");
             target = stream->WriteStringMaybeAliased(2, _s, target);
+          }
+
+          // uint32 avatar = 3;
+          if (this_._internal_avatar() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                3, this_._internal_avatar(), target);
           }
 
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
@@ -733,6 +910,11 @@ PROTOBUF_NOINLINE void UserInfo::Clear() {
               total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                               this_._internal_name());
             }
+            // uint32 avatar = 3;
+            if (this_._internal_avatar() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_avatar());
+            }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
                                                      &this_._impl_._cached_size_);
@@ -752,6 +934,9 @@ void UserInfo::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google
   if (!from._internal_name().empty()) {
     _this->_internal_set_name(from._internal_name());
   }
+  if (from._internal_avatar() != 0) {
+    _this->_impl_.avatar_ = from._impl_.avatar_;
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -770,6 +955,7 @@ void UserInfo::InternalSwap(UserInfo* PROTOBUF_RESTRICT other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.id_, &other->_impl_.id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+        swap(_impl_.avatar_, other->_impl_.avatar_);
 }
 
 ::google::protobuf::Metadata UserInfo::GetMetadata() const {
@@ -1970,6 +2156,942 @@ void S_UserInfoUpdate::InternalSwap(S_UserInfoUpdate* PROTOBUF_RESTRICT other) {
 }
 
 ::google::protobuf::Metadata S_UserInfoUpdate::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class C_AvatarSet::_Internal {
+ public:
+};
+
+C_AvatarSet::C_AvatarSet(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:protobuf.C_AvatarSet)
+}
+C_AvatarSet::C_AvatarSet(
+    ::google::protobuf::Arena* arena, const C_AvatarSet& from)
+    : C_AvatarSet(arena) {
+  MergeFrom(from);
+}
+inline PROTOBUF_NDEBUG_INLINE C_AvatarSet::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void C_AvatarSet::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.avatar_ = {};
+}
+C_AvatarSet::~C_AvatarSet() {
+  // @@protoc_insertion_point(destructor:protobuf.C_AvatarSet)
+  SharedDtor(*this);
+}
+inline void C_AvatarSet::SharedDtor(MessageLite& self) {
+  C_AvatarSet& this_ = static_cast<C_AvatarSet&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+inline void* C_AvatarSet::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) C_AvatarSet(arena);
+}
+constexpr auto C_AvatarSet::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(C_AvatarSet),
+                                            alignof(C_AvatarSet));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull C_AvatarSet::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_C_AvatarSet_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &C_AvatarSet::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<C_AvatarSet>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &C_AvatarSet::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<C_AvatarSet>(), &C_AvatarSet::ByteSizeLong,
+            &C_AvatarSet::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(C_AvatarSet, _impl_._cached_size_),
+        false,
+    },
+    &C_AvatarSet::kDescriptorMethods,
+    &descriptor_table_UserPacket_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* C_AvatarSet::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 0, 2> C_AvatarSet::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::protobuf::C_AvatarSet>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // uint32 avatar = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(C_AvatarSet, _impl_.avatar_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(C_AvatarSet, _impl_.avatar_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // uint32 avatar = 1;
+    {PROTOBUF_FIELD_OFFSET(C_AvatarSet, _impl_.avatar_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void C_AvatarSet::Clear() {
+// @@protoc_insertion_point(message_clear_start:protobuf.C_AvatarSet)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.avatar_ = 0u;
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* C_AvatarSet::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const C_AvatarSet& this_ = static_cast<const C_AvatarSet&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* C_AvatarSet::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const C_AvatarSet& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:protobuf.C_AvatarSet)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // uint32 avatar = 1;
+          if (this_._internal_avatar() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                1, this_._internal_avatar(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:protobuf.C_AvatarSet)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t C_AvatarSet::ByteSizeLong(const MessageLite& base) {
+          const C_AvatarSet& this_ = static_cast<const C_AvatarSet&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t C_AvatarSet::ByteSizeLong() const {
+          const C_AvatarSet& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:protobuf.C_AvatarSet)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // uint32 avatar = 1;
+            if (this_._internal_avatar() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_avatar());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void C_AvatarSet::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<C_AvatarSet*>(&to_msg);
+  auto& from = static_cast<const C_AvatarSet&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:protobuf.C_AvatarSet)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from._internal_avatar() != 0) {
+    _this->_impl_.avatar_ = from._impl_.avatar_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void C_AvatarSet::CopyFrom(const C_AvatarSet& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:protobuf.C_AvatarSet)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void C_AvatarSet::InternalSwap(C_AvatarSet* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+        swap(_impl_.avatar_, other->_impl_.avatar_);
+}
+
+::google::protobuf::Metadata C_AvatarSet::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class S_AvatarSet::_Internal {
+ public:
+};
+
+S_AvatarSet::S_AvatarSet(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:protobuf.S_AvatarSet)
+}
+S_AvatarSet::S_AvatarSet(
+    ::google::protobuf::Arena* arena, const S_AvatarSet& from)
+    : S_AvatarSet(arena) {
+  MergeFrom(from);
+}
+inline PROTOBUF_NDEBUG_INLINE S_AvatarSet::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void S_AvatarSet::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, status_code_),
+           0,
+           offsetof(Impl_, avatar_) -
+               offsetof(Impl_, status_code_) +
+               sizeof(Impl_::avatar_));
+}
+S_AvatarSet::~S_AvatarSet() {
+  // @@protoc_insertion_point(destructor:protobuf.S_AvatarSet)
+  SharedDtor(*this);
+}
+inline void S_AvatarSet::SharedDtor(MessageLite& self) {
+  S_AvatarSet& this_ = static_cast<S_AvatarSet&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+inline void* S_AvatarSet::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) S_AvatarSet(arena);
+}
+constexpr auto S_AvatarSet::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(S_AvatarSet),
+                                            alignof(S_AvatarSet));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull S_AvatarSet::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_S_AvatarSet_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &S_AvatarSet::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<S_AvatarSet>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &S_AvatarSet::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<S_AvatarSet>(), &S_AvatarSet::ByteSizeLong,
+            &S_AvatarSet::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(S_AvatarSet, _impl_._cached_size_),
+        false,
+    },
+    &S_AvatarSet::kDescriptorMethods,
+    &descriptor_table_UserPacket_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* S_AvatarSet::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 0, 2> S_AvatarSet::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::protobuf::S_AvatarSet>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // uint32 avatar = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(S_AvatarSet, _impl_.avatar_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(S_AvatarSet, _impl_.avatar_)}},
+    // .protobuf.StatusCode status_code = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(S_AvatarSet, _impl_.status_code_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(S_AvatarSet, _impl_.status_code_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .protobuf.StatusCode status_code = 1;
+    {PROTOBUF_FIELD_OFFSET(S_AvatarSet, _impl_.status_code_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // uint32 avatar = 2;
+    {PROTOBUF_FIELD_OFFSET(S_AvatarSet, _impl_.avatar_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void S_AvatarSet::Clear() {
+// @@protoc_insertion_point(message_clear_start:protobuf.S_AvatarSet)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  ::memset(&_impl_.status_code_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.avatar_) -
+      reinterpret_cast<char*>(&_impl_.status_code_)) + sizeof(_impl_.avatar_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* S_AvatarSet::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const S_AvatarSet& this_ = static_cast<const S_AvatarSet&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* S_AvatarSet::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const S_AvatarSet& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:protobuf.S_AvatarSet)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // .protobuf.StatusCode status_code = 1;
+          if (this_._internal_status_code() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                1, this_._internal_status_code(), target);
+          }
+
+          // uint32 avatar = 2;
+          if (this_._internal_avatar() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                2, this_._internal_avatar(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:protobuf.S_AvatarSet)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t S_AvatarSet::ByteSizeLong(const MessageLite& base) {
+          const S_AvatarSet& this_ = static_cast<const S_AvatarSet&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t S_AvatarSet::ByteSizeLong() const {
+          const S_AvatarSet& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:protobuf.S_AvatarSet)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // .protobuf.StatusCode status_code = 1;
+            if (this_._internal_status_code() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_status_code());
+            }
+            // uint32 avatar = 2;
+            if (this_._internal_avatar() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_avatar());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void S_AvatarSet::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<S_AvatarSet*>(&to_msg);
+  auto& from = static_cast<const S_AvatarSet&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:protobuf.S_AvatarSet)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from._internal_status_code() != 0) {
+    _this->_impl_.status_code_ = from._impl_.status_code_;
+  }
+  if (from._internal_avatar() != 0) {
+    _this->_impl_.avatar_ = from._impl_.avatar_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void S_AvatarSet::CopyFrom(const S_AvatarSet& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:protobuf.S_AvatarSet)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void S_AvatarSet::InternalSwap(S_AvatarSet* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(S_AvatarSet, _impl_.avatar_)
+      + sizeof(S_AvatarSet::_impl_.avatar_)
+      - PROTOBUF_FIELD_OFFSET(S_AvatarSet, _impl_.status_code_)>(
+          reinterpret_cast<char*>(&_impl_.status_code_),
+          reinterpret_cast<char*>(&other->_impl_.status_code_));
+}
+
+::google::protobuf::Metadata S_AvatarSet::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class C_AccountLink::_Internal {
+ public:
+};
+
+C_AccountLink::C_AccountLink(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:protobuf.C_AccountLink)
+}
+inline PROTOBUF_NDEBUG_INLINE C_AccountLink::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::protobuf::C_AccountLink& from_msg)
+      : google_token_(arena, from.google_token_),
+        _cached_size_{0} {}
+
+C_AccountLink::C_AccountLink(
+    ::google::protobuf::Arena* arena,
+    const C_AccountLink& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  C_AccountLink* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+
+  // @@protoc_insertion_point(copy_constructor:protobuf.C_AccountLink)
+}
+inline PROTOBUF_NDEBUG_INLINE C_AccountLink::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : google_token_(arena),
+        _cached_size_{0} {}
+
+inline void C_AccountLink::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+}
+C_AccountLink::~C_AccountLink() {
+  // @@protoc_insertion_point(destructor:protobuf.C_AccountLink)
+  SharedDtor(*this);
+}
+inline void C_AccountLink::SharedDtor(MessageLite& self) {
+  C_AccountLink& this_ = static_cast<C_AccountLink&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.google_token_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* C_AccountLink::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) C_AccountLink(arena);
+}
+constexpr auto C_AccountLink::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(C_AccountLink),
+                                            alignof(C_AccountLink));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull C_AccountLink::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_C_AccountLink_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &C_AccountLink::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<C_AccountLink>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &C_AccountLink::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<C_AccountLink>(), &C_AccountLink::ByteSizeLong,
+            &C_AccountLink::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(C_AccountLink, _impl_._cached_size_),
+        false,
+    },
+    &C_AccountLink::kDescriptorMethods,
+    &descriptor_table_UserPacket_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* C_AccountLink::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 43, 2> C_AccountLink::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::protobuf::C_AccountLink>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string google_token = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(C_AccountLink, _impl_.google_token_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string google_token = 1;
+    {PROTOBUF_FIELD_OFFSET(C_AccountLink, _impl_.google_token_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\26\14\0\0\0\0\0\0"
+    "protobuf.C_AccountLink"
+    "google_token"
+  }},
+};
+
+PROTOBUF_NOINLINE void C_AccountLink::Clear() {
+// @@protoc_insertion_point(message_clear_start:protobuf.C_AccountLink)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.google_token_.ClearToEmpty();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* C_AccountLink::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const C_AccountLink& this_ = static_cast<const C_AccountLink&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* C_AccountLink::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const C_AccountLink& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:protobuf.C_AccountLink)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string google_token = 1;
+          if (!this_._internal_google_token().empty()) {
+            const std::string& _s = this_._internal_google_token();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "protobuf.C_AccountLink.google_token");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:protobuf.C_AccountLink)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t C_AccountLink::ByteSizeLong(const MessageLite& base) {
+          const C_AccountLink& this_ = static_cast<const C_AccountLink&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t C_AccountLink::ByteSizeLong() const {
+          const C_AccountLink& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:protobuf.C_AccountLink)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // string google_token = 1;
+            if (!this_._internal_google_token().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_google_token());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void C_AccountLink::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<C_AccountLink*>(&to_msg);
+  auto& from = static_cast<const C_AccountLink&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:protobuf.C_AccountLink)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_google_token().empty()) {
+    _this->_internal_set_google_token(from._internal_google_token());
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void C_AccountLink::CopyFrom(const C_AccountLink& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:protobuf.C_AccountLink)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void C_AccountLink::InternalSwap(C_AccountLink* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.google_token_, &other->_impl_.google_token_, arena);
+}
+
+::google::protobuf::Metadata C_AccountLink::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class S_AccountLink::_Internal {
+ public:
+};
+
+S_AccountLink::S_AccountLink(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:protobuf.S_AccountLink)
+}
+inline PROTOBUF_NDEBUG_INLINE S_AccountLink::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::protobuf::S_AccountLink& from_msg)
+      : resume_token_(arena, from.resume_token_),
+        _cached_size_{0} {}
+
+S_AccountLink::S_AccountLink(
+    ::google::protobuf::Arena* arena,
+    const S_AccountLink& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  S_AccountLink* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.status_code_ = from._impl_.status_code_;
+
+  // @@protoc_insertion_point(copy_constructor:protobuf.S_AccountLink)
+}
+inline PROTOBUF_NDEBUG_INLINE S_AccountLink::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : resume_token_(arena),
+        _cached_size_{0} {}
+
+inline void S_AccountLink::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.status_code_ = {};
+}
+S_AccountLink::~S_AccountLink() {
+  // @@protoc_insertion_point(destructor:protobuf.S_AccountLink)
+  SharedDtor(*this);
+}
+inline void S_AccountLink::SharedDtor(MessageLite& self) {
+  S_AccountLink& this_ = static_cast<S_AccountLink&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.resume_token_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* S_AccountLink::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) S_AccountLink(arena);
+}
+constexpr auto S_AccountLink::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(S_AccountLink),
+                                            alignof(S_AccountLink));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull S_AccountLink::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_S_AccountLink_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &S_AccountLink::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<S_AccountLink>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &S_AccountLink::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<S_AccountLink>(), &S_AccountLink::ByteSizeLong,
+            &S_AccountLink::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(S_AccountLink, _impl_._cached_size_),
+        false,
+    },
+    &S_AccountLink::kDescriptorMethods,
+    &descriptor_table_UserPacket_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* S_AccountLink::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 43, 2> S_AccountLink::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::protobuf::S_AccountLink>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string resume_token = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(S_AccountLink, _impl_.resume_token_)}},
+    // .protobuf.StatusCode status_code = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(S_AccountLink, _impl_.status_code_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(S_AccountLink, _impl_.status_code_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .protobuf.StatusCode status_code = 1;
+    {PROTOBUF_FIELD_OFFSET(S_AccountLink, _impl_.status_code_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // string resume_token = 2;
+    {PROTOBUF_FIELD_OFFSET(S_AccountLink, _impl_.resume_token_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\26\0\14\0\0\0\0\0"
+    "protobuf.S_AccountLink"
+    "resume_token"
+  }},
+};
+
+PROTOBUF_NOINLINE void S_AccountLink::Clear() {
+// @@protoc_insertion_point(message_clear_start:protobuf.S_AccountLink)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.resume_token_.ClearToEmpty();
+  _impl_.status_code_ = 0;
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* S_AccountLink::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const S_AccountLink& this_ = static_cast<const S_AccountLink&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* S_AccountLink::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const S_AccountLink& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:protobuf.S_AccountLink)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // .protobuf.StatusCode status_code = 1;
+          if (this_._internal_status_code() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                1, this_._internal_status_code(), target);
+          }
+
+          // string resume_token = 2;
+          if (!this_._internal_resume_token().empty()) {
+            const std::string& _s = this_._internal_resume_token();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "protobuf.S_AccountLink.resume_token");
+            target = stream->WriteStringMaybeAliased(2, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:protobuf.S_AccountLink)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t S_AccountLink::ByteSizeLong(const MessageLite& base) {
+          const S_AccountLink& this_ = static_cast<const S_AccountLink&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t S_AccountLink::ByteSizeLong() const {
+          const S_AccountLink& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:protobuf.S_AccountLink)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string resume_token = 2;
+            if (!this_._internal_resume_token().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_resume_token());
+            }
+            // .protobuf.StatusCode status_code = 1;
+            if (this_._internal_status_code() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_status_code());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void S_AccountLink::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<S_AccountLink*>(&to_msg);
+  auto& from = static_cast<const S_AccountLink&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:protobuf.S_AccountLink)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_resume_token().empty()) {
+    _this->_internal_set_resume_token(from._internal_resume_token());
+  }
+  if (from._internal_status_code() != 0) {
+    _this->_impl_.status_code_ = from._impl_.status_code_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void S_AccountLink::CopyFrom(const S_AccountLink& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:protobuf.S_AccountLink)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void S_AccountLink::InternalSwap(S_AccountLink* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.resume_token_, &other->_impl_.resume_token_, arena);
+  swap(_impl_.status_code_, other->_impl_.status_code_);
+}
+
+::google::protobuf::Metadata S_AccountLink::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================
