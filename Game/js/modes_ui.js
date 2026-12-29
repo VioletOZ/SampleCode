@@ -9,20 +9,63 @@ const MODE_CARDS = [
   { name: '생존 모드', color: '#2e6a64', lines: ['5배 넓은 맵에서 낮과 밤을 버텨라', '밤마다 몰려오는 몬스터 무리', '동료 모집 · 봉인된 방 탐험'] },
   { name: '협동 모드', color: '#6a3a7a', lines: ['동료와 함께 수호석을 지키는 방어전', '웨이브를 버티고 골드 획득', '증강 선택 · 리롤로 강해지기'] },
 ];
+// 스테이지는 검사로 바로 시작, 생존·협동은 직업 고르는 화면을 거침
 function startMode(i) {
   SFX.init(); SFX.play('click');
-  Title.modeSel = false;
-  if (i === 0) { PLAYER = newPlayer(); startStage(0); }
-  else if (i === 1) startSurvival();
-  else startCoop();
+  if (i === 0) { Title.modeSel = false; PLAYER = newPlayer(); startStage(0); }
+  else Title.jobSel = { mode: i, sel: Math.max(0, JOB_KEYS.indexOf(savedJob())) };
 }
+function startWithJob(mode, job) {
+  Title.modeSel = false; Title.jobSel = null;
+  try { localStorage.setItem(JOB_SAVE, job); } catch (e) { /* 무시 */ }
+  if (mode === 1) startSurvival(job); else startCoop(job);
+}
+
+// ---------------- 직업 선택(혼자 하는 생존·협동) ----------------
+const JOB_KEYS = Object.keys(CLASS_DATA), JOB_SAVE = 'pixelraiders_job';
+const JOB_LINES = { swordsman: ['근접 무기(검·대검·단검·창·도끼)', '스킬 7개 + 필살기'], archer: ['활 계열(석궁·연발 석궁·장궁·투척 단검)', '멀리서 빠르게 쏘기'], mage: ['지팡이 계열(마법봉·화염·오브·번개·얼음)', '범위 마법'] };
+function savedJob() { try { const j = localStorage.getItem(JOB_SAVE); return CLASS_DATA[j] ? j : 'swordsman'; } catch (e) { return 'swordsman'; } }
+function updateJobSel() {
+  const js = Title.jobSel, n = JOB_KEYS.length;
+  if (kp('Escape', 'Backspace')) { Title.jobSel = null; return; }
+  if (kp(...KEYS.left)) { js.sel = (js.sel + n - 1) % n; SFX.play('click'); }
+  if (kp(...KEYS.right)) { js.sel = (js.sel + 1) % n; SFX.play('click'); }
+  if (kp('Enter', 'KeyZ', 'Space', 'NumpadEnter')) { SFX.play('click'); startWithJob(js.mode, JOB_KEYS[js.sel]); }
+}
+// 직업 카드 줄(혼자 하기 직업 선택·온라인 대기방 공용). 카드를 누르면 onPick(번호)
+function drawJobCards(x0, y, w, h, sel, onPick) {
+  const gap = 12, fi = Math.floor(UI.t * 5) % 4;
+  JOB_KEYS.forEach((k, i) => {
+    const c = CLASS_DATA[k], x = x0 + i * (w + gap), on = sel === i;
+    panel(x, y, w, h, on ? '#4a3628' : '#261c18');
+    if (on) { ctx.strokeStyle = '#f0d890'; ctx.lineWidth = 2; ctx.strokeRect(x - 1, y - 1, w + 2, h + 2); }
+    const s = getChar(c.spr, 4), cy = y + 20 + s.h;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + w / 2, cy, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
+    drawArt(s.down[on ? fi : 0], x + w / 2 - s.w / 2, cy - s.h + 4);
+    txt(ctx, c.name, x + w / 2, cy + 10, { size: 16, align: 'center', color: on ? '#f0d890' : '#ffffff' });
+    (JOB_LINES[k] || []).forEach((l, j) => wrapText(ctx, T(l), w - 16, 10).forEach((s2, m) => txt(ctx, s2, x + w / 2, cy + 34 + j * 28 + m * 12, { size: 10, align: 'center', color: '#d8ccb8' })));
+    if (inRect(x, y, w, h) && Input.mouse.clicked) { Input.mouse.clicked = false; SFX.play('click'); onPick(i); }
+  });
+}
+function drawJobSel() {
+  const js = Title.jobSel, w = 170, x0 = (VIEW_W - (w * 3 + 24)) / 2;
+  txt(ctx, '직업 선택', VIEW_W / 2, 28, { size: 26, align: 'center', color: '#f0d890', od: 2 });
+  txt(ctx, js.mode === 1 ? '생존 모드' : '협동 모드', VIEW_W / 2, 62, { size: 13, align: 'center', color: '#b8a894' });
+  drawJobCards(x0, 90, w, 260, js.sel, i => { if (js.sel === i) startWithJob(js.mode, JOB_KEYS[i]); else js.sel = i; });
+  if (button(VIEW_W / 2 - 80, 362, 160, 28, '시작', { hot: true })) startWithJob(js.mode, JOB_KEYS[js.sel]);
+  txt(ctx, '← → 선택   Z / ENTER 시작   ESC 뒤로', VIEW_W / 2, 404, { size: 11, align: 'center', color: '#d8ccb8' });
+  if (button(VIEW_W / 2 - 70, 428, 140, 26, '돌아가기')) Title.jobSel = null;
+}
+
 function updateModeSel() {
+  if (Title.jobSel) { updateJobSel(); return; }
   if (kp('Escape', 'Backspace')) { Title.modeSel = false; return; }
   if (kp(...KEYS.left)) { Title.msel = (Title.msel + 2) % 3; SFX.play('click'); }
   if (kp(...KEYS.right)) { Title.msel = (Title.msel + 1) % 3; SFX.play('click'); }
   if (kp('Enter', 'KeyZ', 'Space', 'NumpadEnter')) startMode(Title.msel);
 }
 function drawModeSel() {
+  if (Title.jobSel) { drawJobSel(); return; }
   txt(ctx, '모드 선택', VIEW_W / 2, 28, { size: 26, align: 'center', color: '#f0d890', od: 2 });
   const w = 184, h = 312, gap = 14, x0 = (VIEW_W - (w * 3 + gap * 2)) / 2, y = 78;
   MODE_CARDS.forEach((m, i) => {

@@ -4,7 +4,8 @@
 //  상태: free(이동·기본 공격·대쉬 — game.js updatePlayer) ↔ skill(스킬이 몸을 가짐). 넘어갈 수 있는 상태는 ACTION_NEXT 한 곳에서
 //  스킬은 데이터(이벤트 목록)라 스킬·직업을 늘려도 이 실행기는 그대로
 // ============================================================
-const PLAYER_CLASS = CLASS_DATA.swordsman;
+const PLAYER_CLASS = CLASS_DATA.swordsman;   // 스킬이 있는 직업(지금은 검사만 — 궁수·마법사 스킬은 나중에)
+const hasSkills = p => !!p && jobOf(p) === PLAYER_CLASS;
 const SKILL_BY_ID = Object.fromEntries(PLAYER_CLASS.skills.map(s => [s.id, s]));
 const SKILL_SLOT_KEYS = ['skill1', 'skill2'];   // 스킬 칸 = KEYS 이름(키는 설정에서 바꿈). 필살기는 KEYS.ult
 const SKILL_BAR_KEY = 'pixelraiders_skillbar_v2';
@@ -39,6 +40,7 @@ const skillCd = (p, id) => act(p).cds[id] || 0;
 
 // 매 틱 입력: 스킬 칸 키·필살기 키
 function skillInput(p) {
+  if (!hasSkills(p)) return;
   SKILL_SLOT_KEYS.forEach((k, i) => { if (kp(...KEYS[k])) castSkill(p, SKILL_BY_ID[skillBar()[i]]); });
   if (kp(...KEYS.ult)) castSkill(p, PLAYER_CLASS.ultimate);
 }

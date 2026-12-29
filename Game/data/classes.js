@@ -8,10 +8,14 @@
 //   raise {dur}                                      무기를 머리 위로 치켜든 자세
 //   skyfall {count, radius, range, fall, every, dmg} 하늘에서 거대한 검이 떨어져 꽂힘(주변 적 먼저 노림, ahead면 앞쪽 한 곳)
 //   swing {move, arc, power} / fx {shake, freeze}    그림·화면 효과(판정 없음, 서버는 무시)
+// spr = 캐릭터 그림, start = 혼자 하기 시작 무기, raid = 온라인 방 무기 2개(교체), weapons = 쓸 수 있는 무기(계열)
 // bar = C·V 칸 기본 스킬, ultimate = F 필살기(직업마다 1개). time = 스킬 길이, cancel = 이 시각부터 대쉬로 끊을 수 있음, iframe = [시작, 끝] 무적
 const CLASS_DATA = {
   "swordsman": {
     "name": "검사",
+    "spr": "player",
+    "start": "sword",
+    "raid": ["sword", "spear"],
     "weapons": ["sword", "greatsword", "dagger", "spear", "axe"],
     "bar": ["rising", "gale"],
     "ultimate":
@@ -64,5 +68,25 @@ const CLASS_DATA = {
         {"at": 0.4, "type": "fx", "shake": 6, "freeze": 0.04}
       ]}
     ]
+  },
+  "archer": {
+    "name": "궁수",
+    "spr": "archer",
+    "start": "crossbow",
+    "raid": ["crossbow", "longbow"],
+    "weapons": ["crossbow", "repeater", "longbow", "knives"],
+    "bar": [],
+    "ultimate": null,
+    "skills": []
+  },
+  "mage": {
+    "name": "마법사",
+    "spr": "wizard",
+    "start": "scatter",
+    "raid": ["scatter", "frost"],
+    "weapons": ["scatter", "flame", "bomb", "lightning", "frost"],
+    "bar": [],
+    "ultimate": null,
+    "skills": []
   }
 };

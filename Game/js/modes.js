@@ -241,9 +241,9 @@ function generateSurvivalMap() {
   return { T, rooms: [], vaults, spawn: { x: cx - 2, y: cy - 2, w: 5, h: 5 }, boss: { x: 0, y: 0, w: 0, h: 0 } };
 }
 
-function startSurvival() {
+function startSurvival(job) {
   const map = generateSurvivalMap();
-  PLAYER = newPlayer();
+  PLAYER = newPlayer(job);
   PLAYER.aug = {}; recalc(PLAYER);
   const def = { name: '생존 모드', hpMul: 1, enemies: ['goblin', 'goblin', 'archer'], cap: 30, rescuePal: null };
   G = baseG('survival', def, map, THEMES.forest);
@@ -421,9 +421,9 @@ function generateArenaMap() {
   put(cx - 9, cy - 7, 3); put(cx - 8, cy - 7, 3); put(cx - 9, cy - 6, 3);
   return { T, rooms: [], spawn: { x: cx - 2, y: cy - 2, w: 5, h: 5 }, boss: { x: 0, y: 0, w: 0, h: 0 } };
 }
-function startCoop() {
+function startCoop(job) {
   const map = generateArenaMap();
-  PLAYER = newPlayer();
+  PLAYER = newPlayer(job);
   PLAYER.gold = 0; PLAYER.aug = {}; recalc(PLAYER); PLAYER.hp = PLAYER.maxHp;
   const def = { name: '협동 모드', hpMul: 1, enemies: ['goblin', 'goblin', 'archer'], cap: 24, rescuePal: null };
   G = baseG('coop', def, map, THEMES.dungeon);
@@ -935,7 +935,7 @@ function modeUpdate(dt) {
 }
 function restartMode() {
   if (Net.playing) { STATE = 'title'; return; }   // 방에서 시작한 게임은 대기방으로 돌아가 다시 시작
-  if (G.mode === 'survival') startSurvival();
-  else if (G.mode === 'coop') startCoop();
+  if (G.mode === 'survival') startSurvival(PLAYER.job);
+  else if (G.mode === 'coop') startCoop(PLAYER.job);
   else retryStage();
 }

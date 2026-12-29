@@ -103,8 +103,12 @@ const GEAR_PRICES = Object.values(ITEM_BASES).filter(b => b.slot !== 'use').map(
 const GEAR_PRICE_MIN = Math.min(...GEAR_PRICES), GEAR_PRICE_MAX = Math.max(...GEAR_PRICES);
 function gearPriceFactor(price) { return 1 - GEAR_PRICE_SPREAD + 2 * GEAR_PRICE_SPREAD * (price - GEAR_PRICE_MIN) / (GEAR_PRICE_MAX - GEAR_PRICE_MIN); }
 function sellPrice(it) { return Math.max(1, Math.floor(it.price * SELL_RATE)); }
+// 직업(data/classes.js): 플레이어의 job, 없으면 검사. 무기는 그 직업 계열만 나오고 장착됨(스테이지는 검사만)
+const jobOf = p => CLASS_DATA[(p && p.job) || 'swordsman'];
+const weaponJob = key => Object.values(CLASS_DATA).find(c => c.weapons.includes(key));
+const jobWeapon = (p, it) => !it || it.slot !== 'weapon' || jobOf(p).weapons.includes(it.key);
 function randomEquipment(level, minRarity = 0) {
-  const keys = Object.keys(ITEM_BASES).filter(k => ITEM_BASES[k].slot !== 'use' && ITEM_BASES[k].slot !== 'relic' && ITEM_BASES[k].tier <= level);
+  const keys = Object.keys(ITEM_BASES).filter(k => ITEM_BASES[k].slot !== 'use' && ITEM_BASES[k].slot !== 'relic' && ITEM_BASES[k].tier <= level && jobWeapon(PLAYER, { slot: ITEM_BASES[k].slot, key: k }));
   const rar = Math.max(minRarity, weighted(RARITY_WEIGHTS[Math.min(level, RARITY_WEIGHTS.length - 1)]));
   return createItem(pick(keys), rar);
 }

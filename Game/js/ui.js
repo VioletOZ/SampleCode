@@ -235,7 +235,7 @@ function drawPlayer() {
   for (const g of G.ghosts) {   // 대쉬 잔상: 옅은 바닥 그림자 + 흰빛 반투명 실루엣
     const k = g.t / GHOST_LIFE;
     ctx.globalAlpha = 0.6 * k; shadow(g.x, g.y, p.r); ctx.globalAlpha = 1;
-    drawCharSprite(getChar('player'), g.x, g.y, { flip: g.flip, face: g.face, alpha: 0.45 * k, white: true });
+    drawCharSprite(getChar(jobOf(PLAYER).spr), g.x, g.y, { flip: g.flip, face: g.face, alpha: 0.45 * k, white: true });
   }
   if (p.down) { drawFallen(p); return; }
   shadow(p.x, p.y, p.r);
@@ -244,7 +244,7 @@ function drawPlayer() {
   ctx.save(); ctx.translate(o.x, o.y);
   const pose = playerPose(p);   // 몸과 무기가 같은 자세를 씀
   if (p.up) drawHandWeapon(p, pose);
-  drawCharSprite(getChar('player'), p.x, p.y, { moving: p.moving, anim: p.anim, flip: p.flip, face: p.face, white: p.flash > 0, pose });
+  drawCharSprite(getChar(jobOf(p).spr), p.x, p.y, { moving: p.moving, anim: p.anim, flip: p.flip, face: p.face, white: p.flash > 0, pose });
   if (!p.up) drawHandWeapon(p, pose);
   ctx.restore();
   drawMuzzle(p);
@@ -448,7 +448,7 @@ function drawHUD() {
   const nW = p.bag.filter(it => it && it.slot === 'weapon').length;
   const nP = p.bag.reduce((a, it) => a + (it && it.slot === 'use' ? it.qty : 0), 0);
   txt(ctx, T('Q 교체({0})  {1} 물약({2})', nW, keyLabel(KEYS.potion[0]), nP), 62, wy + 23, { size: 10, color: '#d8ccb8' });
-  if (!G.raid) drawSkillBar(8, wy - 30);
+  if (!G.raid && hasSkills(PLAYER)) drawSkillBar(8, wy - 30);
   if (G.mode !== 'stage' && G.allies.some(a => a.recruited)) { const h = isHolding(); txt(ctx, T(h ? '{0} 용병: 지키는 중' : '{0} 용병: 따라오는 중', keyLabel(KEYS.hold[0])), 206, wy - 23, { size: 10, color: h ? '#7cc4ff' : '#b8a894' }); }
   txt(ctx, G.raid ? 'ESC 메뉴' : G.mode === 'stage' ? 'I 인벤토리  ESC 메뉴' : 'I 인벤  U 유닛  ESC 메뉴', 62, wy + 37, { size: 10, color: '#8a90a0' });
 
@@ -633,7 +633,7 @@ function drawInventory() {
   txt(ctx, `${PLAYER.gold.toLocaleString()} G`, VIEW_W - 24, 22, { size: 14, align: 'right', color: '#f0d890' });
   // 캐릭터
   panel(24, 54, 290, 236, '#2a1f1a');
-  const spr = getChar('player', 4);
+  const spr = getChar(jobOf(PLAYER).spr, 4);
   drawArt(spr.down[Math.floor(UI.t * 3) % 4], 78 - spr.w / 2, 170 - spr.h);
   statBlock(130, 76);
   txt(ctx, '숫자키 1~0: 가방 칸 장착/사용', 40, 190, { size: 10, color: '#95877a' });
@@ -728,7 +728,7 @@ const loginGate = () => !Title.offline && (Net.state !== 'online' || (Net.nickRe
 function titleItems() { return ['싱글 플레이', '온라인', '순위표', '도감', '설정']; }
 function titleAction(i) {
   SFX.init();
-  if (i === 0) { Title.modeSel = true; Title.msel = 0; }
+  if (i === 0) { Title.modeSel = true; Title.msel = 0; Title.jobSel = null; }
   else if (i === 1) { if (Net.state === 'online') openOnline(); else Title.offline = false; }   // 오프라인이면 로그인 화면으로
   else if (i === 2) openTitleRanking();
   else if (i === 3) { Title.codex = true; Title.csel = null; }
@@ -790,6 +790,8 @@ function drawTooltip() {
   ctx.fillStyle = RARITY_COLOR[it.rarity]; ctx.fillRect(x, y, w, 2);
   txt(ctx, it.name, x + 10, y + 7, { size: 12, color: RARITY_COLOR[it.rarity] });
   txt(ctx, it.slot === 'use' ? '소모품' : `${RARITY_NAME[it.rarity]} ${SLOT_NAME[it.slot]}`, x + 10, y + 23, { size: 10, color: '#b8a894' });
+  const wj = it.slot === 'weapon' && weaponJob(it.key);
+  if (wj) txt(ctx, T('{0} 무기', T(wj.name)), x + w - 10, y + 23, { size: 10, align: 'right', color: jobWeapon(PLAYER, it) ? '#9ad890' : '#ff6060' });
   let yy = y + 40;
   for (const [k, v] of lines) {
     txt(ctx, k, x + 10, yy, { size: 11, color: '#b8a894' });
@@ -1236,7 +1238,7 @@ function update(dt) {
       if (kp(...KEYS.pause)) STATE = 'pause';
       else if (G.raid) break;
       else if (kp(...KEYS.inv)) { STATE = 'inventory'; UI.sel = null; }
-      else if (kp(...KEYS.skillWin)) openSkillWindow();
+      else if (kp(...KEYS.skillWin) && hasSkills(PLAYER)) openSkillWindow();
       else if (kp('KeyU') && G.mode !== 'stage') openUnits('play');
       else { const fdt = feelDt(dt); if (fdt > 0) updateGame(fdt); }   // 처치 순간 화면 멈춤·느린 화면(스토리)
       break;

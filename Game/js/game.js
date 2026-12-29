@@ -13,16 +13,17 @@ const DUST = ['#c8b898', '#9a8a70'];   // 대쉬 잔상이 흐려지는 시간
 const FIST = { melee: true, dmg: 7, rate: 0.38, range: 54, arc: 1.6, combo: RAID_DATA.weapons.sword.combo };
 
 // ---------------- 플레이어 ----------------
-function newPlayer() {
+// job = 직업(data/classes.js). 스테이지는 검사만
+function newPlayer(job = 'swordsman') {
+  const start = CLASS_DATA[job].start;
   const p = {
-    x: 0, y: 0, r: 9, hp: 100, maxHp: 100, gold: 120,
-    equip: { weapon: createItem('crossbow', 0), helmet: null, armor: null, gloves: null, boots: null, relic: null },
+    x: 0, y: 0, r: 9, hp: 100, maxHp: 100, gold: 120, job,
+    equip: { weapon: createItem(start, 0), helmet: null, armor: null, gloves: null, boots: null, relic: null },
     bag: new Array(10).fill(null),
     totalKills: 0, totalGold: 0,
   };
-  p.bag[0] = createItem('sword', 0);
-  p.bag[1] = createItem('potion'); p.bag[1].qty = 2;
-  ['crossbow', 'sword', 'potion'].forEach(k => discover('items', k));
+  p.bag[0] = createItem('potion'); p.bag[0].qty = 2;
+  [start, 'potion'].forEach(k => discover('items', k));
   resetPlayerRuntime(p);
   recalc(p); p.hp = p.maxHp;
   return p;
@@ -73,6 +74,7 @@ function equipFromBag(p, i) {
   const it = p.bag[i];
   if (!it) return;
   if (it.slot === 'use') { useItem(p, i); return; }
+  if (!jobWeapon(p, it)) { notify(T('{0}은(는) 쓸 수 없는 무기입니다', T(jobOf(p).name)), '#ff6060'); SFX.play('error'); return; }
   const old = p.equip[it.slot];
   p.equip[it.slot] = it; p.bag[i] = old || null;
   recalc(p); SFX.play('equip');
@@ -85,7 +87,7 @@ function unequip(p, slot) {
   p.bag[i] = it; p.equip[slot] = null; recalc(p); SFX.play('equip');
 }
 function swapWeapon(p) {
-  const idx = p.bag.map((it, i) => (it && it.slot === 'weapon' ? i : -1)).filter(i => i >= 0);
+  const idx = p.bag.map((it, i) => (it && it.slot === 'weapon' && jobWeapon(p, it) ? i : -1)).filter(i => i >= 0);
   if (!idx.length) { notify('교체할 무기가 없습니다', '#f0d890'); SFX.play('error'); return; }
   const next = idx.find(i => i > p.lastSwap);
   const i = next !== undefined ? next : idx[0];
