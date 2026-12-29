@@ -104,6 +104,7 @@ const GEAR_PRICE_MIN = Math.min(...GEAR_PRICES), GEAR_PRICE_MAX = Math.max(...GE
 function gearPriceFactor(price) { return 1 - GEAR_PRICE_SPREAD + 2 * GEAR_PRICE_SPREAD * (price - GEAR_PRICE_MIN) / (GEAR_PRICE_MAX - GEAR_PRICE_MIN); }
 function sellPrice(it) { return Math.max(1, Math.floor(it.price * SELL_RATE)); }
 // 직업(data/classes.js): 플레이어의 job, 없으면 검사. 무기는 그 직업 계열만 나오고 장착됨(스테이지는 검사만)
+const JOB_KEYS = Object.keys(CLASS_DATA);   // 순서 = proto RoomJob
 const jobOf = p => CLASS_DATA[(p && p.job) || 'swordsman'];
 const weaponJob = key => Object.values(CLASS_DATA).find(c => c.weapons.includes(key));
 const jobWeapon = (p, it) => !it || it.slot !== 'weapon' || jobOf(p).weapons.includes(it.key);

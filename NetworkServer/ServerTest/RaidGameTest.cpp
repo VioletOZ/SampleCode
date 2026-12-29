@@ -13,6 +13,7 @@ constexpr const char* TEST_DATA = R"(const RAID_DATA = {
              "windup":0.35,"chill":0.6,"chillBoss":0.85,"attackers":5,"stun":0.3,"launch":0.6,"bossStun":2.5,"bossStunDmg":1.5,
              "dash": {"dmg":1,"range":1,"arc":1,"rate":1,"poise":1},
              "charge": {"dmg":2,"range":1,"arc":9,"rate":1.5,"poise":3,"launch":true}},
+  "jobs": {"swordsman":["crossbow","sword"],"archer":["crossbow","sword"],"mage":["frost","sword"]},
   "enemies": { "goblin": {"poise":1,"hp":24,"speed":90,"dmg":9,"r":10,"ai":"melee"},
                "knight": {"poise":3,"hp":500,"speed":52,"dmg":16,"r":12,"ai":"melee"},
                "boss1": {"poise":4,"hp":5000,"speed":60,"dmg":18,"r":24,"ai":"boss"},
@@ -189,6 +190,7 @@ TEST(RaidData, ReadsTheFileUsedByTheBrowser)
     EXPECT_EQ(data.enemies.size(), 11u);
     EXPECT_EQ(data.weapons.size(), 14u);
     EXPECT_TRUE(data.weapons.at("sword").melee);
+    EXPECT_EQ(data.job_weapons[protobuf::JOB_MAGE][1], "frost");
     EXPECT_EQ(data.enemies.at("cultist").ai, RaidAiType::Caster);
 }
 

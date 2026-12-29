@@ -57,7 +57,7 @@ const EN = {
   '← → 탭 전환': '← → Switch tab', '클릭하여 선택': 'Click to select', '✔ 선택됨': '✔ Selected', 'Z / ENTER 를 눌러 시작': 'Press Z / ENTER to start',
   '스테이지 시작 시점의 장비와 골드로 다시 시작합니다': 'Restart with the gear and gold you had at stage start',
   // ---- 온라인 / 순위 ----
-  '참가자 정보를 불러오는 중...': 'Loading players...', '빈 자리': 'Empty', '나': 'You',
+  '참가자 정보를 불러오는 중...': 'Loading players...', '빈 자리': 'Empty', '나': 'You', '나 · {0}': 'You · {0}',
   '시작하기': 'Start', '준비하기': 'Ready', '준비 취소': 'Cancel Ready', '방장': 'Host', '준비 완료': 'Ready', '대기': 'Waiting', '게임 중': 'In game',
   '어떤 모드로 만들까요?': 'Which mode?', '밤을 버티고 구출 지점까지 살아남기': 'Survive the nights and reach the rescue point',
   '크리스탈을 지키며 웨이브 막아내기': 'Defend the crystal against waves', '취소 (ESC)': 'Cancel (ESC)', '코인 줍기': 'Coin Game',

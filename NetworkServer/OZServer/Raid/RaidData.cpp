@@ -163,7 +163,16 @@ RaidData ParseRaidData(std::string_view text)
     for (const auto& [name, value] : Object(root, "enemies").fields()) data.enemies.emplace(name, ParseEnemy(name, value.struct_value()));
     for (const auto& [name, value] : Object(root, "weapons").fields()) data.weapons.emplace(name, ParseWeapon(name, value.struct_value()));
     for (const char* name : { "goblin", "archer" }) if (!data.enemies.contains(name)) throw std::runtime_error(std::string("raid data: missing enemy ") + name);
-    for (const char* name : { "crossbow", "sword" }) if (!data.weapons.contains(name)) throw std::runtime_error(std::string("raid data: missing weapon ") + name);
+    const Struct& jobs = Object(root, "jobs");
+    for (size_t i = 0; i < std::size(RaidData::JOBS); ++i) {
+        const Value* list = Find(jobs, RaidData::JOBS[i]);
+        if (!list || !list->has_list_value() || list->list_value().values_size() != 2) throw std::runtime_error(std::string("raid data: job needs 2 weapons: ") + RaidData::JOBS[i]);
+        for (int k = 0; k < 2; ++k) {
+            const std::string& name = list->list_value().values(k).string_value();
+            if (!data.weapons.contains(name)) throw std::runtime_error("raid data: missing weapon " + name);
+            data.job_weapons[i][k] = name;
+        }
+    }
     return data;
 }
 

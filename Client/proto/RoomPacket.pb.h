@@ -62,6 +62,9 @@ extern C_RoomCreateDefaultTypeInternal _C_RoomCreate_default_instance_;
 class C_RoomInfo;
 struct C_RoomInfoDefaultTypeInternal;
 extern C_RoomInfoDefaultTypeInternal _C_RoomInfo_default_instance_;
+class C_RoomJob;
+struct C_RoomJobDefaultTypeInternal;
+extern C_RoomJobDefaultTypeInternal _C_RoomJob_default_instance_;
 class C_RoomJoin;
 struct C_RoomJoinDefaultTypeInternal;
 extern C_RoomJoinDefaultTypeInternal _C_RoomJoin_default_instance_;
@@ -86,6 +89,9 @@ extern S_RoomCreateDefaultTypeInternal _S_RoomCreate_default_instance_;
 class S_RoomInfo;
 struct S_RoomInfoDefaultTypeInternal;
 extern S_RoomInfoDefaultTypeInternal _S_RoomInfo_default_instance_;
+class S_RoomJob;
+struct S_RoomJobDefaultTypeInternal;
+extern S_RoomJobDefaultTypeInternal _S_RoomJob_default_instance_;
 class S_RoomJoin;
 struct S_RoomJoinDefaultTypeInternal;
 extern S_RoomJoinDefaultTypeInternal _S_RoomJoin_default_instance_;
@@ -172,6 +178,40 @@ inline bool RoomMode_Parse(absl::string_view name, RoomMode* value) {
   return ::google::protobuf::internal::ParseNamedEnum<RoomMode>(
       RoomMode_descriptor(), name, value);
 }
+enum RoomJob : int {
+  JOB_SWORDSMAN = 0,
+  JOB_ARCHER = 1,
+  JOB_MAGE = 2,
+  RoomJob_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      std::numeric_limits<::int32_t>::min(),
+  RoomJob_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      std::numeric_limits<::int32_t>::max(),
+};
+
+bool RoomJob_IsValid(int value);
+extern const uint32_t RoomJob_internal_data_[];
+constexpr RoomJob RoomJob_MIN = static_cast<RoomJob>(0);
+constexpr RoomJob RoomJob_MAX = static_cast<RoomJob>(2);
+constexpr int RoomJob_ARRAYSIZE = 2 + 1;
+const ::google::protobuf::EnumDescriptor*
+RoomJob_descriptor();
+template <typename T>
+const std::string& RoomJob_Name(T value) {
+  static_assert(std::is_same<T, RoomJob>::value ||
+                    std::is_integral<T>::value,
+                "Incorrect type passed to RoomJob_Name().");
+  return RoomJob_Name(static_cast<RoomJob>(value));
+}
+template <>
+inline const std::string& RoomJob_Name(RoomJob value) {
+  return ::google::protobuf::internal::NameOfDenseEnum<RoomJob_descriptor,
+                                                 0, 2>(
+      static_cast<int>(value));
+}
+inline bool RoomJob_Parse(absl::string_view name, RoomJob* value) {
+  return ::google::protobuf::internal::ParseNamedEnum<RoomJob>(
+      RoomJob_descriptor(), name, value);
+}
 
 // ===================================================================
 
@@ -237,7 +277,7 @@ class S_RoomPacket final : public ::google::protobuf::Message
     return reinterpret_cast<const S_RoomPacket*>(
         &_S_RoomPacket_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 3;
+  static constexpr int kIndexInFileMessages = 5;
   friend void swap(S_RoomPacket& a, S_RoomPacket& b) { a.Swap(&b); }
   inline void Swap(S_RoomPacket* other) {
     if (other == this) return;
@@ -427,7 +467,7 @@ class S_RoomLeave final : public ::google::protobuf::Message
     return reinterpret_cast<const S_RoomLeave*>(
         &_S_RoomLeave_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 13;
+  static constexpr int kIndexInFileMessages = 15;
   friend void swap(S_RoomLeave& a, S_RoomLeave& b) { a.Swap(&b); }
   inline void Swap(S_RoomLeave* other) {
     if (other == this) return;
@@ -550,6 +590,208 @@ class S_RoomLeave final : public ::google::protobuf::Message
                           ::google::protobuf::Arena* arena, const Impl_& from,
                           const S_RoomLeave& from_msg);
     int status_code_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_RoomPacket_2eproto;
+};
+// -------------------------------------------------------------------
+
+class S_RoomJob final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:protobuf.S_RoomJob) */ {
+ public:
+  inline S_RoomJob() : S_RoomJob(nullptr) {}
+  ~S_RoomJob() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(S_RoomJob* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(S_RoomJob));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR S_RoomJob(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline S_RoomJob(const S_RoomJob& from) : S_RoomJob(nullptr, from) {}
+  inline S_RoomJob(S_RoomJob&& from) noexcept
+      : S_RoomJob(nullptr, std::move(from)) {}
+  inline S_RoomJob& operator=(const S_RoomJob& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline S_RoomJob& operator=(S_RoomJob&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const S_RoomJob& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const S_RoomJob* internal_default_instance() {
+    return reinterpret_cast<const S_RoomJob*>(
+        &_S_RoomJob_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 3;
+  friend void swap(S_RoomJob& a, S_RoomJob& b) { a.Swap(&b); }
+  inline void Swap(S_RoomJob* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(S_RoomJob* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  S_RoomJob* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<S_RoomJob>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const S_RoomJob& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const S_RoomJob& from) { S_RoomJob::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(S_RoomJob* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "protobuf.S_RoomJob"; }
+
+ protected:
+  explicit S_RoomJob(::google::protobuf::Arena* arena);
+  S_RoomJob(::google::protobuf::Arena* arena, const S_RoomJob& from);
+  S_RoomJob(::google::protobuf::Arena* arena, S_RoomJob&& from) noexcept
+      : S_RoomJob(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kStatusCodeFieldNumber = 1,
+    kJobFieldNumber = 2,
+  };
+  // .protobuf.StatusCode status_code = 1;
+  void clear_status_code() ;
+  ::protobuf::StatusCode status_code() const;
+  void set_status_code(::protobuf::StatusCode value);
+
+  private:
+  ::protobuf::StatusCode _internal_status_code() const;
+  void _internal_set_status_code(::protobuf::StatusCode value);
+
+  public:
+  // .protobuf.RoomJob job = 2;
+  void clear_job() ;
+  ::protobuf::RoomJob job() const;
+  void set_job(::protobuf::RoomJob value);
+
+  private:
+  ::protobuf::RoomJob _internal_job() const;
+  void _internal_set_job(::protobuf::RoomJob value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:protobuf.S_RoomJob)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      1, 2, 0,
+      0, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const S_RoomJob& from_msg);
+    int status_code_;
+    int job_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -708,6 +950,7 @@ class RoomMember final : public ::google::protobuf::Message
     kHostFieldNumber = 2,
     kReadyFieldNumber = 3,
     kPlayingFieldNumber = 4,
+    kJobFieldNumber = 5,
   };
   // string name = 1;
   void clear_name() ;
@@ -755,12 +998,22 @@ class RoomMember final : public ::google::protobuf::Message
   void _internal_set_playing(bool value);
 
   public:
+  // .protobuf.RoomJob job = 5;
+  void clear_job() ;
+  ::protobuf::RoomJob job() const;
+  void set_job(::protobuf::RoomJob value);
+
+  private:
+  ::protobuf::RoomJob _internal_job() const;
+  void _internal_set_job(::protobuf::RoomJob value);
+
+  public:
   // @@protoc_insertion_point(class_scope:protobuf.RoomMember)
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      2, 4, 0,
+      3, 5, 0,
       32, 2>
       _table_;
 
@@ -782,6 +1035,7 @@ class RoomMember final : public ::google::protobuf::Message
     bool host_;
     bool ready_;
     bool playing_;
+    int job_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -1081,7 +1335,7 @@ class C_RoomList final : public ::google::protobuf::Message
     return reinterpret_cast<const C_RoomList*>(
         &_C_RoomList_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 6;
+  static constexpr int kIndexInFileMessages = 8;
   friend void swap(C_RoomList& a, C_RoomList& b) { a.Swap(&b); }
   inline void Swap(C_RoomList* other) {
     if (other == this) return;
@@ -1270,7 +1524,7 @@ class C_RoomLeave final : public ::google::protobuf::internal::ZeroFieldsBase
     return reinterpret_cast<const C_RoomLeave*>(
         &_C_RoomLeave_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 12;
+  static constexpr int kIndexInFileMessages = 14;
   friend void swap(C_RoomLeave& a, C_RoomLeave& b) { a.Swap(&b); }
   inline void Swap(C_RoomLeave* other) {
     if (other == this) return;
@@ -1416,7 +1670,7 @@ class C_RoomJoin final : public ::google::protobuf::Message
     return reinterpret_cast<const C_RoomJoin*>(
         &_C_RoomJoin_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 10;
+  static constexpr int kIndexInFileMessages = 12;
   friend void swap(C_RoomJoin& a, C_RoomJoin& b) { a.Swap(&b); }
   inline void Swap(C_RoomJoin* other) {
     if (other == this) return;
@@ -1547,6 +1801,196 @@ class C_RoomJoin final : public ::google::protobuf::Message
 };
 // -------------------------------------------------------------------
 
+class C_RoomJob final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:protobuf.C_RoomJob) */ {
+ public:
+  inline C_RoomJob() : C_RoomJob(nullptr) {}
+  ~C_RoomJob() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(C_RoomJob* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(C_RoomJob));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR C_RoomJob(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline C_RoomJob(const C_RoomJob& from) : C_RoomJob(nullptr, from) {}
+  inline C_RoomJob(C_RoomJob&& from) noexcept
+      : C_RoomJob(nullptr, std::move(from)) {}
+  inline C_RoomJob& operator=(const C_RoomJob& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline C_RoomJob& operator=(C_RoomJob&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const C_RoomJob& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const C_RoomJob* internal_default_instance() {
+    return reinterpret_cast<const C_RoomJob*>(
+        &_C_RoomJob_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 2;
+  friend void swap(C_RoomJob& a, C_RoomJob& b) { a.Swap(&b); }
+  inline void Swap(C_RoomJob* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(C_RoomJob* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  C_RoomJob* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<C_RoomJob>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const C_RoomJob& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const C_RoomJob& from) { C_RoomJob::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(C_RoomJob* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "protobuf.C_RoomJob"; }
+
+ protected:
+  explicit C_RoomJob(::google::protobuf::Arena* arena);
+  C_RoomJob(::google::protobuf::Arena* arena, const C_RoomJob& from);
+  C_RoomJob(::google::protobuf::Arena* arena, C_RoomJob&& from) noexcept
+      : C_RoomJob(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kJobFieldNumber = 1,
+  };
+  // .protobuf.RoomJob job = 1;
+  void clear_job() ;
+  ::protobuf::RoomJob job() const;
+  void set_job(::protobuf::RoomJob value);
+
+  private:
+  ::protobuf::RoomJob _internal_job() const;
+  void _internal_set_job(::protobuf::RoomJob value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:protobuf.C_RoomJob)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 0,
+      0, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const C_RoomJob& from_msg);
+    int job_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_RoomPacket_2eproto;
+};
+// -------------------------------------------------------------------
+
 class C_RoomCreate final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:protobuf.C_RoomCreate) */ {
  public:
@@ -1606,7 +2050,7 @@ class C_RoomCreate final : public ::google::protobuf::Message
     return reinterpret_cast<const C_RoomCreate*>(
         &_C_RoomCreate_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 8;
+  static constexpr int kIndexInFileMessages = 10;
   friend void swap(C_RoomCreate& a, C_RoomCreate& b) { a.Swap(&b); }
   inline void Swap(C_RoomCreate* other) {
     if (other == this) return;
@@ -1808,7 +2252,7 @@ class S_RoomList final : public ::google::protobuf::Message
     return reinterpret_cast<const S_RoomList*>(
         &_S_RoomList_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 7;
+  static constexpr int kIndexInFileMessages = 9;
   friend void swap(S_RoomList& a, S_RoomList& b) { a.Swap(&b); }
   inline void Swap(S_RoomList* other) {
     if (other == this) return;
@@ -2053,7 +2497,7 @@ class S_RoomJoin final : public ::google::protobuf::Message
     return reinterpret_cast<const S_RoomJoin*>(
         &_S_RoomJoin_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 11;
+  static constexpr int kIndexInFileMessages = 13;
   friend void swap(S_RoomJoin& a, S_RoomJoin& b) { a.Swap(&b); }
   inline void Swap(S_RoomJoin* other) {
     if (other == this) return;
@@ -2261,7 +2705,7 @@ class S_RoomInfo final : public ::google::protobuf::Message
     return reinterpret_cast<const S_RoomInfo*>(
         &_S_RoomInfo_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 5;
+  static constexpr int kIndexInFileMessages = 7;
   friend void swap(S_RoomInfo& a, S_RoomInfo& b) { a.Swap(&b); }
   inline void Swap(S_RoomInfo* other) {
     if (other == this) return;
@@ -2519,7 +2963,7 @@ class S_RoomCreate final : public ::google::protobuf::Message
     return reinterpret_cast<const S_RoomCreate*>(
         &_S_RoomCreate_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 9;
+  static constexpr int kIndexInFileMessages = 11;
   friend void swap(S_RoomCreate& a, S_RoomCreate& b) { a.Swap(&b); }
   inline void Swap(S_RoomCreate* other) {
     if (other == this) return;
@@ -2727,7 +3171,7 @@ class C_RoomPacket final : public ::google::protobuf::Message
     return reinterpret_cast<const C_RoomPacket*>(
         &_C_RoomPacket_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 2;
+  static constexpr int kIndexInFileMessages = 4;
   friend void swap(C_RoomPacket& a, C_RoomPacket& b) { a.Swap(&b); }
   inline void Swap(C_RoomPacket* other) {
     if (other == this) return;
@@ -2941,7 +3385,7 @@ class C_RoomInfo final : public ::google::protobuf::Message
     return reinterpret_cast<const C_RoomInfo*>(
         &_C_RoomInfo_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 4;
+  static constexpr int kIndexInFileMessages = 6;
   friend void swap(C_RoomInfo& a, C_RoomInfo& b) { a.Swap(&b); }
   inline void Swap(C_RoomInfo* other) {
     if (other == this) return;
@@ -3323,6 +3767,102 @@ inline bool RoomMember::_internal_playing() const {
 inline void RoomMember::_internal_set_playing(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.playing_ = value;
+}
+
+// .protobuf.RoomJob job = 5;
+inline void RoomMember::clear_job() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.job_ = 0;
+}
+inline ::protobuf::RoomJob RoomMember::job() const {
+  // @@protoc_insertion_point(field_get:protobuf.RoomMember.job)
+  return _internal_job();
+}
+inline void RoomMember::set_job(::protobuf::RoomJob value) {
+  _internal_set_job(value);
+  // @@protoc_insertion_point(field_set:protobuf.RoomMember.job)
+}
+inline ::protobuf::RoomJob RoomMember::_internal_job() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::protobuf::RoomJob>(_impl_.job_);
+}
+inline void RoomMember::_internal_set_job(::protobuf::RoomJob value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.job_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// C_RoomJob
+
+// .protobuf.RoomJob job = 1;
+inline void C_RoomJob::clear_job() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.job_ = 0;
+}
+inline ::protobuf::RoomJob C_RoomJob::job() const {
+  // @@protoc_insertion_point(field_get:protobuf.C_RoomJob.job)
+  return _internal_job();
+}
+inline void C_RoomJob::set_job(::protobuf::RoomJob value) {
+  _internal_set_job(value);
+  // @@protoc_insertion_point(field_set:protobuf.C_RoomJob.job)
+}
+inline ::protobuf::RoomJob C_RoomJob::_internal_job() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::protobuf::RoomJob>(_impl_.job_);
+}
+inline void C_RoomJob::_internal_set_job(::protobuf::RoomJob value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.job_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// S_RoomJob
+
+// .protobuf.StatusCode status_code = 1;
+inline void S_RoomJob::clear_status_code() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.status_code_ = 0;
+}
+inline ::protobuf::StatusCode S_RoomJob::status_code() const {
+  // @@protoc_insertion_point(field_get:protobuf.S_RoomJob.status_code)
+  return _internal_status_code();
+}
+inline void S_RoomJob::set_status_code(::protobuf::StatusCode value) {
+  _internal_set_status_code(value);
+  // @@protoc_insertion_point(field_set:protobuf.S_RoomJob.status_code)
+}
+inline ::protobuf::StatusCode S_RoomJob::_internal_status_code() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::protobuf::StatusCode>(_impl_.status_code_);
+}
+inline void S_RoomJob::_internal_set_status_code(::protobuf::StatusCode value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.status_code_ = value;
+}
+
+// .protobuf.RoomJob job = 2;
+inline void S_RoomJob::clear_job() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.job_ = 0;
+}
+inline ::protobuf::RoomJob S_RoomJob::job() const {
+  // @@protoc_insertion_point(field_get:protobuf.S_RoomJob.job)
+  return _internal_job();
+}
+inline void S_RoomJob::set_job(::protobuf::RoomJob value) {
+  _internal_set_job(value);
+  // @@protoc_insertion_point(field_set:protobuf.S_RoomJob.job)
+}
+inline ::protobuf::RoomJob S_RoomJob::_internal_job() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::protobuf::RoomJob>(_impl_.job_);
+}
+inline void S_RoomJob::_internal_set_job(::protobuf::RoomJob value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.job_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -4369,6 +4909,12 @@ struct is_proto_enum<::protobuf::RoomMode> : std::true_type {};
 template <>
 inline const EnumDescriptor* GetEnumDescriptor<::protobuf::RoomMode>() {
   return ::protobuf::RoomMode_descriptor();
+}
+template <>
+struct is_proto_enum<::protobuf::RoomJob> : std::true_type {};
+template <>
+inline const EnumDescriptor* GetEnumDescriptor<::protobuf::RoomJob>() {
+  return ::protobuf::RoomJob_descriptor();
 }
 
 }  // namespace protobuf

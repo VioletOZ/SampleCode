@@ -8,6 +8,7 @@ const RAID_DATA = {
     "dash": {"dmg":0.8,"range":1.15,"arc":1.2,"rate":0.85,"poise":1},
     "charge": {"dmg":2.2,"range":1.25,"arc":9,"rate":1.5,"poise":3,"launch":true,"size":1.4,"pierce":true}
   },
+  "jobs": {"swordsman":["sword","spear"],"archer":["crossbow","longbow"],"mage":["scatter","frost"]},
   "enemies": {
     "goblin": {"hp":24,"poise":1,"speed":90,"dmg":9,"r":10,"ai":"melee","gold":[2,6]},
     "archer": {"hp":20,"poise":1,"speed":72,"dmg":8,"r":10,"ai":"ranged","fire":1.7,"bspeed":230,"keep":170,"proj":"arrow","gold":[3,7]},

@@ -77,6 +77,11 @@ protobuf::StatusCode Room::SetReady(const SessionPtr& session, bool ready)
     return IsWebMatch() ? _match.SetReady(player_id, ready) : _game.SetReady(player_id, ready);
 }
 
+protobuf::StatusCode Room::SetJob(const SessionPtr& session, protobuf::RoomJob job)
+{
+    return IsWebMatch() ? _match.SetJob(GetPlayerId(session), job) : protobuf::ERR_INVALID_STATE;
+}
+
 protobuf::StatusCode Room::StartMatch(const SessionPtr& session, const RaidData* data)
 {
     if (!IsWebMatch() || !data) return protobuf::ERR_INVALID_STATE;
@@ -85,7 +90,7 @@ protobuf::StatusCode Room::StartMatch(const SessionPtr& session, const RaidData*
     const auto now = std::chrono::steady_clock::now();
     _raid = std::make_unique<RaidGame>(*data, _mode, std::random_device{}());
     for (const auto& [member, player_id] : _members) {
-        _raid->AddPlayer(player_id, member->GetUserName(), now);
+        _raid->AddPlayer(player_id, member->GetUserName(), now, _match.GetMembers().at(player_id).job);
         member->SetState(SessionState::InGame);
     }
     return protobuf::OK;
@@ -151,6 +156,7 @@ std::string Room::SerializeInfo() const
             member->set_host(player_id == _match.GetHostId());
             member->set_ready(state.ready);
             member->set_playing(state.playing);
+            member->set_job(state.job);
         }
     }
     return PacketUtils::Serialize(protobuf::ROOM_USER_LIST, response);

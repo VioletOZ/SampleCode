@@ -16,12 +16,14 @@ public:
     RaidGame& operator=(const RaidGame&) = delete;
 
     // 시작 전에 참가자마다 한 번. 가운데(협동은 수호석 아래)에 나란히 섬
-    void AddPlayer(uint32_t player_id, std::string name, Clock::time_point now)
+    void AddPlayer(uint32_t player_id, std::string name, Clock::time_point now, protobuf::RoomJob job = protobuf::JOB_SWORDSMAN)
     {
         RaidMember member(std::move(name), now);
         member.x = (_state.map.GetWidth() / 2 + 0.5) * RAID_TILE + START_OFFSETS[_state.members.size() % START_OFFSETS.size()];
         member.y = (_state.map.GetHeight() / 2 + 0.5) * RAID_TILE + (_state.mode == protobuf::ROOM_COOP ? 70.0 : 0.0);
-        member.weapons = { &_state.data.weapons.at("crossbow"), &_state.data.weapons.at("sword") };
+        const auto& pair = _state.data.job_weapons.at(job);   // job은 WebMatch::SetJob이 검사한 값
+        member.weapons = { &_state.data.weapons.at(pair[0]), &_state.data.weapons.at(pair[1]) };
+        member.job = job;
         _state.members.emplace(player_id, std::move(member));
     }
 
@@ -169,7 +171,7 @@ private:
     static void FillPlayer(uint32_t id, const RaidMember& member, bool full, protobuf::RaidPlayer& out)
     {
         out.set_player_id(id);
-        if (full) out.set_name(member.name);
+        if (full) { out.set_name(member.name); out.set_job(member.job); }
         out.set_x(ToWire(member.x));
         out.set_y(ToWire(member.y));
         out.set_direction(member.direction);

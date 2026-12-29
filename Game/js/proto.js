@@ -21,6 +21,7 @@ window.PROTO_JSON =
             "ROOM_LEAVE": 202,
             "ROOM_LIST": 203,
             "ROOM_USER_LIST": 204,
+            "ROOM_JOB_SET": 205,
             "CHAT_MESSAGE": 300,
             "LOBBY_CHANNEL_MOVE": 400,
             "GAME_READY": 500,
@@ -386,6 +387,13 @@ window.PROTO_JSON =
             }
           }
         },
+        "RoomJob": {
+          "values": {
+            "JOB_SWORDSMAN": 0,
+            "JOB_ARCHER": 1,
+            "JOB_MAGE": 2
+          }
+        },
         "RoomMember": {
           "fields": {
             "name": {
@@ -403,6 +411,30 @@ window.PROTO_JSON =
             "playing": {
               "type": "bool",
               "id": 4
+            },
+            "job": {
+              "type": "RoomJob",
+              "id": 5
+            }
+          }
+        },
+        "C_RoomJob": {
+          "fields": {
+            "job": {
+              "type": "RoomJob",
+              "id": 1
+            }
+          }
+        },
+        "S_RoomJob": {
+          "fields": {
+            "statusCode": {
+              "type": "StatusCode",
+              "id": 1
+            },
+            "job": {
+              "type": "RoomJob",
+              "id": 2
             }
           }
         },
@@ -874,6 +906,10 @@ window.PROTO_JSON =
             "revivePercent": {
               "type": "uint32",
               "id": 12
+            },
+            "job": {
+              "type": "uint32",
+              "id": 13
             }
           }
         },

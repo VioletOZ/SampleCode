@@ -126,6 +126,18 @@ void RoomManager::HandleGameReady(SessionPtr session, const protobuf::C_GameRead
     if (room->IsWebMatch() && response.status_code() == protobuf::OK) room->Broadcast(room->SerializeInfo());
 }
 
+void RoomManager::HandleRoomJob(SessionPtr session, const protobuf::C_RoomJob& request)
+{
+    Room* room = FindCurrentRoom<protobuf::S_RoomJob>(session, protobuf::ROOM_JOB_SET);
+    if (!room) return;
+
+    protobuf::S_RoomJob response;
+    response.set_status_code(room->SetJob(session, request.job()));
+    response.set_job(request.job());
+    session->SendPacket(PacketUtils::Serialize(protobuf::ROOM_JOB_SET, response));
+    if (response.status_code() == protobuf::OK) room->Broadcast(room->SerializeInfo());
+}
+
 void RoomManager::HandleGameStart(SessionPtr session, const protobuf::C_GameStart& request)
 {
     Room* room = FindCurrentRoom<protobuf::S_GameStart>(session, protobuf::GAME_START);

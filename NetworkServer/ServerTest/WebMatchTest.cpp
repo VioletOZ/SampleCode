@@ -54,3 +54,16 @@ TEST(WebMatch, ReadyResetsAfterEveryoneFinishes)
     match.AddPlayer(3);
     EXPECT_EQ(match.Start(1), protobuf::ERR_NOT_READY);
 }
+
+TEST(WebMatch, JobChangesOnlyWhileWaiting)
+{
+    WebMatch match;
+    match.AddPlayer(1);
+    EXPECT_EQ(match.GetMembers().at(1).job, protobuf::JOB_SWORDSMAN);
+    EXPECT_EQ(match.SetJob(1, protobuf::JOB_MAGE), protobuf::OK);
+    EXPECT_EQ(match.GetMembers().at(1).job, protobuf::JOB_MAGE);
+    EXPECT_EQ(match.SetJob(1, static_cast<protobuf::RoomJob>(9)), protobuf::ERR_INVALID_ARGUMENT);
+    EXPECT_EQ(match.SetJob(2, protobuf::JOB_ARCHER), protobuf::ERR_INVALID_STATE);
+    match.Start(1);
+    EXPECT_EQ(match.SetJob(1, protobuf::JOB_ARCHER), protobuf::ERR_INVALID_STATE);
+}

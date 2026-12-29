@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <array>
 #include <filesystem>
 #include <map>
 #include <string>
@@ -57,7 +58,9 @@ struct RaidCoopData {
 };
 
 struct RaidData {
+    static constexpr const char* JOBS[3] = { "swordsman", "archer", "mage" };   // protobuf::RoomJob 순서
     RaidCombatData combat;
+    std::array<std::array<std::string, 2>, 3> job_weapons;   // 직업마다 무기 2개(교체), weapons의 이름
     RaidCoopData coop;
     double enemy_hp = 1, enemy_damage = 1, enemy_fire = 1, extra_player_spawn = 0;
     std::map<std::string, RaidEnemyData> enemies;

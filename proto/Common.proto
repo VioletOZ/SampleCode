@@ -21,6 +21,7 @@ enum PacketType {
     ROOM_LEAVE         = 202;
     ROOM_LIST          = 203;
     ROOM_USER_LIST     = 204;
+    ROOM_JOB_SET       = 205;
 
     CHAT_MESSAGE       = 300;
 

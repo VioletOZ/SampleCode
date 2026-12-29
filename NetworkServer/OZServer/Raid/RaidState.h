@@ -31,6 +31,7 @@ struct RaidMember {
     double revive = 0;             // 일으키기 진행률(0~1)
     std::array<const RaidWeaponData*, 2> weapons{};
     uint32_t weapon_slot = 0;
+    protobuf::RoomJob job = protobuf::JOB_SWORDSMAN;
     RaidAttackState attack;
     uint32_t dash_buffer = 0;      // 먼저 누른 대쉬가 남아 있는 시간(명령 수)
     uint32_t kills = 0;

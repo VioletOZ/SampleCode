@@ -1675,6 +1675,7 @@ class RaidPlayer final : public ::google::protobuf::Message
     kHpFieldNumber = 9,
     kMaxHpFieldNumber = 10,
     kRevivePercentFieldNumber = 12,
+    kJobFieldNumber = 13,
   };
   // string name = 2;
   void clear_name() ;
@@ -1802,12 +1803,22 @@ class RaidPlayer final : public ::google::protobuf::Message
   void _internal_set_revive_percent(::uint32_t value);
 
   public:
+  // uint32 job = 13;
+  void clear_job() ;
+  ::uint32_t job() const;
+  void set_job(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_job() const;
+  void _internal_set_job(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:protobuf.RaidPlayer)
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      4, 12, 0,
+      4, 13, 0,
       40, 2>
       _table_;
 
@@ -1837,6 +1848,7 @@ class RaidPlayer final : public ::google::protobuf::Message
     ::uint32_t hp_;
     ::uint32_t max_hp_;
     ::uint32_t revive_percent_;
+    ::uint32_t job_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -8189,6 +8201,28 @@ inline ::uint32_t RaidPlayer::_internal_revive_percent() const {
 inline void RaidPlayer::_internal_set_revive_percent(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.revive_percent_ = value;
+}
+
+// uint32 job = 13;
+inline void RaidPlayer::clear_job() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.job_ = 0u;
+}
+inline ::uint32_t RaidPlayer::job() const {
+  // @@protoc_insertion_point(field_get:protobuf.RaidPlayer.job)
+  return _internal_job();
+}
+inline void RaidPlayer::set_job(::uint32_t value) {
+  _internal_set_job(value);
+  // @@protoc_insertion_point(field_set:protobuf.RaidPlayer.job)
+}
+inline ::uint32_t RaidPlayer::_internal_job() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.job_;
+}
+inline void RaidPlayer::_internal_set_job(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.job_ = value;
 }
 
 // -------------------------------------------------------------------

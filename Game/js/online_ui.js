@@ -11,7 +11,6 @@ const ROOM_LIST_REFRESH = 5;   // 로비에 있는 동안 방 목록 자동 새�
 const CHAT_LINES = 6;
 const ROOM_ROW = 24;           // 방 목록 줄 높이(10줄)
 const CARD_GAP = 14, CARD_H = 190;   // 대기방 참가자 칸
-const PORTRAIT_ICONS = ['helm', 'plate', 'sword'];   // 임시 프로필 그림(자리 순서)
 const CHAT_BOX = { x: 40, y: 338, w: UI_W - 80, h: 84 };   // 입력칸(아래 24px)까지 바깥 판(y 464) 안
 const GAME_CHAT = { x: 8, y: 236, w: 268, h: CHAT_LINES * 13 + 8, fade: 8 };   // 게임 중 채팅(왼쪽 가운데), 8초 지난 줄은 흐리게
 // 입력칸 용도별: 놓을 자리(캔버스 좌표), 글자 수, 안내 문구, Enter 동작(true면 칸을 비움)
@@ -240,18 +239,24 @@ function drawWaitingRoom() {
   if (me.host) { if (button(bx - 144, by, 130, 30, '시작하기', { color: '#2e6a64', enabled: allReady && !busy })) { Net.notice = ''; Net.startGame(); } }
   else if (button(bx - 144, by, 130, 30, me.ready ? '준비 취소' : '준비하기', { color: me.ready ? '#7a2a3a' : '#2e6a64', enabled: !busy })) { Net.notice = ''; Net.setReady(!me.ready); }
 }
-// 참가자 한 칸: 프로필 그림(임시로 장비 아이콘), 이름, 상태. u가 없으면 빈 자리
+// 참가자 한 칸: 직업 그림, 이름·직업, 상태. u가 없으면 빈 자리
 function drawMemberCard(u, i, x, y, w) {
   const cx = x + w / 2, me = u && u.name === Net.user.name;
   panel(x, y, w, CARD_H, u ? '#2a1f1a' : '#17110f');
   if (!u) { txt(ctx, '빈 자리', cx, y + CARD_H / 2 - 8, { size: 12, align: 'center', color: '#6a5c50' }); return; }
   const [state, color] = u.playing ? ['게임 중', '#ffb86c'] : u.host ? ['방장', '#f0d890'] : u.ready ? ['준비 완료', '#38d0c0'] : ['대기', '#95877a'];
-  const s = 88, px = Math.round(cx - s / 2), py = y + 16, icon = itemIcon({ key: PORTRAIT_ICONS[i % PORTRAIT_ICONS.length] }, 6), [iw, ih] = artSize(icon);
+  const job = jobKey(u.job), c = CLASS_DATA[job], s = 88, px = Math.round(cx - s / 2), py = y + 16, spr = getChar(c.spr, 4);
   ctx.fillStyle = me ? '#7cf09a' : '#7a5c34'; ctx.fillRect(px - 2, py - 2, s + 4, s + 4);
   ctx.fillStyle = '#120d0b'; ctx.fillRect(px, py, s, s);
-  drawArt(icon, Math.round(cx - iw / 2), Math.round(py + (s - ih) / 2));
-  txt(ctx, u.name, cx, y + 116, { size: 12, align: 'center', color: me ? '#7cf09a' : '#ffffff' });
-  if (me) txt(ctx, '나', cx, y + 134, { size: 10, align: 'center', color: '#7cf09a' });
+  drawArt(spr.down[me ? Math.floor(UI.t * 4) % 4 : 0], Math.round(cx - spr.w / 2), Math.round(py + (s - spr.h) / 2));
+  txt(ctx, u.name, cx, y + 112, { size: 12, align: 'center', color: me ? '#7cf09a' : '#ffffff' });
+  txt(ctx, me ? T('나 · {0}', T(c.name)) : c.name, cx, y + 130, { size: 10, align: 'center', color: me ? '#7cf09a' : '#d8ccb8' });
+  // 내 칸: 직업 바꾸기(판이 진행 중이 아닐 때. 서버가 방 전원에게 알림)
+  if (me && !u.playing) {
+    const n = JOB_KEYS.length, k = JOB_KEYS.indexOf(job), pickJob = d => { Net.notice = ''; Net.setJob(JOB_KEYS[(k + d + n) % n]); };
+    if (button(px - 28, py + 30, 22, 28, '◀', { size: 11 })) pickJob(-1);
+    if (button(px + s + 6, py + 30, 22, 28, '▶', { size: 11 })) pickJob(1);
+  }
   ctx.fillStyle = '#17110f'; ctx.fillRect(x + 12, y + CARD_H - 34, w - 24, 22);
   txt(ctx, state, cx, y + CARD_H - 30, { size: 12, align: 'center', color });
 }

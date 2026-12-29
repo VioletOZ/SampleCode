@@ -22,9 +22,12 @@ const NET_INBOUND = {
   USER_INFO_UPDATE: 'S_UserInfoUpdate', USER_AVATAR_SET: 'S_AvatarSet', ACCOUNT_LINK: 'S_AccountLink',
   RECORD_SUBMIT: 'S_RecordSubmit', RECORD_RANKING: 'S_RecordRanking',
   ROOM_LIST: 'S_RoomList', ROOM_CREATE: 'S_RoomCreate', ROOM_JOIN: 'S_RoomJoin', ROOM_LEAVE: 'S_RoomLeave', ROOM_USER_LIST: 'S_RoomInfo',
-  GAME_READY: 'S_GameReady', GAME_START: 'S_GameStart', GAME_FINISH: 'S_GameFinish', GAME_INPUT: 'S_GameInput', GAME_WORLD: 'S_GameWorld',
+  ROOM_JOB_SET: 'S_RoomJob', GAME_READY: 'S_GameReady', GAME_START: 'S_GameStart', GAME_FINISH: 'S_GameFinish', GAME_INPUT: 'S_GameInput', GAME_WORLD: 'S_GameWorld',
   CHAT_MESSAGE: 'C_ChatPacket',   // 채팅 브로드캐스트·입퇴장 알림. 오류 응답(S_ChatPacket)도 같은 필드 1(status_code)이라 이것으로 읽음
 };
+// 직업: 방 참가자(S_RoomInfo)는 enum 이름, 판(RaidPlayer.job)은 숫자 → data/classes.js 키
+const JOB_WIRE = ['JOB_SWORDSMAN', 'JOB_ARCHER', 'JOB_MAGE'];
+const jobKey = v => JOB_KEYS[typeof v === 'string' ? JOB_WIRE.indexOf(v) : v] || 'swordsman';
 const ROOM_CAPACITY = 3;       // 서버 Room/GameRules.h WEB_ROOM_CAPACITY와 같게
 const CHAT_KEEP = 30;          // 보관하는 채팅 줄 수
 const CHAT_MAX_BYTES = 150;    // 서버 채팅 상한(한글 50자)
@@ -228,6 +231,7 @@ const Net = {
   requestMembers() { if (this.room) this.send('ROOM_USER_LIST', 'C_RoomInfo', { roomInfo: { roomId: this.room.id } }); },
   me() { return this.members.find(u => u.name === this.user.name); },
   setReady(ready) { this.send('GAME_READY', 'C_GameReady', { ready }); },
+  setJob(job) { this.send('ROOM_JOB_SET', 'C_RoomJob', { job: JOB_WIRE[JOB_KEYS.indexOf(job)] }); },
   startGame() { this.send('GAME_START', 'C_GameStart', {}); },
   finishGame() { this.playing = false; if (!Raid.over) this.send('GAME_FINISH', 'C_GameFinish', {}); },   // 전원이 쓰러져 끝났으면 서버가 이미 대기로 되돌림
   // 보냈으면 true. 빈 글·상한 초과는 보내지 않음

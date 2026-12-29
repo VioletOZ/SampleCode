@@ -89,10 +89,11 @@ const Raid = {
     const coop = Net.room.mode === 'ROOM_COOP';
     MAP_W = m.map.width; MAP_H = m.map.height;
     const map = { T: new Uint8Array(m.map.cells), rooms: [], spawn: { x: 0, y: 0, w: 0, h: 0 }, boss: { x: 0, y: 0, w: 0, h: 0 } };
-    PLAYER = newPlayer(); PLAYER.bag.fill(null); PLAYER.gold = 0; PLAYER.aug = {};
+    const job = jobKey((Net.me() || {}).job);   // 서버도 방에서 고른 직업으로 무기를 정함
+    PLAYER = newPlayer(job); PLAYER.bag.fill(null); PLAYER.gold = 0; PLAYER.aug = {};
     G = baseG('raid', { name: coop ? '협동 모드' : '생존 모드', hpMul: 1, enemies: [], cap: 0, rescuePal: null }, map, coop ? THEMES.dungeon : THEMES.forest);
     G.raid = true;
-    this.weapons = [createItem('crossbow'), createItem('sword')];   // 서버 RaidGame::AddPlayer와 같게
+    this.weapons = RAID_DATA.jobs[job].map(k => createItem(k));   // 서버 RaidGame::AddPlayer와 같게(raid.js jobs)
     this.enemies = new Map(); this.later = []; this.clock = { offset: null }; this.worldT = m.tick * RAID_TICK; this.over = false; this.coop = null;
     this.sim = { r: PLAYER.r }; this.load(m.self);
     this.prev = { x: this.sim.x, y: this.sim.y }; this.err = { x: 0, y: 0 };
@@ -220,7 +221,8 @@ const Raid = {
   addSample(p) {
     let o = this.others.get(p.playerId);
     if (!o) {
-      o = { id: p.playerId, name: p.name, r: 9, x: 0, y: 0, anim: 0, swing: 0, flash: 0, aim: 0, aimT: 0, samples: [], offset: null, equip: { weapon: createItem('crossbow') } };
+      const job = jobKey(p.job);
+      o = { id: p.playerId, name: p.name, job, r: 9, x: 0, y: 0, anim: 0, swing: 0, flash: 0, aim: 0, aimT: 0, samples: [], offset: null, equip: { weapon: createItem(RAID_DATA.jobs[job][0]) } };
       this.others.set(p.playerId, o);
     }
     this.addTo(o.samples, { t: p.seq * RAID_STEP, x: p.x / RAID_SCALE, y: p.y / RAID_SCALE, dir: p.direction, moving: p.moving, dashing: p.dashing });
@@ -337,7 +339,7 @@ const Raid = {
 
 // 그 자리에 누운 모습. 일으키는 중이면 머리 위에 진행 막대
 function drawFallen(o) {
-  const spr = getChar('player');
+  const spr = getChar(jobOf(o).spr);
   shadow(o.x, o.y, o.r * 1.6);
   drawCharSprite(spr, o.x - spr.h / 2, o.y - 6, { face: 0, pose: { bob: 0, rot: Math.PI / 2, sx: 1, sy: 1 } });
   if (o.revive > 0) hudBar(Math.round(o.x - 20), Math.round(o.y - 34), 40, 5, o.revive / 100, '#62dc62');
@@ -347,7 +349,7 @@ function drawRaidPlayer(o) {
   else {
     shadow(o.x, o.y, o.r);
     if (o.up) drawHandWeapon(o);
-    drawCharSprite(getChar('player'), o.x, o.y, { moving: o.moving, anim: o.anim, flip: o.flip, face: o.face, white: o.flash > 0 });
+    drawCharSprite(getChar(jobOf(o).spr), o.x, o.y, { moving: o.moving, anim: o.anim, flip: o.flip, face: o.face, white: o.flash > 0 });
     if (!o.up) drawHandWeapon(o);
   }
   txt(ctx, o.name, o.x, o.y - 62, { size: 10, align: 'center', color: o.down ? '#ff8080' : '#a8e8ff' });

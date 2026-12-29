@@ -26,6 +26,7 @@ public:
     RoomGame& GetGame() { return _game; }
     // 준비/취소: 코인 방은 RoomGame, 웹게임 방은 WebMatch가 판정
     protobuf::StatusCode SetReady(const SessionPtr& session, bool ready);
+    protobuf::StatusCode SetJob(const SessionPtr& session, protobuf::RoomJob job);   // 웹게임 방만
     // 웹게임 방 시작/끝. 성공하면 세션 상태(InGame/InRoom)를 맞춤
     protobuf::StatusCode StartMatch(const SessionPtr& session, const RaidData* data);   // data가 없으면(수치 파일을 읽지 않은 서버) 시작할 수 없음
     protobuf::StatusCode FinishMatch(const SessionPtr& session);

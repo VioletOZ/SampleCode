@@ -24,12 +24,30 @@ message RoomInfo {
 	RoomMode mode = 4;
 }
 
+// 웹게임 방의 직업(시작 무기·외형). 웹게임 Game/data/classes.js 키와 같은 순서
+enum RoomJob {
+	JOB_SWORDSMAN = 0;
+	JOB_ARCHER = 1;
+	JOB_MAGE = 2;
+}
+
 // 웹게임 방의 참가자(들어온 순)
 message RoomMember {
 	string name = 1;
 	bool host = 2;
 	bool ready = 3;
 	bool playing = 4;
+	RoomJob job = 5;
+}
+
+// 웹게임 방 직업 고르기(ROOM_JOB_SET): 대기 중에만. 성공하면 방 전원에게 S_RoomInfo
+message C_RoomJob {
+	RoomJob job = 1;
+}
+
+message S_RoomJob {
+	StatusCode status_code = 1;
+	RoomJob job = 2;
 }
 
 message C_RoomPacket {	

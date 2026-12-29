@@ -32,6 +32,7 @@ public:
     void HandleUserList(SessionPtr session, const protobuf::C_RoomInfo& request);
     // 방 게임: 준비/취소(방 안), 이동(진행 중). 세션의 방을 찾아 그 방의 RoomGame이 판정
     void HandleGameReady(SessionPtr session, const protobuf::C_GameReady& request);
+    void HandleRoomJob(SessionPtr session, const protobuf::C_RoomJob& request);
     void HandleGameMove(SessionPtr session, const protobuf::C_GameMove& request);
     // 웹게임 방: 방장의 시작(성공하면 방 전원에게 알림) / 끝내고 대기방으로
     void HandleGameStart(SessionPtr session, const protobuf::C_GameStart& request);
