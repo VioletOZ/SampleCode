@@ -75,7 +75,7 @@ function handPose(p, swing = p.swing) {
 }
 // 원거리: 1타 겨눔, 2타 반대로 젖힘, 3타 지팡이는 한 바퀴 돌리고 활·석궁은 크게 들어 올림
 function castPose(p, u) {
-  const bolt = ['bolt', 'knife'].includes(weaponOf(p).proj), side = Math.cos(p.aim) < 0 ? -1 : 1, power = powerOf(p.swingKind), back = 1 - u;
+  const bolt = ['bolt', 'knife', ...GUN_PROJ].includes(weaponOf(p).proj), side = Math.cos(p.aim) < 0 ? -1 : 1, power = powerOf(p.swingKind), back = 1 - u;
   if (power >= 3) return { rot: p.aim + side * (bolt ? -0.5 * back : -Math.PI * 2 * back * back), out: 2 };
   return { rot: p.aim + side * (power === 2 ? 0.45 : -0.3) * back * (bolt ? 0.5 : 1), out: 0 };
 }
@@ -145,10 +145,9 @@ function drawBlade(it, glow) {
 function drawLauncher(it, w, glow, shot) {
   const rect = (c, x, y, ww, hh) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
   if (glow) { ctx.globalAlpha = 0.3; pcirc(13, 0, 9, glow); ctx.globalAlpha = 1; }
-  if (it.key === 'longbow') {
-    ctx.lineWidth = 4; ctx.strokeStyle = PAL.K; ctx.beginPath(); ctx.arc(-2, 0, 15, -1.15, 1.15); ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = glow || '#a8743c'; ctx.beginPath(); ctx.arc(-2, 0, 15, -1.15, 1.15); ctx.stroke();
-    ctx.lineWidth = 1; ctx.strokeStyle = '#e8ecf2'; ctx.beginPath(); ctx.moveTo(4, -14); ctx.lineTo(1 + Math.sin(shot * 14) * shot * 3, 0); ctx.lineTo(4, 14); ctx.stroke();
+  if (GUN_ART[it.key]) {   // 총: 쏘면 뒤로 살짝 밀림
+    ctx.translate(-shot * 3, 0);
+    for (const [c, x, y, ww, hh] of GUN_ART[it.key]) rect(c === 'G' ? glow || '#8a93a4' : c, x, y, ww, hh);
   } else if (w.proj === 'knife') {
     for (const y of [-4, 0, 4]) { rect(PAL.K, 2, y - 2, 12, 4); rect(glow || '#dfe5ee', 5, y - 1, 8, 2); rect(PAL.N, 3, y - 1, 2, 2); }
   } else if (w.proj === 'bolt') {
@@ -220,8 +219,17 @@ function drawPlayerShot(b) {
   SHOT_DRAW[b.proj](b);
   ctx.restore();
 }
+// 슈터 총 그림(손잡이가 0,0 · 총구가 +x). 'G' 칸은 장비 빛깔(없으면 쇠색)
+const GUN_ART = {
+  crossbow: [[PAL.K, -2, -4, 17, 7], ['#4a5060', -1, -3, 15, 3], ['G', 0, -3, 12, 1], [PAL.K, 0, 1, 6, 8], ['#5a3a26', 1, 2, 4, 6], ['#c8ccd4', 13, -3, 2, 2]],   // 권총
+  repeater: [[PAL.K, -6, -4, 27, 7], ['#3c4250', -5, -3, 25, 3], ['G', -2, -3, 18, 1], [PAL.K, 7, 1, 5, 10], ['#6a7080', 8, 2, 3, 8], [PAL.K, -1, 1, 5, 7], ['#2a2e38', 0, 2, 3, 5], ['#c8ccd4', 19, -3, 2, 2]],   // 기관단총
+  longbow: [[PAL.K, -8, -3, 39, 6], ['#3a3226', -7, -2, 12, 4], ['#4a5060', 5, -2, 25, 2], ['G', 5, -2, 25, 1], [PAL.K, 2, -8, 12, 5], ['#2a2e38', 3, -7, 10, 3], ['#9fd8ff', 12, -7, 1, 2], [PAL.K, 0, 1, 5, 7], ['#5a3a26', 1, 2, 3, 5]],   // 저격총
+  knives: [[PAL.K, -8, -5, 32, 9], ['#6a4228', -7, -4, 11, 7], ['#4a5060', 4, -4, 19, 3], ['#4a5060', 4, 0, 19, 3], ['G', 4, -4, 19, 1], [PAL.K, 0, 2, 5, 7], ['#5a3a26', 1, 3, 3, 5]],   // 산탄총
+};
 const shotRects = (b, ...rects) => { ctx.rotate(b.ang); for (const [c, x, y, w, h] of rects) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); } };
 const SHOT_DRAW = {
+  bullet: b => shotRects(b, [PAL.K, -5, -2, 10, 4], ['#ffe08a', -4, -1, 8, 2], ['#ffffff', 2, -1, 2, 2]),
+  pellet: () => { pcirc(0, 0, 3, PAL.K); pcirc(0, 0, 2, '#ffd070'); },
   bolt: b => shotRects(b, [PAL.K, -8, -2, 16, 4], ['#e8d8b0', -7, -1, 11, 2], ['#ffffff', 4, -1, 3, 2]),
   knife: b => shotRects(b, [PAL.K, -6, -3, 14, 6], [PAL.N, -5, -1, 4, 2], ['#dfe5ee', -1, -2, 7, 3], ['#ffffff', 5, -1, 2, 2]),
   spark: b => shotRects(b, ['#38d0c0', -12, -3, 22, 6], ['#ffffff', -10, -1, 20, 2]),

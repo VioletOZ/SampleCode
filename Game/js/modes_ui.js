@@ -23,7 +23,7 @@ function startWithJob(mode, job) {
 
 // ---------------- 직업 선택(혼자 하는 생존·협동) ----------------
 const JOB_SAVE = 'pixelraiders_job';
-const JOB_LINES = { swordsman: ['근접 무기(검·대검·단검·창·도끼)', '스킬 7개 + 필살기 천검 강림'], archer: ['활 계열(석궁·연발 석궁·장궁·투척 단검)', '스킬 7개 + 필살기 천궁 난사'], mage: ['지팡이 계열(마법봉·화염·오브·번개·얼음)', '스킬 7개 + 필살기 메테오 스톰'] };
+const JOB_LINES = { swordsman: ['근접 무기(검·대검·단검·창·도끼)', '스킬 7개 + 필살기 천검 강림'], archer: ['총 계열(권총·기관단총·저격총·산탄총)', '스킬 7개 + 필살기 미니건 난사'], mage: ['지팡이 계열(마법봉·화염·오브·번개·얼음)', '스킬 7개 + 필살기 메테오 스톰'] };
 function savedJob() { try { const j = localStorage.getItem(JOB_SAVE); return CLASS_DATA[j] ? j : 'swordsman'; } catch (e) { return 'swordsman'; } }
 function updateJobSel() {
   const js = Title.jobSel, n = JOB_KEYS.length;

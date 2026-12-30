@@ -8,7 +8,7 @@ let STATE = 'title';
 let SNAPSHOT = null;   // 스테이지 시작 시점 (재도전용)
 const GHOST_LIFE = 0.25;
 const MUZZLE_LIFE = 0.06;   // 총구 섬광
-const PROJ_COLOR = { bolt: '#f0d890', knife: '#dfe5ee', ice: '#a8e8ff', magic: '#7cc4ff', flame: '#f58a28', orb: '#c86cff', spark: '#ffffff' };
+const PROJ_COLOR = { bullet: '#ffe08a', pellet: '#ffd070', bolt: '#f0d890', knife: '#dfe5ee', ice: '#a8e8ff', magic: '#7cc4ff', flame: '#f58a28', orb: '#c86cff', spark: '#ffffff' };
 const DUST = ['#c8b898', '#9a8a70'];   // 대쉬 잔상이 흐려지는 시간
 const FIST = { melee: true, dmg: 7, rate: 0.38, range: 54, arc: 1.6, combo: RAID_DATA.weapons.sword.combo };
 
@@ -543,15 +543,16 @@ function damagePlayer(dmg) {
 }
 
 // ---------------- 탄 / 폭발 ----------------
-function explosionFx(x, y, rad) {
-  G.booms.push({ x, y, r: rad, t: 0 });
+// boom: 스킬 폭발 그림(SPELL_FX 이름, 없으면 기본 원), other: 다른 참가자 폭발(설정·작게)
+function explosionFx(x, y, rad, boom, other = false) {
+  if (boom) playSpell(boom, x, y, rad * 2.6, { other }); else G.booms.push({ x, y, r: rad, t: 0 });
   burst(x, y, 26, ['#f0d890', '#f58a28', '#e8403c', '#ffffff'], rad * 3, 0.5, 4, 0);
   burst(x, y, 12, ['#4a4050', '#2a2234', '#6c7484'], rad * 1.5, 0.9, 5, -40);
   G.shake = Math.max(G.shake, 9);
   SFX.play('explode');
 }
 function explode(x, y, rad, dmg, hurtsPlayer, hit) {
-  explosionFx(x, y, rad);
+  explosionFx(x, y, rad, hit && hit.boom, !!hit && !hit.own);
   for (const e of G.enemies) {
     if (e.dead) continue;
     const d = Math.hypot(e.x - x, e.y - y);

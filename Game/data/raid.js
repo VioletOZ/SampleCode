@@ -99,19 +99,19 @@ const RAID_DATA = {
       {"dmg":0.6,"range":1,"arc":1,"rate":0.75,"poise":1,"move":"slash"},
       {"dmg":0.8,"range":1.05,"arc":1,"rate":0.8,"poise":1,"move":"up"},
       {"dmg":1.15,"range":1.15,"arc":1.2,"rate":1,"poise":2,"move":"slam","launch":true}]},
-    "crossbow": {"dmg":13.2,"rate":0.28,"speed":520,"spread":0.03,"count":1,"life":0.8,"proj":"bolt","combo":[
+    "crossbow": {"dmg":13.2,"rate":0.28,"speed":520,"spread":0.03,"count":1,"life":0.8,"proj":"bullet","combo":[
       {"dmg":0.8,"rate":0.9,"poise":1,"size":0.9},
       {"dmg":1,"rate":0.9,"poise":1,"size":1},
       {"dmg":1.3,"rate":1.3,"poise":2,"size":1.5,"pierce":true}]},
-    "longbow": {"poise":1.5,"dmg":34,"rate":0.6,"speed":760,"spread":0.01,"count":1,"life":0.9,"proj":"bolt","combo":[
+    "longbow": {"poise":1.5,"dmg":34,"rate":0.6,"speed":760,"spread":0.01,"count":1,"life":0.9,"proj":"bullet","combo":[
       {"dmg":0.8,"rate":0.9,"poise":1,"size":1.2},
       {"dmg":1,"rate":0.9,"poise":1,"size":1.4,"pierce":true},
       {"dmg":1.3,"rate":1.3,"poise":2,"size":2,"pierce":true}]},
-    "knives": {"poise":0.5,"dmg":6.5,"rate":0.34,"speed":540,"spread":0.35,"count":3,"life":0.5,"proj":"knife","combo":[
+    "knives": {"poise":0.5,"dmg":6.5,"rate":0.34,"speed":540,"spread":0.35,"count":3,"life":0.5,"proj":"pellet","combo":[
       {"dmg":0.8,"rate":0.9,"poise":1,"size":0.9},
       {"dmg":0.8,"rate":0.9,"poise":1,"size":1},
       {"dmg":0.95,"rate":1.3,"poise":2,"size":1.3,"count":2}]},
-    "repeater": {"rapid":true,"stageShots":6,"poise":0.4,"dmg":7.2,"rate":0.1,"speed":560,"spread":0.13,"count":1,"life":0.7,"proj":"bolt","combo":[
+    "repeater": {"rapid":true,"stageShots":6,"poise":0.4,"dmg":7.2,"rate":0.1,"speed":560,"spread":0.13,"count":1,"life":0.7,"proj":"bullet","combo":[
       {"dmg":0.8,"rate":1,"poise":1,"size":0.8},
       {"dmg":0.95,"rate":1,"poise":1,"size":1},
       {"dmg":1.1,"rate":1,"poise":2,"size":1.3}]},

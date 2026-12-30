@@ -193,6 +193,7 @@ const SFX = {
     this.last[name] = now;
     switch (name) {
       case 'shoot': this.tone('square', 880, 320, 0.07, 0.05); break;
+      case 'gun': this.noiseHit(0.09, 0.07, 1800); this.tone('square', 220, 70, 0.06, 0.05); break;   // 총: 짧은 폭음 + 낮은 울림
       case 'magic': this.tone('triangle', 1200, 500, 0.12, 0.07); break;
       case 'flame': this.noiseHit(0.08, 0.05, 2400); break;
       case 'spark': this.tone('sawtooth', 1800, 600, 0.09, 0.04); this.noiseHit(0.05, 0.04, 5000); break;

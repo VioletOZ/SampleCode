@@ -143,8 +143,8 @@ const EQUIP_SLOTS = ['weapon', 'helmet', 'armor', 'gloves', 'boots', 'relic'];
 //  s: 장비 스탯 (def 방어, hp 최대체력, spd 이동속도, dash 대쉬쿨감소(초), dmg 공격력%, rate 공격속도%)
 const ITEM_BASES = {
   sword:     { slot: 'weapon', name: '기사의 검', price: 90, tier: 0, w: RAID_DATA.weapons.sword },
-  crossbow:  { slot: 'weapon', name: '석궁', price: 80, tier: 0, w: RAID_DATA.weapons.crossbow },
-  repeater:  { slot: 'weapon', name: '연발 석궁', price: 170, tier: 0, w: RAID_DATA.weapons.repeater },
+  crossbow:  { slot: 'weapon', name: '권총', price: 80, tier: 0, w: RAID_DATA.weapons.crossbow },
+  repeater:  { slot: 'weapon', name: '기관단총', price: 170, tier: 0, w: RAID_DATA.weapons.repeater },
   scatter:   { slot: 'weapon', name: '산탄 마법봉', price: 180, tier: 0, w: RAID_DATA.weapons.scatter },
   flame:     { slot: 'weapon', name: '화염 지팡이', price: 230, tier: 1, w: RAID_DATA.weapons.flame },
   bomb:      { slot: 'weapon', name: '폭발 오브', price: 260, tier: 1, w: RAID_DATA.weapons.bomb },
@@ -153,8 +153,8 @@ const ITEM_BASES = {
   dagger:    { slot: 'weapon', name: '암살 단검', price: 110, tier: 0, w: RAID_DATA.weapons.dagger },
   spear:     { slot: 'weapon', name: '수호자의 창', price: 150, tier: 0, w: RAID_DATA.weapons.spear },
   axe:       { slot: 'weapon', name: '전투 도끼', price: 250, tier: 1, w: RAID_DATA.weapons.axe },
-  knives:    { slot: 'weapon', name: '투척 단검', price: 140, tier: 0, w: RAID_DATA.weapons.knives },
-  longbow:   { slot: 'weapon', name: '장궁', price: 220, tier: 1, w: RAID_DATA.weapons.longbow },
+  knives:    { slot: 'weapon', name: '산탄총', price: 140, tier: 0, w: RAID_DATA.weapons.knives },
+  longbow:   { slot: 'weapon', name: '저격총', price: 220, tier: 1, w: RAID_DATA.weapons.longbow },
   frost:     { slot: 'weapon', name: '얼음 지팡이', price: 260, tier: 1, w: RAID_DATA.weapons.frost },
 
   leather:   { slot: 'armor', name: '가죽 갑옷', price: 70, tier: 0, s: { def: 3 } },
@@ -256,8 +256,8 @@ const DIFF = { ...RAID_DATA.tuning, capDelta: -2 };
 // ---------------- 설명 / 도감 ----------------
 const ITEM_DESC = {
   sword: '기사단의 기본 검. 부채꼴로 베어내며 적 탄환까지 튕겨낸다.',
-  crossbow: '튼튼한 나무 석궁. 정확하고 다루기 쉽다.',
-  repeater: '볼트를 빠르게 연사하는 석궁. 대신 탄이 조금 퍼진다.',
+  crossbow: '손에 익은 권총. 정확하고 다루기 쉽다.',
+  repeater: '탄을 빠르게 연사하는 기관단총. 대신 탄이 조금 퍼진다.',
   scatter: '마력 구슬을 부채꼴로 흩뿌리는 마법봉. 근거리에서 강력하다.',
   flame: '짧은 거리에 화염을 뿜어 적을 관통한다.',
   bomb: '맞으면 폭발하는 마력 구슬을 던진다. 범위 피해.',
@@ -266,8 +266,8 @@ const ITEM_DESC = {
   dagger: '아주 빠르게 두 번 찌르고 크게 돌려 벤다. 사거리가 짧다.',
   spear: '길고 곧게 찌르는 창. 멀리 있는 적을 줄지어 꿰뚫는다.',
   axe: '느리지만 무거운 도끼. 적이 쉽게 경직된다.',
-  knives: '단검 여러 개를 부채꼴로 던진다. 세 번째에는 더 많이 던진다.',
-  longbow: '멀리 나가는 강한 화살. 두 번째 화살부터 적을 꿰뚫는다.',
+  knives: '산탄을 부채꼴로 흩뿌린다. 세 번째에는 더 많이 쏜다.',
+  longbow: '멀리 나가는 강한 탄. 두 번째 탄부터 적을 꿰뚫는다.',
   frost: '얼음 조각을 쏜다. 맞은 적은 잠시 느려진다.',
   robe: '마력이 깃든 로브. 공격 속도가 오른다.',
   dragon: '붉은 용의 비늘로 만든 갑옷. 가장 튼튼하다.',

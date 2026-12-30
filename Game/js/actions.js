@@ -112,10 +112,11 @@ function skillShoot(p, ev) {
   const w = weaponOf(p), { dmg, hit } = skillHit(p, ev), n = ev.count || 1, spread = ev.spread || 0;
   const sw = { speed: ev.speed || w.speed || 560, life: ev.life || w.life || 0.8, proj: ev.proj || w.proj || 'bolt', explode: ev.explode || 0,
     pierce: !!ev.pierce, combo: [{ size: ev.size || 1, pierce: !!ev.pierce }] };
-  hit.kind = 1;
+  hit.kind = 1; hit.boom = ev.boom; hit.impact = ev.impact;
+  gunFlash(p, ev.flash);
   for (let i = 0; i < n; i++) spawnBullet(p.x, p.y - 6, p.aim + (n > 1 ? spread * (i / (n - 1) - 0.5) : rand(-0.04, 0.04)), sw, dmg, { ...hit });
   p.recoil = 0.12;
-  SFX.play(sw.proj === 'flame' || sw.proj === 'magic' || sw.proj === 'ice' ? 'magic' : 'shoot');
+  SFX.play(sw.proj === 'flame' || sw.proj === 'magic' || sw.proj === 'ice' ? 'magic' : GUN_PROJ.includes(sw.proj) ? 'gun' : 'shoot');
 }
 function runEvent(p, st, ev) {
   const ang = p.aim, cx = Math.cos(ang), cy = Math.sin(ang), ahead = ev.ahead || 0;
@@ -151,11 +152,14 @@ function runEvent(p, st, ev) {
     case 'pull': st.pull = { until: st.t + ev.dur, radius: ev.radius, ahead, power: ev.power }; break;
     case 'guard': st.guard = { until: st.t + ev.dur, counter: ev.counter }; ringFx(p.x, p.y - 8, 26, '255,228,150'); break;
     case 'fx':
+      if (ev.pop) playFx(ev.pop, p.x + cx * ahead, p.y + cy * ahead + 4, cx < 0, p !== PLAYER);
       if (ev.shake) G.shake = Math.max(G.shake, ev.shake);
       if (ev.freeze) feel().freeze = Math.max(feel().freeze, ev.freeze);
       if (ev.ring) ringFx(p.x + cx * ahead, p.y + cy * ahead, ev.ring, '200,230,255');
       break;
   }
+  // vfx = 그 자리(ahead)에 이펙트 시트. vfxRot면 바라보는 쪽으로 돌림(손 높이), vfxDur 동안 반복
+  if (ev.vfx) playSpell(ev.vfx, p.x + cx * ahead, p.y + cy * ahead - (ev.vfxRot ? 14 : 0), ev.vfxSize || 120, { rot: ev.vfxRot ? ang : 0, dur: ev.vfxDur, other: p !== PLAYER });
 }
 // 무기 자세 + 베기 그림 + 소리(판정 없음)
 function skillSwing(p, ev) {
@@ -192,7 +196,12 @@ function chainBolt(p, ev) {
     damageEnemy(best, dmg * k, best.x - from.x, best.y - from.y, { ...hit });
     from = best;
   }
-  if (pts.length > 1) boltFx(pts);
+  if (pts.length < 2) return;
+  if (!ev.bolt) { boltFx(pts); return; }
+  for (let i = 1; i < pts.length; i++) {   // 마디마다 번개 시트를 그 길이로 늘림
+    const a = pts[i - 1], b = pts[i], len = Math.hypot(b.x - a.x, b.y - a.y);
+    playSpell(ev.bolt, (a.x + b.x) / 2, (a.y + b.y) / 2 - 12, Math.max(40, len), { rot: Math.atan2(b.y - a.y, b.x - a.x), sy: 0.45, other: p !== PLAYER });
+  }
 }
 // 하늘에서 떨어져 꽂힘(look: sword·arrow·bolt·meteor). 자리: center 없이 ahead면 앞쪽 한 곳,
 // self/ahead = 그 둘레의 가까운 적부터(남으면 둘레 아무 곳), screen = 지금 화면 전체(적이 있으면 적부터)
@@ -209,7 +218,8 @@ function skyfall(p, ev) {
     if (single) { x = p.x + Math.cos(p.aim) * ev.ahead; y = p.y + Math.sin(p.aim) * ev.ahead; }
     else if (i < foes.length) { x = foes[i].x; y = foes[i].y; }
     else { const a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()); x = cx + Math.cos(a) * r * rx; y = cy + Math.sin(a) * r * ry; }
-    (G.skySwords ||= []).push({ x, y, wait: i * ev.every, fall: ev.fall, t: ev.fall, stuck: look.stuck, range: ev.range, dmg, hit, big: !!ev.big, look });
+    (G.skySwords ||= []).push({ x, y, wait: i * ev.every, fall: ev.fall, t: ev.fall, stuck: look.stuck, range: ev.range, dmg, hit, big: !!ev.big, look,
+      sky: SPELL_FX[ev.sky] ? ev.sky : null, skySize: ev.skySize || ev.range * 2.6, land: ev.land, other: p !== PLAYER });
   }
 }
 const SKY_HEIGHT = 260;
@@ -218,12 +228,19 @@ const SKY_LOOK = {
   sword: { stuck: 0.5, shake: 5, colors: ['#ffffff', '#cfe8ff', '#ffe496'], ring: '255,228,150', sound: () => { if (!SFX.sample('bladehit', jitter(0.08) * 0.9, 0.5)) SFX.play('strong'); }, draw: drawSkySword },
   arrow: { stuck: 0.35, shake: 1, colors: ['#e8d8b0', '#ffffff'], ring: null, sound: () => SFX.play('hit'), draw: drawSkyArrow },
   bolt: { stuck: 0.18, shake: 4, colors: ['#ffffff', '#bfe6ff', '#7cc4ff'], ring: '160,210,255', sound: () => SFX.play('magic'), draw: drawSkyBolt },
+  fire: { stuck: 0, shake: 1, colors: ['#ffd060', '#f58a28', '#e8403c'], ring: null, sound: () => SFX.play('flame'), hidden: true },   // 화염 지대: 그 자리에서 연달아
+  shock: { stuck: 0, shake: 8, colors: ['#ffffff', '#bfe6ff', '#7cc4ff'], ring: '160,210,255', sound: () => SFX.play('explode'), hidden: true },   // 전기 지뢰
   meteor: { stuck: 0.3, shake: 9, colors: ['#ffe08a', '#ff9a3c', '#e04a20'], ring: '255,150,60', sound: () => SFX.play('explode'), draw: drawSkyMeteor },
 };
 function updateSkySwords(dt) {
   if (!G.skySwords) return;
   for (const s of G.skySwords) {
     if (s.wait > 0) { s.wait -= dt; continue; }
+    const sheet = s.sky && SPELL_FX[s.sky];
+    if (sheet && sheet.hit && !s.shown) {   // 떨어지는 장면까지 든 시트: 닿는 프레임이 착지 때 오도록 시작
+      s.shown = true;
+      playSpell(s.sky, s.x, s.y, s.skySize, { at: Math.max(0, sheet.hit - s.fall * sheet.fps), other: s.other });
+    }
     if (s.t > 0) {
       s.t -= dt;
       if (s.t <= 0) {   // 꽂힘
@@ -233,6 +250,8 @@ function updateSkySwords(dt) {
         burst(s.x, s.y, s.big ? 40 : 14, L.colors, s.big ? 260 : 150, 0.5, 3, 200);
         burst(s.x, s.y, s.big ? 20 : 8, DUST, 90, 0.5, 3, 0);
         if (L.ring) ringFx(s.x, s.y, s.range, L.ring);
+        if (sheet && !sheet.hit) playSpell(s.sky, s.x, s.y, s.big ? s.skySize * 1.8 : s.skySize, { other: s.other });
+        if (s.land) playFx(s.land, s.x, s.y + 4, false, s.other);
         L.sound();
         if (s.big) SFX.play('explode');
       }
@@ -243,7 +262,7 @@ function updateSkySwords(dt) {
 function drawSkySwords() {
   if (!G.skySwords) return;
   for (const s of G.skySwords) {
-    if (s.wait > 0) continue;
+    if (s.wait > 0 || s.look.hidden || (s.sky && SPELL_FX[s.sky].hit)) continue;   // 숨은 것·시트가 그리는 것
     const k = s.t > 0 ? 1 - s.t / s.fall : 1, sc = s.big ? 2.2 : 1;
     ctx.globalAlpha = 0.25 + 0.35 * k;   // 땅 그림자
     ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(s.x, s.y, 14 * sc * k + 4, 5 * sc * k + 2, 0, 0, Math.PI * 2); ctx.fill();

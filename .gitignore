@@ -8,6 +8,7 @@ logs/
 proto/csharp_out/
 .env
 /private/
+Game/assets/fx/spell_src/
 NetworkServer/LoadTest/
 NetworkServer/OZServer/OZServer.Test.sln
 /generate_pdf.py

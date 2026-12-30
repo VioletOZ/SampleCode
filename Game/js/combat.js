@@ -94,10 +94,11 @@ function startAttack(p, kind, ang, w) {
     else a += rand(-w.spread, w.spread);
     spawnBullet(p.x, p.y, a, w, dmg, hit, 1 + (p.rangeBonus || 0) / 300, gearGlow(p.equip.weapon));
   }
+  gunFlash(p);
   const mcol = PROJ_COLOR[w.proj];
   p.muzzle = MUZZLE_LIFE; p.muzzleColor = mcol; p.muzzleSize = h.size || 1;
   for (let k = 0; k < 3 * powerOf(kind); k++) addParticle(p.x + Math.cos(ang) * 16, p.y - 12 + Math.sin(ang) * 16, Math.cos(ang) * rand(30, 90) + rand(-20, 20), Math.sin(ang) * rand(30, 90) + rand(-20, 20), mcol, 0.15, 2);
-  SFX.play(!w.rapid && powerOf(kind) >= 3 ? 'strong' : { knife: 'slash', ice: 'spark', bolt: 'shoot', magic: 'magic', flame: 'flame', orb: 'bomb', spark: 'spark' }[w.proj]);
+  SFX.play(!w.rapid && powerOf(kind) >= 3 ? 'strong' : { knife: 'slash', ice: 'spark', bolt: 'shoot', bullet: 'gun', pellet: 'gun', magic: 'magic', flame: 'flame', orb: 'bomb', spark: 'spark' }[w.proj]);
 }
 // 다 모인 순간을 알림(직전 값과 비교)
 function chargeFx(p, before, now) {

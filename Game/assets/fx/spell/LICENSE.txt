@@ -1,0 +1,11 @@
+Effect images in this folder come from the free effect library of ParticleFX Studio
+(https://particlefx.studio/effects/spellbook), downloaded with a free account and
+reduced/cropped for this game.
+
+Terms (https://particlefx.studio/terms, section 5 "Your effects", read 2026-12-30):
+files exported from the library may be used in any project, including commercial
+games, with no credit required. The library itself must not be resold or
+redistributed as an effect pack or preset.
+
+The source sprites of these effects are listed by the site as Kenney Particle Pack
+and Kenney Smoke Particles (CC0, https://kenney.nl).

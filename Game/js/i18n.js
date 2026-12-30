@@ -378,6 +378,28 @@ Object.assign(EN, { '· {0}웨이브마다 보스 등장! 수호석이 부서지
 Object.assign(EN, { '목표 완료!': 'Goal complete!', '다음 웨이브까지 {0}초': 'Next wave in {0}s', '모든 웨이브를 막아 냈습니다!': 'You held off every wave!', '웨이브 {0}/{1}': 'Wave {0}/{1}', '웨이브 {0} 도달 · 최고 기록 웨이브 {1}': 'Reached wave {0} · Best wave {1}', '게스트': 'Guest', '계정': 'Account', '프로필': 'Profile', '닉네임': 'Nickname', '상태': 'Status', '계정 번호': 'Account no.', '생존 최고 기록': 'Best survival', '협동 최고 기록': 'Best co-op',
   '도감 수집률': 'Codex', '생존 순위': 'Survival rank', '협동 순위': 'Co-op rank', '{0}위': '#{0}', '프로필 사진': 'Profile picture',
   '닉네임 변경': 'Change nickname', '닉네임 변경은 온라인 로비에서': 'Change your nickname in the online lobby', '채팅 입력 후 Enter (ESC 닫기)': 'Type and press Enter (ESC to close)', 'Enter: 채팅': 'Enter: Chat', '다른 플레이어 이펙트: {0}': 'Other players\' effects: {0}', '화면 흔들림: {0}': 'Screen shake: {0}', '설정': 'Settings', '목표: {0}': 'Goal: {0}', '싱글 플레이': 'Single Player', '목표: 출구로 이동!': 'Goal: Reach the exit!', '목표: 보스 처치!': 'Goal: Defeat the boss!', '목표: 웨이브 {0} 적 처치': 'Goal: Clear wave {0}' });
+// 슈터(궁수 대신, 2026-12-30)
+Object.assign(EN, {
+  '슈터': 'Shooter', '권총': 'Pistol', '기관단총': 'SMG', '산탄총': 'Shotgun', '저격총': 'Sniper Rifle',
+  '손에 익은 권총. 정확하고 다루기 쉽다.': 'A trusty pistol. Accurate and easy to handle.',
+  '탄을 빠르게 연사하는 기관단총. 대신 탄이 조금 퍼진다.': 'An SMG that fires rapidly, at the cost of some spread.',
+  '산탄을 부채꼴로 흩뿌린다. 세 번째에는 더 많이 쏜다.': 'Sprays pellets in a fan. The third shot fires more.',
+  '멀리 나가는 강한 탄. 두 번째 탄부터 적을 꿰뚫는다.': 'A powerful long-range round. Pierces enemies from the second shot.',
+  '점사': 'Burst Fire', '짧은 틈에 다섯 발을 잇달아 쏜다': 'Fire five rounds in quick succession',
+  '산탄 사격': 'Scatter Shot', '산탄 일곱 발을 부채꼴로 흩뿌린다': 'Spray seven pellets in a fan',
+  '관통탄': 'Piercing Round', '줄지은 적을 모두 꿰뚫는 강한 탄을 쏜다': 'A powerful round that pierces a whole line of enemies',
+  '뒤로 뛰어 물러나며 세 발을 쏜다': 'Leap back while firing three rounds',
+  '유탄': 'Grenade', '맞으면 터지는 유탄으로 주변을 함께 친다': 'A grenade that explodes on impact',
+  '화염 지대': 'Fire Zone', '앞쪽 땅에 불길을 깔아 잠시 동안 계속 태운다': 'Set the ground ahead ablaze, burning for a while',
+  '전기 지뢰': 'Shock Mine', '앞쪽에 지뢰를 던져 잠시 뒤 전기를 터뜨려 적을 띄운다': 'Toss a mine ahead that bursts with electricity and launches enemies',
+  '미니건 난사': 'Minigun Barrage', '미니건을 꺼내 전방 부채꼴로 탄을 끝없이 퍼붓는다': 'Pull out a minigun and pour endless rounds in a forward fan',
+  '스킬 7개 + 필살기 미니건 난사': '7 skills + ultimate Minigun Barrage', '총 계열(권총·기관단총·저격총·산탄총)': 'Guns (pistol, SMG, sniper rifle, shotgun)',
+  '탄막': 'Bullet Hail', '관통 저격': 'Piercing Snipe', '산탄 폭풍': 'Pellet Storm', '추가 산탄': 'Extra Pellets',
+  '적을 모두 꿰뚫는 큰 탄(초당 피해의 {0}배)': 'A big round that pierces all enemies ({0}x DPS)',
+  '조준한 곳에 탄을 쏟아부음(한 발에 초당 피해의 {0}배)': 'Pour rounds onto the aimed spot ({0}x DPS per round)',
+  '멀리까지 꿰뚫는 강한 탄(초당 피해의 {0}배)': 'A strong round that pierces far ({0}x DPS)',
+  '사방으로 산탄 12발(한 발에 초당 피해의 {0}배)': '12 pellets in all directions ({0}x DPS each)', '한 번에 쏘는 산탄 +{0}': '+{0} pellets per shot',
+});
 const I18N_PATTERNS = Object.keys(EN).filter(k => k.includes('{0}'))
   .map(k => {
     const literal = k.replace(/\{\d\}/g, '');
