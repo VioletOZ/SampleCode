@@ -546,6 +546,7 @@ function damagePlayer(dmg) {
 // boom: 스킬 폭발 그림(SPELL_FX 이름, 없으면 기본 원), other: 다른 참가자 폭발(설정·작게)
 function explosionFx(x, y, rad, boom, other = false) {
   if (boom) playSpell(boom, x, y, rad * 2.6, { other }); else G.booms.push({ x, y, r: rad, t: 0 });
+  if (!other || SETTINGS.otherFx) gfxShock(x, y, rad);
   burst(x, y, 26, ['#f0d890', '#f58a28', '#e8403c', '#ffffff'], rad * 3, 0.5, 4, 0);
   burst(x, y, 12, ['#4a4050', '#2a2234', '#6c7484'], rad * 1.5, 0.9, 5, -40);
   G.shake = Math.max(G.shake, 9);

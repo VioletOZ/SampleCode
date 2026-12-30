@@ -3,7 +3,7 @@
 //  렌더링 / UI / 화면 전환 / 메인 루프
 // ============================================================
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');   // 고급 그래픽은 그리는 동안 층 캔버스로 바꿈(gfx.js)
 canvas.width = VIEW_W * RES; canvas.height = VIEW_H * RES;
 const FOOT_Y = 4;   // 좌표(몸 중심 아래)에서 발밑까지
 
@@ -101,6 +101,7 @@ function overlay(a = 0.6, col = '8,10,16') { ctx.fillStyle = `rgba(${col},${a})`
 
 // ---------------- 월드 렌더링 ----------------
 function shadow(x, y, r) {
+  if (GFX.on) { gfxShadow(x, y, r); return; }
   ctx.fillStyle = 'rgba(0,0,0,0.32)';
   ctx.beginPath(); ctx.ellipse(Math.round(x), Math.round(y), r + 2, (r + 2) * 0.4, 0, 0, Math.PI * 2); ctx.fill();
 }
@@ -276,6 +277,7 @@ function drawBullets() {
 }
 function drawWorld() {
   const th = G.theme;
+  gfxBegin();
   ctx.fillStyle = th.bg; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   const sh = SETTINGS.shake ? G.shake : 0, kick = feelKick();
   const sx = sh > 0 ? rand(-sh, sh) * 0.5 : 0, sy = sh > 0 ? rand(-sh, sh) * 0.5 : 0;
@@ -304,6 +306,7 @@ function drawWorld() {
   list.sort((a, b) => a[0] - b[0]);
   for (const [, t, o] of list) { if (t === 0) drawEnemy(o); else if (t === 1) drawObject(o); else if (t === 3) drawAlly(o); else if (t === 4) drawObstacle(o, PLAYER); else if (t === 5) drawRaidPlayer(o); else drawPlayer(); }
   drawCorpses();
+  gfxLayer('fx');
   drawBullets();
   drawSlashes();
   drawFx();
@@ -327,6 +330,7 @@ function drawWorld() {
     ctx.fillStyle = pt.color; ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
   }
   ctx.globalAlpha = 1;
+  gfxLayer('main');
   for (const t of G.texts) {
     ctx.globalAlpha = Math.min(1, t.t * 3);
     txt(ctx, t.s, t.x, t.y, { size: t.size, align: 'center', color: t.color });
@@ -746,6 +750,7 @@ function settingRows() {
     ['자동 공격: ' + (SETTINGS.auto ? '켬' : '끔'), () => toggleSetting('auto')],
     ['다른 플레이어 이펙트: ' + (SETTINGS.otherFx ? '켬' : '끔'), () => toggleSetting('otherFx')],
     ['화면 흔들림: ' + (SETTINGS.shake ? '켬' : '끔'), () => toggleSetting('shake')],
+    ['그래픽: ' + gfxLabel(), () => { toggleSetting('gfx'); gfxApply(); }],
     ['닫기', () => { UI.settings = false; }],
   ];
 }
@@ -1273,9 +1278,10 @@ function endUi() {
   Object.assign(UiFrame, { on: false, ox: 0 });
 }
 function draw() {
+  gfxReset();
   ctx.setTransform(RES, 0, 0, RES, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  if (GFX.on) ctx.clearRect(0, 0, VIEW_W, VIEW_H); else { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
   UI.tip = null;
   const world = (hud) => { drawWorld(); if (hud) drawHUD(); beginUi(); };
   switch (STATE) {
@@ -1306,6 +1312,7 @@ function frame(now) {
     updateTouch();
     update(dt);
     draw();
+    gfxRender(now);
     drawTouch();
   } catch (err) { endUi(); console.error(err); }
   Input.pressed = {};

@@ -8,7 +8,7 @@ const COMBAT_STEP = 1 / 30;                 // 공격 규칙의 단위(명령 1�
 const KIND_DASH = 4, KIND_CHARGE = 5;       // 1~3 = 이어 때리는 순서(rapid는 단계)
 const POISE_REST = 3, POISE_RECOVER = 5;    // 3초 안 맞으면 초당 5씩 줄어듦
 // 켬/끔 설정(브라우저에 저장): 이름 → [저장 키, 기본값]
-const SETTING_KEYS = { auto: ['pixelraiders_auto_v1', false], otherFx: ['pixelraiders_otherfx_v1', true], shake: ['pixelraiders_shake_v1', true] };
+const SETTING_KEYS = { auto: ['pixelraiders_auto_v1', false], otherFx: ['pixelraiders_otherfx_v1', true], shake: ['pixelraiders_shake_v1', true], gfx: ['pixelraiders_gfx_v1', true] };
 const SETTINGS = {};
 for (const [k, [key, def]] of Object.entries(SETTING_KEYS)) {
   try { const v = localStorage.getItem(key); SETTINGS[k] = v === null ? def : v === '1'; } catch (e) { SETTINGS[k] = def; }

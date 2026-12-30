@@ -1,4 +1,7 @@
-# OZServer
+# 빌드
+![자동화 빌드 구조] (docs/images/build_architecture.png)
+
+# 게임서버
 
 C++20 TCP 게임 룸 서버. **Boost.Asio** 비동기 I/O, **Protobuf** 패킷, **MySQL**(X DevAPI) 저장, **Redis** 캐시.
 로그인 → 로비(채널) → 방 생성/참가 → 채팅 → 방 게임(서버 권한 이동 검증 + 10Hz 델타 스냅샷)까지의 서버 뼈대를 멀티스레드 구조와 부하 측정으로 검증한 포트폴리오 프로젝트입니다(게임 컨텐츠는 의도적으로 제외).
@@ -11,7 +14,7 @@ C++20 TCP 게임 룸 서버. **Boost.Asio** 비동기 I/O, **Protobuf** 패킷, 
 
 ## 구성도
 
-![OZServer 구성도](docs/images/architecture.png)
+![게임서버 구성도](docs/images/architecture.png)
 
 - **스레드 분리**: 소켓 작업은 세션별 strand, 게임 상태는 GameLoop 스레드 하나에서만 바꿉니다. 두 쪽은 MPSC `MessageQueue`(swap으로 한 번에 꺼냄)로만 만나므로, 방·유저 상태에는 락이 없습니다.
 - **DB/Redis도 같은 원칙**: GameLoop는 직접 쿼리하지 않고 작업을 큐에 넣습니다. 결과는 다음 틱에 GameLoop 스레드에서 콜백으로 받습니다.

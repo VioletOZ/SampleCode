@@ -53,7 +53,7 @@ function playSpell(key, x, y, size, o = {}) {
   const s = SPELL_FX[key];
   if (!s || (o.other && !SETTINGS.otherFx)) return;
   if (!G.spells) G.spells = [];
-  if (G.spells.length >= SPELL_MAX) G.spells.shift();
+  if (G.spells.length >= (GFX.on ? SPELL_MAX * 2 : SPELL_MAX)) G.spells.shift();   // 고급 그래픽은 2배
   G.spells.push({ s, x, y, t0: G.time - (o.at || 0) / s.fps, scale: size / s.w, sy: o.sy, rot: o.rot || 0, dur: o.dur || 0, n: o.frames || s.n, other: !!o.other });
 }
 // 총(탄 종류 bullet·pellet)을 쏠 때 총구 불꽃. size = 그림 너비
