@@ -1,5 +1,5 @@
 # 빌드
-![자동화 빌드 구조] (docs/images/build_architecture.png)
+![자동화 빌드 구조](docs/images/build_architecture.png)
 
 # 게임서버
 
