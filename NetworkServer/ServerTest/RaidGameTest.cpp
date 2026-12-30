@@ -209,7 +209,8 @@ static RaidData SkillData()
 const CLASS_DATA = {
   "swordsman": {"skills": [
     {"id": "spin", "cd": 1, "time": 0.2, "cancel": 0.1, "iframe": [0, 0.2], "events": [{"at": 0, "type": "hit", "shape": "circle", "range": 60, "dmg": 2}]},
-    {"id": "guard", "cd": 1, "time": 0.5, "cancel": 0.5, "events": [{"at": 0, "type": "guard", "dur": 0.5, "counter": {"type": "hit", "shape": "circle", "range": 60, "dmg": 3}}]}
+    {"id": "guard", "cd": 1, "time": 0.5, "cancel": 0.5, "events": [{"at": 0, "type": "guard", "dur": 0.5, "counter": {"type": "hit", "shape": "circle", "range": 60, "dmg": 3}}]},
+    {"id": "chain", "cd": 1, "time": 0.2, "cancel": 0.2, "events": [{"at": 0, "type": "chain", "range": 260, "jump": 140, "count": 3, "falloff": 0.5, "dmg": 1}]}
   ]},
   "archer": {}, "mage": {}
 };)");
@@ -272,6 +273,17 @@ TEST(RaidGame, ExplodingSkillShotDamagesOnServer)
         }));
     }
     EXPECT_GT(hits, 0);
+}
+
+TEST(RaidGame, ChainSkillJumpsThreeTimesWithFalloff)
+{
+    const RaidData data = SkillData();
+    RaidGame game(data, protobuf::ROOM_COOP, 7);
+    game.AddPlayer(1, "a", T0);
+    for (int i = 0; i < 5; ++i) PlaceEnemy(game, 1, "knight", 40 + i * 110).speed = 0;   // 110픽셀 간격으로 한 줄
+    EXPECT_EQ(game.ApplyInput(1, Input(1, { IDLE | (3u << 16) }), T0), protobuf::OK);
+    const double expected[5] = { 500 - 13, 500 - 7, 500 - 3, 500 - 2, 500 };   // 13 × 1, 0.5, 0.25, 0.125(반올림), 4번째 뒤는 안 맞음
+    for (int i = 0; i < 5; ++i) EXPECT_DOUBLE_EQ(game.GetState().enemies[i].hp, expected[i]) << i;
 }
 
 TEST(RaidData, RejectsBrokenData)

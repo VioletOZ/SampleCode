@@ -58,7 +58,7 @@ struct RaidCoopData {
 };
 
 // 직업 스킬(Game/data/classes.js — 혼자 하기와 같은 파일, 실행은 Raid/RaidSkill.h). 시간은 명령(1/30초) 수
-enum class RaidSkillEventType : uint8_t { Move, Hit, Wave, Shoot, Skyfall, Pull, Guard, Visual };   // Visual = 그림·소리만(서버는 무시)
+enum class RaidSkillEventType : uint8_t { Move, Hit, Wave, Shoot, Skyfall, Pull, Guard, Chain, Visual };   // Visual = 그림·소리만(서버는 무시)
 enum class RaidSkillDir : uint8_t { Aim, Target, Back };
 enum class RaidSkillShape : uint8_t { Arc, Circle, Line };
 enum class RaidSkillCenter : uint8_t { Single, Self, Ahead, Screen };   // Single = 앞쪽 ahead 한 곳
@@ -73,6 +73,7 @@ struct RaidSkillEvent {
     double chill = 0;                            // 얼음 속성: 느려지는 시간(초)
     double speed = 0, range = 0, arc = 0, width = 0, ahead = 0, radius = 0, power = 0;
     double spread = 0, life = 0, explode = 0, fall = 0, every = 0;   // 발사·떨어짐(초)
+    double jump = 0, falloff = 1;                // 연쇄 번개: 튀는 거리, 튈 때마다 피해 배율
     int count = 1;
     bool flame = false;                          // 불 탄(느려짐·판정 크기)
     std::vector<RaidSkillEvent> counter;         // Guard: 맞으면 나가는 반격(0~1개)

@@ -811,6 +811,7 @@ function updateEffects(dt) {
   updateHitFx(dt);
   for (const g of G.ghosts) g.t -= dt;
   G.ghosts = G.ghosts.filter(g => g.t > 0);
+  updateUltCut(dt);
   if (G.banners.length) { G.banners[0].t -= dt; if (G.banners[0].t <= 0) G.banners.shift(); }
   if (G.notice) { G.notice.t -= dt; if (G.notice.t <= 0) G.notice = null; }
   G.shake = Math.max(0, G.shake - dt * 30);

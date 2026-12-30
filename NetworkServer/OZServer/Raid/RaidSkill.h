@@ -113,6 +113,7 @@ private:
             }
             break;
         case RaidSkillEventType::Skyfall: Skyfall(member_id, member, weapon, event); break;
+        case RaidSkillEventType::Chain: Chain(member_id, member, weapon, event); break;
         case RaidSkillEventType::Pull: run.pull = &event; run.pull_left = event.steps; break;
         case RaidSkillEventType::Guard: run.guard = &event; run.guard_left = event.steps; run.guard_hit = false; break;
         case RaidSkillEventType::Visual: break;
@@ -171,6 +172,26 @@ private:
                 y = cy + std::sin(a) * r * ry;
             }
             _state.sky_strikes.push_back({ member_id, &weapon, &event, x, y, i * event.every + event.fall });
+        }
+    }
+
+    // 연쇄 번개: range 안 가장 가까운 적 → 그 적에서 jump 안의 안 맞은 가장 가까운 적으로 count번, 튈 때마다 피해 × falloff(Game/js/actions.js chainBolt)
+    void Chain(uint32_t member_id, const RaidMember& member, const RaidWeaponData& weapon, const RaidSkillEvent& event)
+    {
+        std::vector<uint32_t> done;
+        double from_x = member.x, from_y = member.y, reach = event.range, scale = 1;
+        for (int i = 0; i <= event.count; ++i, reach = event.jump, scale *= event.falloff) {
+            RaidEnemy* best = nullptr;
+            double best_distance = reach * reach;
+            for (RaidEnemy& enemy : _state.enemies) {
+                const double distance = Distance2(enemy.x, enemy.y, from_x, from_y);
+                if (enemy.hp > 0 && distance < best_distance && std::find(done.begin(), done.end(), enemy.id) == done.end()) { best = &enemy; best_distance = distance; }
+            }
+            if (!best) return;
+            done.push_back(best->id);
+            _combat.StrikeEnemy(member_id, *best, weapon, event, best->x - from_x, best->y - from_y, scale);
+            from_x = best->x;
+            from_y = best->y;
         }
     }
 

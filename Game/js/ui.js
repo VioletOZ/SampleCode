@@ -1281,7 +1281,7 @@ function draw() {
   switch (STATE) {
     case 'title': drawTitleBg(); beginUi(); drawTitle(); break;
     case 'intro': world(true); drawIntro(); break;
-    case 'play': drawWorld(); drawHUD(); drawHitChain(); if (G.raid) { drawRaidNotice(); drawGameChat(); } break;
+    case 'play': drawWorld(); drawUltCut(); drawHUD(); drawHitChain(); if (G.raid) { drawRaidNotice(); drawGameChat(); } break;
     case 'inventory': world(false); drawInventory(); break;
     case 'skills': world(false); drawSkillWindow(); break;
     case 'pause': world(true); drawPause(); break;

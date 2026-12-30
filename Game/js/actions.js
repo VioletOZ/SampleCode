@@ -62,7 +62,7 @@ function beginSkill(p, s, ang) {
   p.atk = newAttack(); p.swing = 0;
   const ult = s === jobOf(p).ultimate;
   addText(p.x, p.y - 40, s.name, ult ? '#ff9a3c' : '#ffe496');
-  if (ult && p === PLAYER) banner(s.name, '', '#ff9a3c');
+  if (ult && p === PLAYER) startUltCut(p, s);   // 다른 참가자 필살기는 이름 글자만
 }
 
 // 매 틱(updatePlayer 앞부분). 스킬 중이면 true(이동·기본 공격을 건너뜀)
@@ -147,6 +147,7 @@ function runEvent(p, st, ev) {
       SFX.play('magic');
       break;
     case 'skyfall': skyfall(p, ev); break;
+    case 'chain': chainBolt(p, ev); break;
     case 'pull': st.pull = { until: st.t + ev.dur, radius: ev.radius, ahead, power: ev.power }; break;
     case 'guard': st.guard = { until: st.t + ev.dur, counter: ev.counter }; ringFx(p.x, p.y - 8, 26, '255,228,150'); break;
     case 'fx':
@@ -178,6 +179,21 @@ function pullEnemies(p, pl, dt) {
   if (Math.random() < 0.6) addParticle(tx + rand(-pl.radius, pl.radius) * 0.6, ty - 10 + rand(-pl.radius, pl.radius) * 0.4, 0, 0, '#cfe8ff', 0.25, 2);
 }
 
+// 연쇄 번개: range 안 가장 가까운 적 → 그 적에서 jump 안의 안 맞은 가장 가까운 적으로 count번(서버 RaidSkill::Chain과 같은 순서)
+function chainBolt(p, ev) {
+  const { dmg, hit } = skillHit(p, ev), done = [], pts = [p];
+  hit.elem = 'shock';
+  let from = p, reach = ev.range, k = 1;
+  for (let i = 0; i <= ev.count; i++, reach = ev.jump, k *= ev.falloff) {
+    let best = null, bd = reach * reach;
+    for (const e of G.enemies) { const d = dist2(e.x, e.y, from.x, from.y); if (!e.dead && !done.includes(e) && d < bd) { best = e; bd = d; } }
+    if (!best) break;
+    done.push(best); pts.push(best);
+    damageEnemy(best, dmg * k, best.x - from.x, best.y - from.y, { ...hit });
+    from = best;
+  }
+  if (pts.length > 1) boltFx(pts);
+}
 // 하늘에서 떨어져 꽂힘(look: sword·arrow·bolt·meteor). 자리: center 없이 ahead면 앞쪽 한 곳,
 // self/ahead = 그 둘레의 가까운 적부터(남으면 둘레 아무 곳), screen = 지금 화면 전체(적이 있으면 적부터)
 function skyfall(p, ev) {

@@ -1,4 +1,4 @@
-// 직업·스킬 수치. 혼자 하기(브라우저)가 읽고, 온라인은 서버(Raid/)가 같은 파일을 읽을 예정. 대입하는 값은 JSON 문법이어야 함(주석·끝 쉼표 금지)
+// 직업·스킬 수치. 혼자 하기(브라우저)가 읽고, 온라인은 서버(Raid/RaidData·RaidSkill)가 같은 파일을 읽음. 대입하는 값은 JSON 문법이어야 함(주석·끝 쉼표 금지)
 // 스킬 = 이벤트 목록(at = 시작 뒤 초). 실행기는 js/actions.js 하나 — 스킬을 늘릴 때 코드는 바꾸지 않음
 //   move  {dur, speed, dir: aim|target|back}            캐릭터 이동
 //   hit   {shape: arc|circle|line, range, arc, width, ahead, dmg, launch, poise}   판정 1회(dmg = 무기 1타 배율)
@@ -10,6 +10,7 @@
 //     center: self(주변 적 먼저 노림)·ahead(앞쪽 ahead 거리 둘레)·screen(지금 화면 전체). center 없이 ahead면 앞쪽 한 곳
 //   판정 이벤트 공통: dmg = 무기 1타 × 발 수 배율, poise, launch, elem(ice·fire)
 //   shoot {count, spread, dmg, speed, proj, pierce, explode, size}  바라보는 쪽 부채꼴로 발사(빠진 값은 든 무기 값)
+//   chain {range, jump, count, falloff, dmg}         range 안 가장 가까운 적에 번개 → jump 안의 안 맞은 적으로 count번 튐(튈 때마다 피해 × falloff)
 //   swing {move, arc, power} / fx {shake, freeze, ring, ahead}    그림·화면 효과(판정 없음, 서버는 무시)
 // spr = 캐릭터 그림, start = 혼자 하기 시작 무기(온라인 방 무기 2개는 raid.js jobs — 서버도 읽음), weapons = 쓸 수 있는 무기(계열)
 // bar = C·V 칸 기본 스킬, ultimate = F 필살기(직업마다 1개). time = 스킬 길이, cancel = 이 시각부터 대쉬로 끊을 수 있음, iframe = [시작, 끝] 무적
@@ -127,10 +128,10 @@ const CLASS_DATA = {
   },
   "mage": {
     "name": "마법사",
-    "spr": "wizard",
+    "spr": "spirit",
     "start": "scatter",
     "weapons": ["scatter", "flame", "bomb", "lightning", "frost"],
-    "bar": ["fireball", "blink"],
+    "bar": ["fireball", "chain"],
     "ultimate":
       {"id": "meteor", "name": "메테오 스톰", "desc": "지팡이를 치켜들어 지금 보이는 곳 전체에 메테오를 떨어뜨린다", "cd": 60, "time": 1.8, "cancel": 1.8, "iframe": [0, 1.8], "events": [
         {"at": 0, "type": "raise", "dur": 1.5},
@@ -150,8 +151,8 @@ const CLASS_DATA = {
         {"at": 0.1, "type": "skyfall", "look": "bolt", "count": 5, "radius": 220, "range": 36, "fall": 0.08, "every": 0.07, "dmg": 2.2, "poise": 3},
         {"at": 0.1, "type": "fx", "shake": 5}
       ]},
-      {"id": "blink", "name": "순간이동", "desc": "바라보는 쪽으로 순식간에 이동한다", "cd": 6, "time": 0.16, "cancel": 0.14, "iframe": [0, 0.16], "events": [
-        {"at": 0, "type": "move", "dur": 0.12, "speed": 1000}
+      {"id": "chain", "name": "연쇄 번개", "desc": "가까운 적에게 번개를 쏘아 주변 적으로 세 번 튀게 한다", "cd": 5, "time": 0.4, "cancel": 0.3, "events": [
+        {"at": 0.1, "type": "chain", "range": 260, "jump": 140, "count": 3, "falloff": 0.85, "dmg": 2.2, "poise": 1.5}
       ]},
       {"id": "nova", "name": "서리 폭발", "desc": "주변에 냉기를 터뜨려 적을 얼린다", "cd": 10, "time": 0.4, "cancel": 0.3, "events": [
         {"at": 0.08, "type": "hit", "shape": "circle", "range": 100, "dmg": 1.8, "elem": "ice", "poise": 3},

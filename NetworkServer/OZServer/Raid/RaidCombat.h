@@ -56,9 +56,9 @@ public:
     }
 
     // 스킬 판정 1번(RaidSkill): 피해 = 무기 1타 × 발 수 × 배율(Game/js/actions.js skillHit)
-    void StrikeEnemy(uint32_t member_id, RaidEnemy& enemy, const RaidWeaponData& weapon, const RaidSkillEvent& skill, double push_x, double push_y)
+    void StrikeEnemy(uint32_t member_id, RaidEnemy& enemy, const RaidWeaponData& weapon, const RaidSkillEvent& skill, double push_x, double push_y, double scale = 1)
     {
-        Strike(member_id, enemy, weapon, RAID_ATTACK_SKILL, skill.hit, skill.chill, SkillDamage(weapon, skill), push_x, push_y);
+        Strike(member_id, enemy, weapon, RAID_ATTACK_SKILL, skill.hit, skill.chill, SkillDamage(weapon, skill) * scale, push_x, push_y);
     }
     // 스킬 탄(발사·검기). 판정·피해 성질은 skill
     void AddSkillShot(uint32_t member_id, const RaidMember& member, const RaidWeaponData& weapon, const RaidSkillEvent& skill, double angle, double speed, double life)

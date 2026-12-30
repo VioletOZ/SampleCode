@@ -186,7 +186,7 @@ RaidSkillEvent ParseSkillEvent(const Struct& source)
 {
     static const std::map<std::string, RaidSkillEventType> TYPES{ { "move", RaidSkillEventType::Move }, { "hit", RaidSkillEventType::Hit },
         { "wave", RaidSkillEventType::Wave }, { "shoot", RaidSkillEventType::Shoot }, { "skyfall", RaidSkillEventType::Skyfall },
-        { "pull", RaidSkillEventType::Pull }, { "guard", RaidSkillEventType::Guard } };
+        { "pull", RaidSkillEventType::Pull }, { "guard", RaidSkillEventType::Guard }, { "chain", RaidSkillEventType::Chain } };
     RaidSkillEvent event;
     const auto type = TYPES.find(Text(source, "type"));
     event.type = type == TYPES.end() ? RaidSkillEventType::Visual : type->second;
@@ -217,6 +217,8 @@ RaidSkillEvent ParseSkillEvent(const Struct& source)
     event.explode = NumberOr(source, "explode", 0);
     event.fall = NumberOr(source, "fall", 0);
     event.every = NumberOr(source, "every", 0);
+    event.jump = NumberOr(source, "jump", 0);
+    event.falloff = NumberOr(source, "falloff", 1);
     event.count = static_cast<int>(NumberOr(source, "count", 1));
     event.hit.size = event.type == RaidSkillEventType::Wave ? 1 + std::max(0.0, event.width / 2 - 4) / 15 : PositiveOr(source, "size", 1);   // 판정 반지름 = 4 + (size-1)×15
     if (event.count < 1 || event.count > 64) throw std::runtime_error("raid data: skill count must be 1 to 64");
