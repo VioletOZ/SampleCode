@@ -424,7 +424,7 @@ const Raid = {
     const w = o.equip.weapon.w;
     aimAt(o, ev.angle);
     if (w.melee) slashFx(o, ev.x, ev.y, ev.angle, w, ev.kind);
-    else { startSwing(o, w, ev.kind, 0); gunFlash(o); spawnBullet(ev.x, ev.y, ev.angle, w, 0, { ...OTHER_HIT, kind: ev.kind }); }
+    else { startSwing(o, w, ev.kind, 0); staffRelease(o, w, ev.kind, ev.angle); gunFlash(o); spawnBullet(ev.x, ev.y, ev.angle, w, 0, { ...OTHER_HIT, kind: ev.kind }); }
   },
 };
 

@@ -196,7 +196,7 @@ function chainBolt(p, ev) {
     damageEnemy(best, dmg * k, best.x - from.x, best.y - from.y, { ...hit });
     from = best;
   }
-  if (pts.length < 2) return;
+  if (pts.length < 2) pts.push({ x: p.x + Math.cos(p.aim) * ev.range, y: p.y + Math.sin(p.aim) * ev.range });   // 적이 없으면 앞으로 뻗음(피해 없음)
   if (!ev.bolt) { boltFx(pts); return; }
   for (let i = 1; i < pts.length; i++) {   // 마디마다 번개 시트를 그 길이로 늘림
     const a = pts[i - 1], b = pts[i], len = Math.hypot(b.x - a.x, b.y - a.y);

@@ -87,6 +87,7 @@ function startAttack(p, kind, ang, w) {
     return;
   }
   startSwing(p, w, kind, 0);
+  staffRelease(p, w, kind, ang);
   const cnt = w.count + (h.count || 0) + (p.multishot || 0) + extraShots(p), spr = w.count > 1 ? w.spread : 0.13 * (cnt - 1);
   for (let i = 0; i < cnt; i++) {
     let a = ang;
@@ -205,7 +206,7 @@ function drawSparks() {
 }
 // 모으는 중: 발밑에서 모여드는 빛, 다 모이면 깜빡이는 고리
 function drawCharge(p, a) {
-  if (a.charge < 6) return;
+  if (a.charge < 6 || STAFF_PROJ.includes(weaponOf(p).proj)) return;   // 지팡이는 끝에 구슬(motion.js staffCharge)
   const k = a.charge / COMBAT.chargeSteps, full = k >= 1, r = full ? 20 + Math.sin(G.time * 30) * 2 : 34 - 16 * k;
   ctx.strokeStyle = full ? 'rgba(255,228,150,0.95)' : `rgba(200,220,255,${0.25 + k * 0.5})`; ctx.lineWidth = full ? 3 : 2;
   ctx.beginPath(); ctx.arc(p.x, p.y - 14, r, 0, Math.PI * 2); ctx.stroke();

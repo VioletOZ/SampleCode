@@ -73,9 +73,11 @@ function handPose(p, swing = p.swing) {
   if (p.move === 'slam' && u < 0.35) return { rot: p.aim - p.swingDir * (p.swingArc / 2 + 0.5 * u / 0.35), out: 0 };
   return { rot: p.aim + p.swingDir * p.swingArc * (e - 0.5), out: 4 * Math.sin(u * Math.PI) };
 }
-// 원거리: 1타 겨눔, 2타 반대로 젖힘, 3타 지팡이는 한 바퀴 돌리고 활·석궁은 크게 들어 올림
+// 원거리: 1타 겨눔, 2타 반대로 젖힘, 3타 지팡이는 한 바퀴 돌리고 활·석궁은 크게 들어 올림. 지팡이 모으기 공격은 돌리지 않고 곧게 내밂
+const STAFF_PROJ = ['magic', 'ice', 'flame', 'spark'];
 function castPose(p, u) {
-  const bolt = ['bolt', 'knife', ...GUN_PROJ].includes(weaponOf(p).proj), side = Math.cos(p.aim) < 0 ? -1 : 1, power = powerOf(p.swingKind), back = 1 - u;
+  const proj = weaponOf(p).proj, bolt = ['bolt', 'knife', ...GUN_PROJ].includes(proj), side = Math.cos(p.aim) < 0 ? -1 : 1, power = powerOf(p.swingKind), back = 1 - u;
+  if (p.swingKind === KIND_CHARGE && STAFF_PROJ.includes(proj)) return { rot: p.aim, out: 7 * Math.sin(Math.min(1, u * 1.8) * Math.PI) };
   if (power >= 3) return { rot: p.aim + side * (bolt ? -0.5 * back : -Math.PI * 2 * back * back), out: 2 };
   return { rot: p.aim + side * (power === 2 ? 0.45 : -0.3) * back * (bolt ? 0.5 : 1), out: 0 };
 }
@@ -117,7 +119,7 @@ function drawHeld(p, it, w, pose, glow, alpha) {
   ctx.rotate(pose.rot);
   if (pop > 1) ctx.scale(pop, pop);
   if (w.melee) drawBlade(it, glow);
-  else { if (Math.cos(a) < 0) ctx.scale(1, -1); drawLauncher(it, w, glow, p.swing > 0 && p.move === 'cast' ? p.swing / p.swingMax : 0); }
+  else { if (Math.cos(a) < 0) ctx.scale(1, -1); drawLauncher(it, w, glow, p.swing > 0 && p.move === 'cast' ? p.swing / p.swingMax : 0, p.atk && !w.rapid ? p.atk.charge / COMBAT.chargeSteps : 0); }
   ctx.restore();
 }
 function drawBlade(it, glow) {
@@ -142,7 +144,7 @@ function drawBlade(it, glow) {
   rect(glow || '#b8343c', L - h.tip - 4, -3, 3, 6);
 }
 // shot: 쏜 직후 1 → 0(활시위가 튕겨 돌아옴, 지팡이 끝이 빛남)
-function drawLauncher(it, w, glow, shot) {
+function drawLauncher(it, w, glow, shot, charge = 0) {
   const rect = (c, x, y, ww, hh) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
   if (glow) { ctx.globalAlpha = 0.3; pcirc(13, 0, 9, glow); ctx.globalAlpha = 1; }
   if (GUN_ART[it.key]) {   // 총: 쏘면 뒤로 살짝 밀림
@@ -155,10 +157,32 @@ function drawLauncher(it, w, glow, shot) {
   } else if (w.proj === 'orb') {
     pcirc(7, 0, 6, PAL.K); pcirc(7, 0, 5, glow || PAL.P); rect('#ffffff', 5, -3, 2, 2);
   } else {
-    rect(PAL.K, -4, -2, 20, 4); rect(PAL.N, -3, -1, 18, 2); pcirc(17, 0, 5, PAL.K); pcirc(17, 0, 4, glow || { magic: '#7cc4ff', flame: '#f58a28', spark: '#ffffff', ice: '#a8e8ff' }[w.proj]);
+    rect(PAL.K, -4, -2, 20, 4); rect(PAL.N, -3, -1, 18, 2); pcirc(17, 0, 5, PAL.K); pcirc(17, 0, 4, glow || STAFF_COLOR[w.proj]);
     rect('rgba(255,255,255,0.8)', 15, -2, 2, 2);
+    if (charge > 0.2) staffCharge(17, 0, charge, glow || STAFF_COLOR[w.proj]);
     if (shot > 0) { ctx.globalAlpha *= shot * 0.6; pcirc(17, 0, 4 + 6 * shot, '#ffffff'); }
   }
+}
+const STAFF_COLOR = { magic: '#7cc4ff', flame: '#f58a28', spark: '#ffffff', ice: '#a8e8ff' };
+// 모으는 중: 지팡이 끝으로 빛줄기가 빨려 들고 구슬이 커짐(k = 모인 정도), 다 차면 맥동
+function staffCharge(x, y, k, col) {
+  const full = k >= 1, t = G.time, a0 = ctx.globalAlpha;
+  for (let i = 0; i < 7; i++) {
+    const f = (t * 2.6 + i / 7) % 1, a = i * 2.4 + t * 1.5, d = 22 * (1 - f) + 3;
+    ctx.globalAlpha = a0 * f * Math.min(1, k * 1.5); ctx.fillStyle = i % 2 ? col : '#ffffff';
+    ctx.fillRect(Math.round(x + Math.cos(a) * d) - 1, Math.round(y + Math.sin(a) * d) - 1, 2, 2);
+  }
+  const r = 3 + 5 * Math.min(1, k) + (full ? Math.sin(t * 28) * 1.2 : 0);
+  ctx.globalAlpha = a0 * 0.35; pcirc(x, y, r + 3, col);
+  ctx.globalAlpha = a0 * 0.9; pcirc(x, y, r, col);
+  ctx.globalAlpha = a0; pcirc(x, y, Math.max(1, r * 0.45), '#ffffff');
+}
+// 지팡이 모으기 공격을 쏜 순간: 지팡이 끝에서 빛 터짐(내 공격·다른 참가자 공격 공용)
+function staffRelease(p, w, kind, ang) {
+  if (kind !== KIND_CHARGE || !STAFF_PROJ.includes(w.proj)) return;
+  const x = p.x + Math.cos(ang) * 24, y = p.y - 12 + Math.sin(ang) * 24, col = STAFF_COLOR[w.proj];
+  burst(x, y, 18, [col, '#ffffff', col], 170, 0.35, 3, 0);
+  G.sparks.push({ x, y, a: ang, r: 22, t: 0 });
 }
 
 // ---------------- 베기 그리기 ----------------
