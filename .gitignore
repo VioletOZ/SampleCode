@@ -7,6 +7,7 @@ logs/
 *.user
 proto/csharp_out/
 .env
+/private/
 NetworkServer/LoadTest/
 NetworkServer/OZServer/OZServer.Test.sln
 /generate_pdf.py
